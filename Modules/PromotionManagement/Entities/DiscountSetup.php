@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\AdminModule\Entities\ActivityLog;
 use Modules\PromotionManagement\Database\factories\DiscountSetupFactory;
+use Modules\TripManagement\Entities\TripRequest;
 use Modules\UserManagement\Entities\User;
 use Modules\UserManagement\Entities\UserLevel;
 use Modules\VehicleManagement\Entities\VehicleCategory;
@@ -58,6 +59,12 @@ class DiscountSetup extends Model
     public function vehicleCategories()
     {
         return $this->belongsToMany(VehicleCategory::class, VehicleCategoryDiscountSetup::class);
+    }
+
+
+    public function trips()
+    {
+        return $this->hasMany(TripRequest::class, 'discount_id');
     }
 
     public function zones()

@@ -61,7 +61,13 @@ class DriverResource extends JsonResource
             'total_earning' => $totalEarning,
             'total_tips' => $tips,
             'paid_amount' => $paidAmount,
-            'level_up_reward_amount' => $levelUpRewardAmount
+            'level_up_reward_amount' => $levelUpRewardAmount,
+            'is_verified' => $this->driverDetails?->is_verified ?? 0,
+            'is_suspended' => $this->driverDetails?->is_suspended ?? 0,
+            'suspend_reason' => $this->driverDetails?->suspend_reason ?? null,
+            'trigger_verification_at' => $this->driverDetails?->trigger_verification_at ?? null,
+            'need_verification' => (bool) $this->driverIdentityVerification,
+            'logged_in_via' => $this->logged_in_via,
         ];
     }
 }

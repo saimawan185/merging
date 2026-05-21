@@ -8,7 +8,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Modules\TripManagement\Repository\FareBiddingRepositoryInterface;
-use Modules\TripManagement\Service\Interface\FareBiddingServiceInterface;
+use Modules\TripManagement\Service\Interfaces\FareBiddingServiceInterface;
 
 class FareBiddingService extends BaseService implements FareBiddingServiceInterface
 {
@@ -25,7 +25,7 @@ class FareBiddingService extends BaseService implements FareBiddingServiceInterf
     // Add your specific methods related to FareBiddingService here
 
 
-    public function getWithAvg(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $withAvgRelation = [],array $whereBetweenCriteria = []): Collection|LengthAwarePaginator
+    public function getWithAvg(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $withAvgRelation = [],array $whereBetweenCriteria = []): Collection|LengthAwarePaginator
     {
         return $this->fareBiddingRepository->getWithAvg( $criteria ,  $searchCriteria ,  $searchCriteria ,  $relations ,  $orderBy ,  $limit ,  $offset ,  $onlyTrashed ,  $withTrashed ,  $withCountQuery ,  $withAvgRelation );
     }

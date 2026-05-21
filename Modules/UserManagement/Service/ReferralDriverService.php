@@ -4,9 +4,9 @@ namespace Modules\UserManagement\Service;
 
 use App\Service\BaseService;
 use Modules\UserManagement\Repository\ReferralDriverRepositoryInterface;
-use Modules\UserManagement\Service\Interface\ReferralDriverServiceInterface;
+use Modules\UserManagement\Service\Interfaces\ReferralDriverServiceInterface;
 
-class ReferralDriverService extends BaseService implements Interface\ReferralDriverServiceInterface
+class ReferralDriverService extends BaseService implements Interfaces\ReferralDriverServiceInterface
 {
     protected $referralDriverRepository;
 

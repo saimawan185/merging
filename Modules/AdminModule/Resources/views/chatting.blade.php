@@ -3,7 +3,7 @@
 @extends('adminmodule::layouts.master')
 
 @push('css_or_js')
-    <link rel="stylesheet" href="{{ asset('public/landing-page/assets/css/owl.min.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/landing-page/assets/css/owl.min.css') }}"/>
 @endpush
 
 @section('content')
@@ -11,7 +11,7 @@
         <div class="mb-3">
             <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center mb-4">
                 <h2 class="fs-22 text-capitalize">
-                    <img src="{{ asset('/public/assets/admin-module/img/chat-logo.png') }}" alt="">
+                    <img src="{{ dynamicAsset('public/assets/admin-module/img/chat-logo.png') }}" alt="">
                     {{ translate('Chatting List') }}
                 </h2>
                 @if (businessConfig(key: 'chatting_setup_status')?->value)
@@ -41,7 +41,7 @@
 
         <div class="row">
             <div class="col-xl-3 col-lg-4 chatSel">
-                <div class="card card-body px-0 h-100 max-h-100vh-220">
+                <div class="card card-body px-0 h-100">
                     <div class="inbox_people">
                         <form class="search-form mb-4 px-20" id="chat-search-form">
                             <div class="input-group search-form__input_group">
@@ -64,10 +64,10 @@
             <section class="col-xl-9 col-lg-8 mt-4 mt-lg-0">
 
                 {{-- Empty State --}}
-                <div class="card card-body card-chat justify-content-center border-0 empty-chat-state" id="">
+                <div class="card card-body card-chat justify-content-center border-0 h-100 empty-chat-state" id="">
                     <div class="d-flex justify-content-center align-items-center h-100">
                         <div class="d-flex flex-column align-items-center gap-20">
-                            <img width="48" src="{{ asset('/public/assets/admin-module/img/svg/driver-man.svg') }}"
+                            <img width="48" src="{{ dynamicAsset('public/assets/admin-module/img/svg/driver-man.svg') }}"
                                  alt="">
                             <p class="fs-16">{{ translate('Select a driver form list') }}</p>
                         </div>
@@ -112,14 +112,14 @@
     {{-- Saved answer offcanvas ends --}}
 
 
-    <span id="get-file-icon" data-default-icon="{{ asset('public/assets/admin-module/img/default-icon.png') }}"
-          data-word-icon="{{ asset('public/assets/admin-module/img/default-icon.png') }}"></span>
+    <span id="get-file-icon" data-default-icon="{{ dynamicAsset('public/assets/admin-module/img/default-icon.png') }}"
+          data-word-icon="{{ dynamicAsset('public/assets/admin-module/img/default-icon.png') }}"></span>
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/chatting/chatting.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/chatting/picmo-emoji.js') }}"></script>
-    <script src="{{ asset('public/landing-page/assets/js/owl.min.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/chatting/chatting.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/chatting/picmo-emoji.js') }}"></script>
+    <script src="{{ dynamicAsset('public/landing-page/assets/js/owl.min.js') }}"></script>
 
 
 
@@ -157,7 +157,7 @@
                         $('#chatting-drivers-list').empty().html(response);
                         conversation();
                         activeDriver();
-                        
+
                         $(".driver-conversation.active")[0].scrollIntoView({
                             behavior: "auto",
                             block: "nearest",
@@ -198,18 +198,18 @@
                 $('#chattingConversation').empty().html(response);
                 driverList('{{ route('admin.search-drivers') }}', value);
                 // Dynamically load scripts
-                $.getScript("{{ asset('public/assets/admin-module/js/chatting/emoji.js') }}");
-                $.getScript("{{ asset('public/assets/admin-module/js/chatting/select-multiple-file.js') }}");
+                $.getScript("{{ dynamicAsset('public/assets/admin-module/js/chatting/emoji.js') }}");
+                $.getScript("{{ dynamicAsset('public/assets/admin-module/js/chatting/select-multiple-file.js') }}");
                 $.getScript(
-                    "{{ asset('public/assets/admin-module/js/chatting/select-multiple-image-for-message.js') }}"
+                    "{{ dynamicAsset('public/assets/admin-module/js/chatting/select-multiple-image-for-message.js') }}"
                 );
-                $.getScript("{{ asset('public/assets/admin-module/js/js-zip/jszip.min.js') }}");
-                $.getScript("{{ asset('public/assets/admin-module/js/js-zip/FileSaver.min.js') }}");
+                $.getScript("{{ dynamicAsset('public/assets/admin-module/js/js-zip/jszip.min.js') }}");
+                $.getScript("{{ dynamicAsset('public/assets/admin-module/js/js-zip/FileSaver.min.js') }}");
                 //tooltip
                 // $('[data-bs-toggle="tooltip"]').tooltip();
                 const tooltipElements = $('[data-bs-toggle="tooltip"]');
                 tooltipElements.tooltip({
-                    container: '.conversation', 
+                    container: '.conversation',
                     boundary: 'window',
                 });
                 imageSlider();
@@ -267,12 +267,12 @@
                                         ajaxFormRenderChattingMessages();
                                     },
                                     error: function (xhr, status, error) {
-                                        console.log('Error:', error);
+                                        console.error('Error:', error);
                                     }
                                 });
                             },
                             error: function (xhr, status, error) {
-                                console.log('Error:', error);
+                                console.error('Error:', error);
                             }
                         });
                     }

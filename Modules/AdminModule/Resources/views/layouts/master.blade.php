@@ -20,39 +20,41 @@
     <link rel="shortcut icon"
           href="{{ onErrorImage(
             $favicon,
-            asset('storage/app/public/business') . '/' . $favicon,
-            asset('public/assets/admin-module/img/favicon.png'),
+            dynamicStorage('storage/app/public/business') . '/' . $favicon,
+            dynamicAsset('public/assets/admin-module/img/favicon.png'),
             'business/',
         ) }}"/>
     <link rel="shortcut icon"
           href="{{ onErrorImage(
             $favicon,
-            asset('storage/app/public/business') . '/' . $favicon,
-            asset('public/assets/admin-module/img/favicon.png'),
+            dynamicStorage('storage/app/public/business') . '/' . $favicon,
+            dynamicAsset('public/assets/admin-module/img/favicon.png'),
             'business/',
         ) }}"/>
     <!-- Web Fonts -->
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/css/fonts/google.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/css/fonts/google.css') }}"/>
 
     <!-- ======= BEGIN GLOBAL MANDATORY STYLES ======= -->
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/css/bootstrap.min.css') }}"/>
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/css/bootstrap-icons.min.css') }}"/>
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/plugins/icon-set/style.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/css/bootstrap.min.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/css/bootstrap-icons.min.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/plugins/icon-set/style.css') }}"/>
     <link rel="stylesheet"
-          href="{{ asset('public/assets/admin-module/plugins/perfect-scrollbar/perfect-scrollbar.min.css') }}"/>
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/css/toastr.css') }}"/>
+          href="{{ dynamicAsset('public/assets/admin-module/plugins/perfect-scrollbar/perfect-scrollbar.min.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/css/toastr.css') }}"/>
     <!-- ======= END BEGIN GLOBAL MANDATORY STYLES ======= -->
 
     <!-- ======= BEGIN PAGE LEVEL PLUGINS STYLES ======= -->
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/plugins/apex/apexcharts.css') }}"/>
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/plugins/select2/select2.min.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/plugins/apex/apexcharts.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/plugins/select2/select2.min.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/plugins/daterangepicker/daterangepicker.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/plugins/tags-input/tags-input.min.css') }}"/>
     <!-- ======= END BEGIN PAGE LEVEL PLUGINS STYLES ======= -->
 
-    <link href="{{ asset('public/assets/admin-module/css/intlTelInput.min.css') }}" rel="stylesheet"/>
+    <link href="{{ dynamicAsset('public/assets/admin-module/css/intlTelInput.min.css') }}" rel="stylesheet"/>
 
     <!-- ======= MAIN STYLES ======= -->
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/css/style.css') }}"/>
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/css/custom.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/css/style.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/css/custom.css') }}"/>
     @include('adminmodule::layouts.css')
     <!-- ======= END MAIN STYLES ======= -->
 
@@ -74,7 +76,7 @@
 <div class="preloader" id="preloader">
     @if ($preloader)
         <img class="preloader-img" width="160" loading="eager"
-             src="{{ $preloader ? asset('storage/app/public/business/' . $preloader) : '' }}" alt="">
+             src="{{ $preloader ? dynamicStorage('storage/app/public/business/' . $preloader) : '' }}" alt="">
     @else
         <div class="spinner-grow" role="status">
             <span class="visually-hidden">{{ translate('Loading...') }}</span>
@@ -84,7 +86,7 @@
 <div class="resource-loader" id="resource-loader" style="display: none;">
     @if ($preloader)
         <img width="160" loading="eager"
-             src="{{ asset('storage/app/public/business') }}/{{ $preloader ?? null }}" alt="">
+             src="{{ dynamicStorage('storage/app/public/business') }}/{{ $preloader ?? null }}" alt="">
     @else
         <div class="spinner-grow" role="status">
             <span class="visually-hidden">{{ translate('Loading...') }}</span>
@@ -122,30 +124,45 @@
 <!-- End wrapper -->
 
 <span class="system-default-country-code" data-value="{{ getSession('country_code') ?? 'us' }}"></span>
+<span class="image-file-size-data-to-js"
+      data-max-upload-size-for-image="{{ readableUploadMaxFileSize('image') }}"
+      data-max-upload-size-for-file="{{ readableUploadMaxFileSize('file') }}"
+      data-post-max-size="{{ convertToReadableSize(convertToBytes(ini_get('post_max_size'))) }}"
+      data-allowed-extensions="{{ IMAGE_ACCEPTED_EXTENSIONS }}"
+></span>
+<span class="global-data"
+      data-dashboard-route="{{ route('admin.dashboard') }}"
+      data-on-ajax-form-submit-successful="{{ translate('') }}"
+></span>
 
-<script src="{{ asset('public/assets/admin-module/js/firebase.min.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/firebase.min.js') }}"></script>
 @include('adminmodule::partials._firebase-script')
 <!-- ======= BEGIN GLOBAL MANDATORY SCRIPTS ======= -->
-<script src="{{ asset('public/assets/admin-module/js/jquery-3.6.0.min.js') }}"></script>
-<script src="{{ asset('public/assets/admin-module/js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('public/assets/admin-module/plugins/perfect-scrollbar/perfect-scrollbar.min.js') }}"></script>
-<script src="{{ asset('public/assets/admin-module/plugins/select2/select2.min.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/jquery-3.6.0.min.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/plugins/perfect-scrollbar/perfect-scrollbar.min.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/plugins/select2/select2.min.js') }}"></script>
+<script src="{{dynamicAsset('public/assets/admin-module/plugins/daterangepicker/moment.min.js')}}"></script>
+<script src="{{dynamicAsset('public/assets/admin-module/plugins/daterangepicker/daterangepicker.min.js')}}"></script>
+<script src="{{dynamicAsset('public/assets/admin-module/plugins/tags-input/tags-input.min.js')}}"></script>
 {{-- TOASTR and SWEETALERT --}}
-<script src="{{ asset('public/assets/admin-module/js/sweet_alert.js') }}"></script>
-<script src="{{ asset('public/assets/admin-module/js/toastr.js') }}"></script>
-<script src="{{ asset('public/assets/admin-module/js/dev.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/sweet_alert.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/toastr.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/dev.js') }}"></script>
 
-<script src="{{ asset('public/assets/admin-module/js/intlTelInput.min.js') }}"></script>
-<script src="{{ asset('public/assets/admin-module/js/country-picker-init.js') }}"></script>
-<script src="{{ asset('public/assets/admin-module/js/main.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/intlTelInput.min.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/country-picker-init.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/select-2-init.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/main.js') }}"></script>
 <script>
-    window.onMultipleImageUploadBaseImage = "{{ asset('public/assets/admin-module/img/document-upload.png') }}";
+    window.onMultipleImageUploadBaseImage = "{{ dynamicAsset('public/assets/admin-module/img/document-upload.png') }}";
     let onMultipleImageUploadSuccess = "{{ translate('image_added') }}";
-    let onMultipleImageUploadExtensionError = "{{ translate('please_only_input_png_or_jpg_type_file') }}";
-    let onMultipleImageUploadSizeError = "{{ translate('file_size_too_big') }}";
+    let onMultipleImageUploadExtensionError = "{{ translate('please_only_input_png_,_jpg_,_jpeg_,_webp_type_file') }}";
+    let onMultipleImageUploadSizeError = "{{ translate('Image size must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]) }}";
     let onMultipleImageUploadText1 = "{{ translate('Click to upload') }}";
     let onMultipleImageUploadText2 = "{{ translate('or drag and drop') }}";
 </script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/single-file-size-type-validation.js') }}"></script>
 <!-- ======= BEGIN GLOBAL MANDATORY SCRIPTS ======= -->
 
 {!! Toastr::message() !!}
@@ -153,15 +170,44 @@
     <script>
         "use strict";
         @foreach ($errors->all() as $error)
-        toastr.error('{{ $error }}', Error, {
+        toastr.error('{{ $error }}', {
             CloseButton: true,
             ProgressBar: true,
         });
         @endforeach
     </script>
 @endif
+
+<script>
+    let totalSize = 0;
+    const postMaxSize = parseFloat($('.image-file-size-data-to-js').data('post-max-size')) * 1024 * 1024;
+</script>
 <script>
     "use strict";
+
+    let formSubmitSuccessfulMessage = sessionStorage.getItem('formSubmittedSuccessfully');
+    if (formSubmitSuccessfulMessage)
+    {
+        toastr.success(formSubmitSuccessfulMessage, {
+            CloseButton: true,
+            ProgressBar: true
+        });
+        sessionStorage.removeItem('formSubmittedSuccessfully');
+    }
+
+    // Toggle card with view button
+    function toggleCard($viewBtn) {
+        const $cardBody = $viewBtn.closest('.collapsible-card-body');
+        const $content = $cardBody.find('.collapsible-card-content');
+        const $arrow = $viewBtn.find('i');
+
+        $content.slideToggle(300);
+        $arrow.toggleClass('tio-arrow-upward tio-arrow-downward');
+    }
+
+    $('.view-btn').on('click', function () {
+        toggleCard($(this));
+    });
 
     $(document).on('click', '.call-demo', function () {
         @if(env('APP_MODE') =='demo')
@@ -173,7 +219,7 @@
     });
     $(".status-change-level").on('change', function () {
         statusAlertNew(this);
-    })
+    });
 
     function statusAlertNew(obj) {
         let url = $(obj).data('url');
@@ -238,6 +284,76 @@
                 $('#' + obj.id).prop('checked', true);
             }
         }
+    }
+
+    $(document).off('change', '.status-change-blog-category').on('change', '.status-change-blog-category', function () {
+        changeBlogCategoryStatus(this);
+    });
+
+
+    function changeBlogCategoryStatus(obj) {
+        if (!permission) {
+            toastr.error('{{ translate('you_do_not_have_enough_permission_to_update_this_settings') }}');
+            return;
+        }
+
+        let url = $(obj).data('url');
+        let iconContent = $(obj).data('icon');
+        let titleContent = $(obj).data('title');
+        let subTitleContent = $(obj).data('sub-title');
+        let confirmBtnContent = $(obj).data('confirm-btn');
+        let cancelBtnContent = $(obj).data('cancel-btn');
+        let cancelBtnClass = $(obj).data('cancel-btn-class');
+
+        let isChecked = $(obj).prop("checked");
+        let id = obj.id;
+
+        $('#' + id).prop('checked', !isChecked);
+
+        const modalElement = document.getElementById('customModal');
+        let bootstrapModal = new bootstrap.Modal(modalElement);
+        bootstrapModal.show();
+
+        if (iconContent) $("#icon").attr('src', iconContent);
+        if (titleContent) $("#title").html(titleContent);
+        if (subTitleContent) $("#subTitle").html(subTitleContent);
+        if (confirmBtnContent) $("#modalConfirmBtn").html(confirmBtnContent);
+        if (cancelBtnContent) $("#modalCancelBtn").html(cancelBtnContent);
+        if(cancelBtnClass) $("#modalCancelBtn").removeClass('btn--cancel').addClass(cancelBtnClass);
+
+        $('#modalConfirmBtn').off('click').on('click', function () {
+            $.ajax({
+                url: url,
+                _method: 'PUT',
+                data: {
+                    value: isChecked ? 1 : 0,
+                    search: $(obj).data('search') ?? null
+                },
+                success: function (response) {
+                    toastr.success("{{ translate('status_changed_successfully') }}");
+                    $('#blog-category-list').empty().html(response.view)
+
+                    $.ajax({
+                        url: '{{ route('admin.blog.category.index') }}',
+                        type: 'GET',
+                        success: function (response) {
+                            $('#active-categories').empty().html(response.create_blade_category_view)
+                        },
+                        error: function () {
+                            toastr.error("{{ translate('something went wrong') }}");
+                        }
+                    });
+                },
+                error: function () {
+                    toastr.error("{{ translate('status_change_failed') }}");
+                }
+            });
+            bootstrapModal.hide();
+        });
+
+        $('#modalCancelBtn').off('click').on('click', function () {
+            bootstrapModal.hide();
+        });
     }
 
 
@@ -380,6 +496,188 @@
         }
     }
 
+    $('.surge_price_status_change').on('change', function () {
+        surgePriceStatusChange(this)
+    })
+
+    function surgePriceStatusChange(obj) {
+        let url = $(obj).data('url');
+        let iconContent = $(obj).data('icon');
+        let titleContent = $(obj).data('title');
+        let subTitleContent = $(obj).data('sub-title');
+        let confirmBtnContent = $(obj).data('confirm-btn');
+        let cancelBtnContent = $(obj).data('cancel-btn');
+
+        let checked = $(obj).prop("checked");
+        let status = checked === true ? 1 : 0;
+
+        const modalElement = document.getElementById('surgePriceModalForStatus');
+        let bootstrapModal = new bootstrap.Modal(modalElement);
+        bootstrapModal.show();
+
+        if (iconContent) {
+            $("#iconForSurgePriceStatus").attr('src', iconContent);
+            $('.swal2-animate-warning-icon').addClass('d-none');
+            $('.swal2-animate-warning-icon').removeClass('d-flex');
+        }
+        if (titleContent) {
+            $("#titleForSurgePriceStatus").html("");
+            $("#titleForSurgePriceStatus").html(titleContent);
+        }
+        if (subTitleContent) {
+            $("#subTitleForSurgePriceStatus").html("");
+            $("#subTitleForSurgePriceStatus").html(subTitleContent);
+        }
+        if (confirmBtnContent) {
+            $("#modalConfirmBtnForSurgePriceStatus").html("");
+            $("#modalConfirmBtnForSurgePriceStatus").html(confirmBtnContent);
+        }
+        if (cancelBtnContent) {
+            $("#modalCancelBtnForSurgePriceStatus").html("");
+            $("#modalCancelBtnForSurgePriceStatus").html(cancelBtnContent);
+        }
+
+
+        let confirmBtn = document.getElementById("modalConfirmBtnForSurgePriceStatus");
+        let cancelBtn = document.getElementById("modalCancelBtnForSurgePriceStatus");
+
+        confirmBtn.onclick = function () {
+            $.ajax({
+                url: url,
+                _method: 'PUT',
+                data: {id: obj.id, status: status},
+                success: function () {
+                    toastr.success("{{ translate('status_changed_successfully') }}");
+                    setTimeout(function () {
+                        location.reload();
+                    }, 1000);
+                },
+                error: function (xhr) {
+                    const errors = xhr.responseJSON?.errors;
+                    if (errors)
+                    {
+                        if (errors.hasOwnProperty("surge_pricing_overlap_message")){
+                            showSurgePriceOverlapModal(errors.surge_pricing_overlap_message[0]);
+                        } else {
+                            $.each(errors, function (key, value) {
+                                toastr.error(value[0]);
+                            });
+                        }
+                    } else{
+                        toastr.error('{{ translate('status_change_failed') }}');
+                    }
+                }
+            });
+            bootstrapModal.hide();
+        }
+
+        cancelBtn.onclick = function () {
+            bootstrapModal.hide();
+            resetCheckbox();
+        }
+
+        modalElement.addEventListener('hidden.bs.modal', function () {
+            resetCheckbox();
+        });
+
+        function resetCheckbox() {
+            if (status === 1) {
+                $('#' + obj.id).prop('checked', false);
+            } else if (status === 0) {
+                $('#' + obj.id).prop('checked', true);
+            }
+        }
+    }
+
+
+    $('.wallet_bonus_status_change').on('change', function () {
+        walletBonusStatusChange(this);
+    });
+
+    function walletBonusStatusChange(obj) {
+        let url = $(obj).data('url');
+        let iconContent = $(obj).data('icon');
+        let titleContent = $(obj).data('title');
+        let subTitleContent = $(obj).data('sub-title');
+        let confirmBtnContent = $(obj).data('confirm-btn');
+        let cancelBtnContent = $(obj).data('cancel-btn');
+        let actionBtnClass = $(obj).data('action-button-class');
+
+        let checked = $(obj).prop("checked");
+        let status = checked === true ? 1 : 0;
+
+        const modalElement = document.getElementById('walletBonusModalForStatus');
+        let bootstrapModal = new bootstrap.Modal(modalElement);
+        bootstrapModal.show();
+
+        if (iconContent) {
+            $("#iconForWalletBonusStatus").attr('src', iconContent);
+            $('.swal2-animate-warning-icon').addClass('d-none');
+            $('.swal2-animate-warning-icon').removeClass('d-flex');
+        }
+        if (titleContent) {
+            $("#titleForWalletBonusStatus").html("");
+            $("#titleForWalletBonusStatus").html(titleContent);
+        }
+        if (subTitleContent) {
+            $("#subTitleForWalletBonusStatus").html("");
+            $("#subTitleForWalletBonusStatus").html(subTitleContent);
+        }
+        if (confirmBtnContent) {
+            $("#modalConfirmBtnForWalletBonusStatus").html("");
+            $("#modalConfirmBtnForWalletBonusStatus").html(confirmBtnContent);
+        }
+        if (cancelBtnContent) {
+            $("#modalCancelBtnForWalletBonusStatus").html("");
+            $("#modalCancelBtnForWalletBonusStatus").html(cancelBtnContent);
+        }
+        if (actionBtnClass) {
+            $('#modalConfirmBtnForWalletBonusStatus').addClass(actionBtnClass);
+        }
+
+
+        let confirmBtn = document.getElementById("modalConfirmBtnForWalletBonusStatus");
+        let cancelBtn = document.getElementById("modalCancelBtnForWalletBonusStatus");
+
+        confirmBtn.onclick = function () {
+            $.ajax({
+                url: url,
+                _method: 'PUT',
+                data: {id: obj.id, status: status},
+                success: function (data) {
+                    if (data?.errors) {
+                        toastr.error(data.errors[0].message);
+                    } else {
+                        toastr.success("{{ translate('status_changed_successfully') }}");
+                        setTimeout(function () {
+                            location.reload();
+                        }, 1000);
+                    }
+                },
+                error: function (xhr) {
+                    toastr.error('{{ translate('status_change_failed') }}');
+                }
+            });
+            bootstrapModal.hide();
+        }
+
+        cancelBtn.onclick = function () {
+            bootstrapModal.hide();
+            resetCheckbox();
+        }
+
+        modalElement.addEventListener('hidden.bs.modal', function () {
+            resetCheckbox();
+        });
+
+        function resetCheckbox() {
+            if (status === 1) {
+                $('#' + obj.id).prop('checked', false);
+            } else if (status === 0) {
+                $('#' + obj.id).prop('checked', true);
+            }
+        }
+    }
 
     $(".maintenance-off").on('change', function () {
         maintenanceOff(this);
@@ -392,7 +690,7 @@
         Swal.fire({
             title: '{{ translate('are_you_sure') }}?',
             text: '{{ translate('Do you want to turn off Maintenance mode? Turning it off will activate all systems that were deactivated.') }}',
-            imageUrl: "{{asset("public/assets/admin-module/img/maintenance_off.svg")}}",
+            imageUrl: "{{ dynamicAsset('public/assets/admin-module/img/maintenance_off.svg') }}",
             imageAlt: "Custom image",
             showCancelButton: true,
             confirmButtonColor: 'var(--bs-primary)',
@@ -435,25 +733,17 @@
     }
 
 
-    $('.update-business-setting').on('change', function () {
-        updateBusinessSettingLevel(this)
+    $('.update-business-setting, .update-referral-setting').on('change', function () {
+        updateSettingLevel(this)
     });
 
 
-    function updateBusinessSettingLevel(obj) {
+    function updateSettingLevel(obj) {
         if (!permission) {
             toastr.error('{{ translate('you_do_not_have_enough_permission_to_update_this_settings') }}');
-
-            let checked = $(obj).prop("checked");
-            let status = checked === true ? 1 : 0;
-            if (status === 1) {
-                $('#' + obj.id).prop('checked', false)
-
-            } else if (status === 0) {
-                $('#' + obj.id).prop('checked', true)
-            }
             return;
         }
+
         let url = $(obj).data('url');
         let iconContent = $(obj).data('icon');
         let titleContent = $(obj).data('title');
@@ -461,81 +751,111 @@
         let confirmBtnContent = $(obj).data('confirm-btn');
         let cancelBtnContent = $(obj).data('cancel-btn');
 
-
-        let value = $(obj).prop('checked') === true ? 1 : 0;
+        let isChecked = $(obj).prop("checked");
         let name = $(obj).data('name');
         let type = $(obj).data('type');
-        let checked = $(obj).prop("checked");
-        let status = checked === true ? 1 : 0;
+        let id = obj.id;
 
-        // Show custom modal
+        $('#' + id).prop('checked', !isChecked);
+
         const modalElement = document.getElementById('customModal');
         let bootstrapModal = new bootstrap.Modal(modalElement);
         bootstrapModal.show();
 
-        if (iconContent) {
-            $("#icon").attr('src', iconContent);
-        }
-        if (titleContent) {
-            $("#title").html("");
-            $("#title").html(titleContent);
-        }
-        if (subTitleContent) {
-            $("#subTitle").html("");
-            $("#subTitle").html(subTitleContent);
-        }
-        if (confirmBtnContent) {
-            $("#modalConfirmBtn").html("");
-            $("#modalConfirmBtn").html(confirmBtnContent);
-        }
-        if (cancelBtnContent) {
-            $("#modalCancelBtn").html("");
-            $("#modalCancelBtn").html(cancelBtnContent);
-        }
+        if (iconContent) $("#icon").attr('src', iconContent);
+        if (titleContent) $("#title").html(titleContent);
+        if (subTitleContent) $("#subTitle").html(subTitleContent);
+        if (confirmBtnContent) $("#modalConfirmBtn").html(confirmBtnContent);
+        if (cancelBtnContent) $("#modalCancelBtn").html(cancelBtnContent);
 
-
-        let confirmBtn = document.getElementById("modalConfirmBtn");
-        let cancelBtn = document.getElementById("modalCancelBtn");
-
-
-        // // When the user clicks on OK button
-        confirmBtn.onclick = function () {
+        $('#modalConfirmBtn').off('click').on('click', function () {
             $.ajax({
                 url: url,
                 _method: 'PUT',
-                data: {value: value, name: name, type: type},
+                data: {
+                    value: isChecked ? 1 : 0,
+                    name: name,
+                    type: type ?? ''
+                },
                 success: function () {
                     toastr.success("{{ translate('status_changed_successfully') }}");
+                    $('#' + id).prop('checked', isChecked);
                     setTimeout(function () {
                         location.reload();
                     }, 1000);
                 },
                 error: function () {
-                    resetCheckbox();
                     toastr.error("{{ translate('status_change_failed') }}");
                 }
             });
             bootstrapModal.hide();
-        }
-
-        // When the user clicks on Cancel button
-        cancelBtn.onclick = function () {
-            bootstrapModal.hide();
-            resetCheckbox();
-        }
-        modalElement.addEventListener('hidden.bs.modal', function () {
-            resetCheckbox();
         });
 
-        function resetCheckbox() {
-            if (status === 1) {
-                $('#' + obj.id).prop('checked', false);
-            } else if (status === 0) {
-                $('#' + obj.id).prop('checked', true);
-            }
-        }
+        $('#modalCancelBtn').off('click').on('click', function () {
+            bootstrapModal.hide();
+        });
     }
 
+    $('.update-blog-status').on('change', function () {
+        updateBlogStatus(this)
+    });
+
+    function updateBlogStatus(obj) {
+        if (!permission) {
+            toastr.error('{{ translate('you_do_not_have_enough_permission_to_update_this_settings') }}');
+            return;
+        }
+
+        let url = $(obj).data('url');
+        let iconContent = $(obj).data('icon');
+        let titleContent = $(obj).data('title');
+        let subTitleContent = $(obj).data('sub-title');
+        let confirmBtnContent = $(obj).data('confirm-btn');
+        let cancelBtnContent = $(obj).data('cancel-btn');
+        let cancelBtnClass = $(obj).data('cancel-btn-class');
+
+        let isChecked = $(obj).prop("checked");
+        let id = obj.id;
+
+        $('#' + id).prop('checked', !isChecked);
+
+        const modalElement = document.getElementById('customModal');
+        let bootstrapModal = new bootstrap.Modal(modalElement);
+        bootstrapModal.show();
+
+        if (iconContent) $("#icon").attr('src', iconContent);
+        if (titleContent) $("#title").html(titleContent);
+        if (subTitleContent) $("#subTitle").html(subTitleContent);
+        if (confirmBtnContent) $("#modalConfirmBtn").html(confirmBtnContent);
+        if (cancelBtnContent) $("#modalCancelBtn").html(cancelBtnContent);
+        if(cancelBtnClass) $("#modalCancelBtn").removeClass('btn--cancel').addClass(cancelBtnClass);
+
+        $('#modalConfirmBtn').off('click').on('click', function () {
+            $.ajax({
+                url: url,
+                _method: 'PUT',
+                data: {
+                    status: isChecked ? 1 : 0,
+                    id: id
+                },
+                success: function () {
+                    toastr.success("{{ translate('status_changed_successfully') }}");
+                    $('#' + id).prop('checked', isChecked);
+                    setTimeout(function () {
+                        location.reload();
+                    }, 1000);
+                },
+                error: function () {
+                    toastr.error("{{ translate('status_change_failed') }}");
+                }
+            });
+            bootstrapModal.hide();
+        });
+
+        $('#modalCancelBtn').off('click').on('click', function () {
+            bootstrapModal.hide();
+        });
+    }
 
     $('.update-extra-fare-setting').on('change', function () {
         updateExtraFareSetting(this)
@@ -732,7 +1052,7 @@
     function formAlertWarning(id, message) {
         Swal.fire({
             title: '{{ translate('warning') }}!',
-            imageUrl: '{{asset('public/assets/admin-module/img/warning.png')}}',
+            imageUrl: '{{dynamicAsset('public/assets/admin-module/img/warning.png')}}',
             text: message,
             showCloseButton: true,
             showConfirmButton: false
@@ -1093,7 +1413,6 @@
     $(".delete-button").on('click', function () {
         deleteAction(this);
     });
-
     //deleteAction
     function deleteAction(obj) {
         let url = $(obj).data('url');
@@ -1130,6 +1449,80 @@
             $("#deleteModalCancelBtn").html("");
             $("#deleteModalCancelBtn").html(cancelBtnContent);
         }
+    }
+
+    $(document).off('click', '.delete-blog-category-button')
+        .on('click', '.delete-blog-category-button', function() {
+            deleteBlogCategoryAction(this);
+        });
+
+
+    function deleteBlogCategoryAction(obj) {
+        let url = $(obj).data('url');
+        let iconContent = $(obj).data('icon');
+        let titleContent = $(obj).data('title');
+        let subTitleContent = $(obj).data('sub-title');
+        let confirmBtnContent = $(obj).data('confirm-btn');
+        let cancelBtnContent = $(obj).data('cancel-btn');
+
+        // Show custom modal
+        const modalElement = document.getElementById('deleteBlogCategoryModal');
+
+        let bootstrapModal = new bootstrap.Modal(modalElement);
+        bootstrapModal.show();
+
+        if (iconContent) {
+            $("#deleteBlogCategoryModalIcon").attr('src', iconContent);
+        }
+        if (titleContent) {
+            $("#deleteBlogCategoryTitle").html("");
+            $("#deleteBlogCategoryTitle").html(titleContent);
+        }
+        if (subTitleContent) {
+            $("#deleteBlogCategorySubTitle").html("");
+            $("#deleteBlogCategorySubTitle").html(subTitleContent);
+        }
+        if (confirmBtnContent) {
+            $("#deleteBlogCategoryModalConfirmBtn").html("");
+            $("#deleteBlogCategoryModalConfirmBtn").html(confirmBtnContent);
+        }
+        if (cancelBtnContent) {
+            $("#deleteBlogCategoryModalCancelBtn").html("");
+            $("#deleteBlogCategoryModalCancelBtn").html(cancelBtnContent);
+        }
+
+        $('#deleteBlogCategoryModalConfirmBtn').off('click').on('click', function () {
+            $.ajax({
+                url: url,
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (response) {
+                    if (response?.success){
+                        toastr.success(response.message);
+                        $.ajax({
+                            url: '{{ route('admin.blog.category.index') }}',
+                            type: 'GET',
+                            success: function (response) {
+                             $('#blog-category-list').empty().html(response.view);
+                            },
+                            error: function () {
+                                toastr.error("{{ translate('something went wrong') }}");
+                            }
+                        });
+                    }
+                },
+                error: function () {
+                    toastr.error("{{ translate('something went wrong') }}");
+                }
+            });
+            bootstrapModal.hide();
+        });
+
+        $('#deleteBlogCategoryModalCancelBtn').off('click').on('click', function () {
+            bootstrapModal.hide();
+        });
     }
 
     function safetyAlertNotification(data) {
@@ -1189,18 +1582,39 @@
     $(".upload-file .edit-btn").on("click", function () {
         $(this).siblings("input[type=file]").click();
     });
-    $(".upload-file__input").on("change", function () {
-        if (this.files && this.files[0]) {
-            let reader = new FileReader();
-            let img = $(this).siblings(".upload-file__img").find("img");
 
-            reader.onload = function (e) {
-                img.attr("src", e.target.result);
-            };
+    $(".upload-file__input").on("change", function (event) {
+        const input = this;
+        const file = input.files[0];
+        const img = $(input).siblings(".upload-file__img").find("img");
 
-            reader.readAsDataURL(this.files[0]);
+        if (!file) return;
+
+        let previousSize = 0;
+        if (input.dataset.prevSize) {
+            previousSize = parseInt(input.dataset.prevSize, 10);
         }
+
+        const newTotal = totalSize - previousSize + file.size;
+
+        if (newTotal > postMaxSize) {
+            toastr.error(
+                `Total uploaded file size exceeds ${$('.image-file-size-data-to-js').data('post-max-size')} MB. Please remove some files.`,
+                { CloseButton: true, ProgressBar: true }
+            );
+            input.value = '';
+            return;
+        }
+
+        totalSize = newTotal;
+        input.dataset.prevSize = file.size;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            img.attr("src", e.target.result);
+        };
+        reader.readAsDataURL(file);
     });
+
     document.addEventListener('input', function (event) {
 
         if (event.target.tagName === 'INPUT' && event.target.type === 'tel') {
@@ -1214,7 +1628,7 @@
 
     // Function to get the file icon
     function getFileIcon(fileName) {
-        const asset = "{{ asset('public/assets/admin-module/img/file-format/svg') }}";
+        const asset = "{{ dynamicAsset('public/assets/admin-module/img/file-format/svg') }}";
         const extension = fileName.split('.').pop().toLowerCase();
         switch (extension) {
             case 'pdf':
@@ -1239,7 +1653,7 @@
             case 'xlsx':
                 return `${asset}/xlsx.svg`;
             default:
-                return "{{ asset('public/assets/admin-module/img/document-upload.png') }}";
+                return "{{ dynamicAsset('public/assets/admin-module/img/document-upload.png') }}";
         }
     }
 
@@ -1256,10 +1670,23 @@
     if (uploadInput) {
         // Event listener to handle file selection
         document.querySelector(".upload-file__input2").addEventListener("change", function (event) {
-            // Add selected files to the selectedFiles array
-            for (let i = 0; i < event.target.files.length; i++) {
-                newSelectedFiles.push(event.target.files[i]);
-            }
+            const files = Array.from(event.target.files);
+
+            files.forEach(file => {
+                const newTotal = totalSize + file.size;
+
+                if (newTotal > postMaxSize) {
+                    toastr.error(
+                        `Total uploaded file size exceeds ${($('.image-file-size-data-to-js').data('post-max-size'))} MB. Please remove some files.`,
+                        { CloseButton: true, ProgressBar: true }
+                    );
+                    return; // skip this file
+                }
+
+                totalSize += file.size;
+                newSelectedFiles.push(file);
+            });
+
             newDisplaySelectedFiles();
         });
     }
@@ -1308,7 +1735,7 @@
             const removeButton = document.createElement("div");
             removeButton.classList.add("file__value--remove", "fw-bold");
             removeButton.setAttribute("data-id", file.name);
-            removeButton.innerHTML = `<img src="{{ asset('public/assets/admin-module/img/icons/close-circle.svg') }}" alt="">`;
+            removeButton.innerHTML = `<img src="{{ dynamicAsset('public/assets/admin-module/img/icons/close-circle.svg') }}" alt="">`;
 
             // Append everything to the file value div
             fileValueDiv.appendChild(fileIcon);
@@ -1319,16 +1746,104 @@
             fileDiv.appendChild(fileValueDiv);
             container.appendChild(fileDiv);
 
-            // Handle file removal
             removeButton.addEventListener("click", function () {
-                // Remove file div from the DOM
                 fileDiv.remove();
-
-                // Remove the file from the selectedFiles array
+                totalSize -= file.size;
                 newSelectedFiles.splice(newSelectedFiles.indexOf(file), 1);
-
-                // Optionally update the UI after removal
                 newDisplaySelectedFiles();
+            });
+        });
+    }
+
+    submitByAjax('.submit-by-ajax', {
+        hasEditors: false,
+        redirectUrl: $('.global-data').data('dashboard-route')
+    });
+
+    function submitByAjax(formSelector, options = {}) {
+        $(document).on('submit', formSelector, function (e) {
+            e.preventDefault();
+            let $btn = $(e.originalEvent.submitter);
+            $btn.addClass('disabled').prop('disabled', true);
+
+            $('.error-text').text('');
+            $('input, textarea, select, .select2-selection').removeClass('is-invalid');
+
+            if (options.hasEditors) {
+                let editor = document.querySelector('#editor');
+                $("#hiddenArea").val(editor.children[0].innerHTML);
+            }
+
+            let formData = new FormData(this);
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+
+            $.post({
+                url: $(this).attr('action'),
+                data: formData,
+                cache: false,
+                contentType: false,
+                processData: false,
+                success: function (data) {
+                    if (data?.errors) {
+                        let firstErrorElement = null;
+                        $.each(data.errors, function (field, messages) {
+                            if (messages.error_code.startsWith('images')) {
+                                let allMessages = Array.isArray(messages.message) ? messages.message.join('<br>') : messages.message;
+
+                            }
+
+                            $(`.error-text[data-error="${messages.error_code}"]`).text(messages.message);
+                            let input = $(`[name="${messages.error_code}"]`);
+                            if (!input.length && messages.error_code.includes('.')) {
+                                let base = messages.error_code.split('.')[0];
+                                input = $(`[name="${base}[]"]`).eq(messages.error_code.split('.')[1]);
+                            }
+                            if (input.length) {
+                                input.addClass('is-invalid');
+                                if (input.hasClass('js-select2-custom')) {
+                                    input.next('.select2-container').find('.select2-selection').addClass('is-invalid');
+                                }
+                            }
+
+                            if (!firstErrorElement) {
+                                let input = $(`[name="${messages.error_code}"]`);
+                                if (!input.length && messages.error_code.includes('.')) {
+                                    let base = messages.error_code.split('.')[0];
+                                    input = $(`[name="${base}[]"]`).eq(messages.error_code.split('.')[1]);
+                                }
+                                if (input.length) {
+                                    firstErrorElement = input;
+                                } else {
+                                    firstErrorElement = $(`.error-text[data-error="${messages.error_code}"]`);
+                                }
+                            }
+                        });
+
+                        if (firstErrorElement && firstErrorElement.length) {
+                            firstErrorElement[0].scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'center'
+                            });
+                        }
+                    } else {
+                        sessionStorage.setItem('formSubmittedSuccessfully', data.successMessage ?? $('.global-data').data('data-on-ajax-form-submit-successful'));
+                        location.href = data.redirectUrl;
+                    }
+                },
+                error: function (xhr) {
+                    toastr.error('Something went wrong! Please try again after some times.', {
+                        CloseButton: true,
+                        ProgressBar: true,
+                    });
+                    $btn.removeClass('disabled').prop('disabled', false);
+                },
+                complete: function () {
+                    $btn.removeClass('disabled').prop('disabled', false);
+                }
             });
         });
     }

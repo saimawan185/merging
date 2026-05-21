@@ -1,17 +1,20 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\UserManagement\Http\Controllers\Web\New\Admin\CashCollectController;
-use Modules\UserManagement\Http\Controllers\Web\New\Admin\Customer\CustomerController;
-use Modules\UserManagement\Http\Controllers\Web\New\Admin\Customer\CustomerLevelController;
-use Modules\UserManagement\Http\Controllers\Web\New\Admin\Customer\CustomerWalletController;
-use Modules\UserManagement\Http\Controllers\Web\New\Admin\Driver\DriverController;
-use Modules\UserManagement\Http\Controllers\Web\New\Admin\Driver\DriverLevelController;
-use Modules\UserManagement\Http\Controllers\Web\New\Admin\Driver\WithdrawalController;
-use Modules\UserManagement\Http\Controllers\Web\New\Admin\Driver\WithdrawRequestController;
-use Modules\UserManagement\Http\Controllers\Web\New\Admin\Employee\EmployeeController;
-use Modules\UserManagement\Http\Controllers\Web\New\Admin\Employee\EmployeeRoleController;
-use Modules\UserManagement\Http\Controllers\Web\New\Admin\LevelAccessController;
+use Modules\UserManagement\Http\Controllers\NewsletterController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\CashCollectController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\Customer\CustomerController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\Customer\CustomerLevelController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\Customer\CustomerWalletController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\Driver\DriverController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\Driver\DriverLevelController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\Driver\IdentityVerificationController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\Driver\WithdrawalController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\Driver\WithdrawRequestController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\Employee\EmployeeController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\Employee\EmployeeRoleController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\LevelAccessController;
+use Modules\UserManagement\Http\Controllers\Web\Admin\WalletBonusController;
 
 /*
 |--------------------------------------------------------------------------
@@ -98,6 +101,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::get('export', 'export')->name('export');
             Route::get('transaction-export', 'driverTransactionExport')->name('transaction-export');
+            Route::get('update-suspension-status/{id}', 'updateSuspensionStatus')->name('update-suspension-status');
+            Route::get('mark-as-verified/{id}', 'markAsVerified')->name('mark-as-verified');
         });
 
 
@@ -153,6 +158,16 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
             });
         });
 
+        Route::group(['prefix' => 'verification', 'as' => 'verification.'], function () {
+            Route::controller(IdentityVerificationController::class)->group(function () {
+                Route::get('unverified-list', 'unverifiedList')->name('unverified-list');
+                Route::get('export-unverified-list', 'exportUnverifiedList')->name('export-unverified-list');
+                Route::get('view-verification-request/{id}', 'viewVerificationRequest')->name('view-verification-request');
+                Route::post('mark-as-verified/{id}', 'markAsVerified')->name('mark-as-verified');
+                Route::get('mark-as-suspended/{id}', 'markAsSuspended')->name('mark-as-suspended');
+            });
+        });
+
     });
 
     Route::group(['prefix' => 'employee', 'as' => 'employee.'], function () {
@@ -188,5 +203,23 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
         });
     });
 
+    Route::group(['prefix' => 'wallet-bonus', 'as' => 'wallet-bonus.'], function () {
+        Route::controller(WalletBonusController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('store', 'store')->name('store');
+            Route::get('edit/{id}', 'edit')->name('edit');
+            Route::put('update/{id}', 'update')->name('update');
+            Route::get('status', 'status')->name('status');
+            Route::delete('delete/{id}', 'destroy')->name('delete');
+            Route::get('export', 'export')->name('export');
+        });
+    });
+
+    Route::group(['prefix' => 'newsletter', 'as' => 'newsletter.'], function () {
+        Route::controller(NewsletterController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('export', 'export')->name('export');
+        });
+    });
 });
 

@@ -24,7 +24,7 @@
 
                                             <div class="media mb-2 gap-3 align-items-center">
                                                 <img
-                                                    src="{{asset('public/assets/admin-module/img/svg/map-drag.svg') }}"
+                                                    src="{{dynamicAsset('public/assets/admin-module/img/svg/map-drag.svg') }}"
                                                     class="svg"
                                                     alt="">
                                                 <div class="media-body ">
@@ -34,7 +34,7 @@
 
                                             <div class="media gap-3 align-items-center">
                                                 <img
-                                                    src="{{asset('public/assets/admin-module/img/svg/map-draw.svg') }}"
+                                                    src="{{dynamicAsset('public/assets/admin-module/img/svg/map-draw.svg') }}"
                                                     class="svg"
                                                     alt="">
                                                 <div class="media-body ">
@@ -44,7 +44,7 @@
                                             </div>
                                             <div class="map-img mt-4">
                                                 <img
-                                                    src="{{ asset('public/assets/admin-module/img/instructions.gif') }}"
+                                                    src="{{ dynamicAsset('public/assets/admin-module/img/instructions.gif') }}"
                                                     alt="">
                                             </div>
                                         </div>
@@ -70,7 +70,7 @@
                                         </div>
 
                                         <!-- Start Map -->
-                                        <div class="map-warper overflow-hidden rounded">
+                                        <div class="map-warper position-relative map-pac-controller overflow-hidden rounded">
                                             <input id="pac-input" class="controls rounded map-search-box"
                                                    title="{{ translate('search_your_location_here') }}"
                                                    type="text"
@@ -80,8 +80,10 @@
                                         <!-- End Map -->
                                     </div>
 
-                                    <div class="d-flex justify-content-end gap-3 mt-3">
-                                        <button class="btn btn-primary"
+                                    <div class="d-flex flex-wrap justify-content-end gap-3 mt-3">
+                                        <button class="btn btn-light min-w-100px cmn_focus"
+                                                type="reset">{{ translate('reset') }}</button>
+                                        <button class="btn btn-primary min-w-100px cmn_focus"
                                                 type="submit">{{ translate('submit') }}</button>
                                     </div>
                                 </div>
@@ -154,7 +156,7 @@
                                                        data-name="extra_fare_status"
                                                        data-type="{{ALL_ZONE_EXTRA_FARE}}"
                                                        data-url="{{route('admin.business.setup.update-business-setting')}}"
-                                                       data-icon=" {{asset('public/assets/admin-module/img/extra-fare.png')}}"
+                                                       data-icon=" {{dynamicAsset('public/assets/admin-module/img/extra-fare.png')}}"
                                                        data-title="{{translate('Are you Sure to turn off Extra Fare for All Zones') .'?'}}"
                                                        data-sub-title="{{($allZoneExtraFareSetups->firstWhere('key_name', 'extra_fare_status')->value?? 0) == 1 ? translate('Once you turn off this option, Customers will not be required to pay any Extra Fares.') : ""}}"
                                                        data-confirm-btn="{{($allZoneExtraFareSetups->firstWhere('key_name', 'extra_fare_status')->value?? 0) == 1 ? translate('Turn Off') : ""}}"
@@ -172,7 +174,7 @@
                                                 <span
                                                     class="fs-12">{{$allZoneExtraFareSetups->firstWhere('key_name', 'extra_fare_reason')?->value ?? "N/A"}}</span>
                                                 <div class="d-flex justify-content-end">
-                                                    <button class="btn btn-primary btn-sm py-1 px-3" type="button"
+                                                    <button class="btn btn-primary cmn_focus btn-sm py-1 px-3" type="button"
                                                             id="allZoneExtraFareSetup">{{translate("Edit")}}</button>
                                                 </div>
                                             </div>
@@ -256,7 +258,7 @@
                                                             data-extra-fare-fee="{{$zone->extra_fare_fee}}"
                                                             data-extra-fare-reason="{{$zone->extra_fare_reason}}"
                                                             data-url="{{route('admin.zone.extra-fare.status')}}"
-                                                            data-icon=" {{asset('public/assets/admin-module/img/extra-fare.png')}}"
+                                                            data-icon=" {{dynamicAsset('public/assets/admin-module/img/extra-fare.png')}}"
                                                             data-title="{{translate('Are you Sure to turn off Extra Fare for this Zones').' - '.$zone->name .'?'}}"
                                                             data-sub-title="{{$zone->extra_fare_status ? (translate('Once you turn off this option, Customers will not be required to pay any Extra Fares in this Zone')." - ".$zone->name) : ""}}"
                                                             data-confirm-btn="{{$zone->extra_fare_status ? translate('Turn Off') : ""}}"
@@ -332,7 +334,7 @@
                                                     <div
                                                         class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
                                                         <img
-                                                            src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
+                                                            src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
                                                             alt="" width="100">
                                                         <p class="text-center">{{translate('no_data_available')}}</p>
                                                     </div>
@@ -421,9 +423,9 @@
                                     </li>
                                 </ol>
                                 <div class="d-flex justify-content-end gap-3 mt-3 pt-sm-3">
-                                    <button class="btn btn-secondary" type="reset"
+                                    <button class="btn btn-secondary cmn_reset" type="reset"
                                             data-bs-dismiss="modal">{{ translate('Cancel') }}</button>
-                                    <button class="btn btn-primary" type="submit">{{ translate('Save') }}</button>
+                                    <button class="btn btn-primary cmn_focus" type="submit">{{ translate('Save') }}</button>
                                 </div>
                             </div>
                         </form>
@@ -502,9 +504,9 @@
                                     </li>
                                 </ol>
                                 <div class="d-flex justify-content-end gap-3 mt-3 pt-sm-3">
-                                    <button class="btn btn-secondary" type="reset"
+                                    <button class="btn btn-secondary cmn_reset" type="reset"
                                             data-bs-dismiss="modal">{{ translate('Cancel') }}</button>
-                                    <button class="btn btn-primary" type="submit">{{ translate('Save') }}</button>
+                                    <button class="btn btn-primary cmn_focus" type="submit">{{ translate('Save') }}</button>
                                 </div>
                             </div>
                         </form>
@@ -521,7 +523,7 @@
     @php($map_key = businessConfig(GOOGLE_MAP_API)?->value['map_api_key'] ?? null)
     <script
         src="https://maps.googleapis.com/maps/api/js?key={{ $map_key }}&libraries=drawing,places&v=3.50"></script>
-    <script src="{{asset('public/assets/admin-module/js/zone-management/zone/index.js') }}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/zone-management/zone/index.js') }}"></script>
     <script>
         "use strict";
         //zone form submit

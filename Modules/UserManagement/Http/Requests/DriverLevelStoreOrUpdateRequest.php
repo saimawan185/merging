@@ -129,7 +129,7 @@ class DriverLevelStoreOrUpdateRequest extends FormRequest
                 Rule::requiredIf(empty($id)),
                 'image',
                 'mimes:png',
-                'max:5000']
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))],
         ];
     }
 
@@ -137,6 +137,7 @@ class DriverLevelStoreOrUpdateRequest extends FormRequest
     {
         return [
             'minimum_ride_complete.required' => 'At least one Target is required to create this level.',
+            'image.max' => translate(key: 'The Level Icon must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')])
         ];
     }
 
@@ -148,5 +149,10 @@ class DriverLevelStoreOrUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

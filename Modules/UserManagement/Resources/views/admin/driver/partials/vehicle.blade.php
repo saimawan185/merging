@@ -15,8 +15,8 @@
                         <div class="avatar avatar-135 rounded">
                             <img src="{{ onErrorImage(
                                 $commonData['driver']?->vehicle?->model?->image,
-                                asset('storage/app/public/vehicle/model') . '/' . $commonData['driver']?->vehicle?->model?->image,
-                                asset('public/assets/admin-module/img/media/upload-file.png'),
+                                dynamicStorage('storage/app/public/vehicle/model') . '/' . $commonData['driver']?->vehicle?->model?->image,
+                                dynamicAsset('public/assets/admin-module/img/media/upload-file.png'),
                                 'vehicle/model/',
                             ) }}"
                                 class="rounded dark-support fit-object-contain" alt="">
@@ -124,7 +124,7 @@
             @foreach ($commonData['driver']->vehicle->documents ?? [] as $document)
                 <div class="d-flex align-items-center gap-3 flex-wrap">
                     <a download="{{ $document }}"
-                        href="{{ asset('storage/app/public/vehicle/document') }}/{{ $document }}"
+                        href="{{ dynamicStorage('storage/app/public/vehicle/document') }}/{{ $document }}"
                         class="border rounded p-3 d-flex align-items-center gap-3">
                         <div class="d-flex align-items-center gap-2">
                             <i class="bi bi-paperclip fs-22"></i>

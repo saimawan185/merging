@@ -22,11 +22,15 @@ class DriverDetail extends Model
         'start_driving',
         'on_driving_time',
         'idle_time',
-        'service',
         'ride_count',
         'parcel_count',
+        'is_verified',
+        'base_image',
+        'verified_image',
+        'is_suspended',
+        'suspend_reason',
+        'trigger_verification_at',
         'service',
-        'additional_info',
         'created_at',
         'updated_at',
     ];
@@ -38,7 +42,7 @@ class DriverDetail extends Model
         'service' => 'array',
         'parcel_count' => 'integer',
         'ride_count' => 'integer',
-        'additional_info' => 'array',
+        'trigger_verification_at' => 'datetime'
     ];
 
     protected static function newFactory()

@@ -6,9 +6,9 @@ use App\Repository\EloquentRepositoryInterface;
 use App\Service\BaseService;
 use Illuminate\Database\Eloquent\Model;
 use Modules\AdminModule\Repository\AdminNotificationRepositoryInterface;
-use Modules\AdminModule\Service\Interface\AdminNotificationServiceInterface;
+use Modules\AdminModule\Service\Interfaces\AdminNotificationServiceInterface;
 
-class AdminNotificationService extends BaseService implements Interface\AdminNotificationServiceInterface
+class AdminNotificationService extends BaseService implements Interfaces\AdminNotificationServiceInterface
 {
     protected $adminNotificationRepository;
 

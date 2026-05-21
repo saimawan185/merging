@@ -5,7 +5,7 @@ namespace Modules\PromotionManagement\Service;
 use App\Service\BaseService;
 use Modules\PromotionManagement\Repository\CustomerDiscountSetupRepositoryInterface;
 
-class CustomerDiscountSetupService extends BaseService implements Interface\CustomerDiscountSetupServiceInterface
+class CustomerDiscountSetupService extends BaseService implements Interfaces\CustomerDiscountSetupServiceInterface
 {
     protected $customerDiscountSetupRepository;
 

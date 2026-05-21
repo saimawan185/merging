@@ -59,7 +59,7 @@
                                                placeholder="{{translate('search_here_by_title')}}">
                                     </div>
                                     <button type="submit"
-                                            class="btn btn-primary">{{ translate('search') }}</button>
+                                            class="btn btn-primary cmn_focus">{{ translate('search') }}</button>
                                 </form>
 
 
@@ -104,7 +104,7 @@
 
                                     @can('promotion_add')
                                         <a href="{{route('admin.promotion.discount-setup.create')}}" type="button"
-                                           class="btn btn-primary text-capitalize">
+                                           class="btn btn-primary text-capitalize cmn_focus">
                                             <i class="bi bi-plus fs-16"></i> {{ translate('add_discount') }}
                                         </a>
                                     @endcan
@@ -143,8 +143,8 @@
                                             <td class="discount_image">
                                                 <img src="{{ onErrorImage(
                                                 $discount?->image,
-                                                asset('storage/app/public/promotion/discount') . '/' . $discount?->image,
-                                                asset('public/assets/admin-module/img/media/banner-upload-file.png'),
+                                                dynamicStorage('storage/app/public/promotion/discount') . '/' . $discount?->image,
+                                                dynamicAsset('public/assets/admin-module/img/media/banner-upload-file.png'),
                                                 'promotion/discount/',
                                             ) }}"
                                                      class="custom-box-size-banner rounded dark-support" alt="">
@@ -308,7 +308,7 @@
                                                 <div
                                                     class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
                                                     <img
-                                                        src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
+                                                        src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
                                                         alt="" width="100">
                                                     <p class="text-center">{{translate('no_data_available')}}</p>
                                                 </div>

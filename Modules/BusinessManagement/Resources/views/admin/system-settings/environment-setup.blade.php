@@ -38,13 +38,13 @@
                                         <label class="title-color d-flex mb-2">{{translate('APP_NAME')}}</label>
                                         <input type="text" value="{{ env('APP_NAME') }}"
                                                name="app_name" class="form-control"
-                                               placeholder="Ex : DriveMond" required disabled>
+                                               placeholder="Ex : DriveMond" required disabled tabindex="1">
                                     </div>
                                 </div>
                                 <div class="col-md-4 col-12">
                                     <div class="form-group mb-4">
                                         <label class="title-color d-flex mb-2">{{translate('APP_DEBUG')}}</label>
-                                        <select name="app_debug" class="form-control js-select2-custom">
+                                        <select name="app_debug" class="form-control js-select2-custom cmn_focus" tabindex="2">
                                             <option value="true" {{env('APP_DEBUG')==true?'selected':''}}>
                                                 {{translate('true')}}
                                             </option>
@@ -57,7 +57,7 @@
                                 <div class="col-md-4 col-12">
                                     <div class="form-group">
                                         <label class="title-color d-flex mb-2">{{translate('APP_MODE')}}</label>
-                                        <select name="app_mode" class="form-control js-select2-custom">
+                                        <select name="app_mode" class="form-control js-select2-custom cmn_focus" tabindex="3">
                                             <option value="live" {{env('APP_MODE')=='live'?'selected':''}}>
                                                 {{translate('live')}}
                                             </option>
@@ -72,7 +72,7 @@
                                         <label class="title-color d-flex mb-2">{{translate('APP_URL')}}</label>
                                         <input type="text" value="{{ env('APP_URL') }}"
                                                name="app_url" class="form-control"
-                                               placeholder="Ex : http://localhost" required disabled>
+                                               placeholder="Ex : http://localhost" required disabled tabindex="4">
                                     </div>
                                 </div>
                             </div>
@@ -85,7 +85,7 @@
                                         <input type="text"
                                                value="{{ env('APP_MODE') != 'demo' ? env('DB_CONNECTION') : '---' }}"
                                                name="db_connection" class="form-control"
-                                               placeholder="Ex : mysql" required disabled>
+                                               placeholder="Ex : mysql" required disabled tabindex="5">
                                     </div>
                                 </div>
                                 <div class="col-md-4 col-12">
@@ -94,7 +94,7 @@
                                         <input type="text"
                                                value="{{ env('APP_MODE') != 'demo' ? env('DB_HOST') : '---' }}"
                                                name="db_host" class="form-control"
-                                               placeholder="Ex : http://localhost/" required disabled>
+                                               placeholder="Ex : http://localhost/" required disabled tabindex="6">
                                     </div>
                                 </div>
                                 <div class="col-md-4 col-12">
@@ -103,7 +103,7 @@
                                         <input type="text"
                                                value="{{ env('APP_MODE') != 'demo' ? env('DB_PORT') : '---' }}"
                                                name="db_port" class="form-control"
-                                               placeholder="Ex : 3306" required disabled>
+                                               placeholder="Ex : 3306" required disabled tabindex="7">
                                     </div>
                                 </div>
                                 <div class="col-md-4 col-12">
@@ -112,7 +112,7 @@
                                         <input type="text"
                                                value="{{ env('APP_MODE') != 'demo' ? env('DB_DATABASE') : '---' }}"
                                                name="db_database" class="form-control"
-                                               placeholder="Ex : demo_db" required disabled>
+                                               placeholder="Ex : demo_db" required disabled tabindex="8">
                                     </div>
                                 </div>
                                 <div class="col-md-4 col-12">
@@ -121,7 +121,7 @@
                                         <input type="text"
                                                value="{{ env('APP_MODE') != 'demo' ? env('DB_USERNAME') : '---' }}"
                                                name="db_username" class="form-control"
-                                               placeholder="Ex : root" required disabled>
+                                               placeholder="Ex : root" required disabled tabindex="9">
                                     </div>
                                 </div>
                                 <div class="col-md-4 col-12">
@@ -130,7 +130,7 @@
                                         <input type="text"
                                                value="{{ env('APP_MODE') != 'demo' ? env('DB_PASSWORD') : '---' }}"
                                                name="db_password" class="form-control"
-                                               placeholder="Ex : password" disabled>
+                                               placeholder="Ex : password" disabled tabindex="10">
                                     </div>
                                 </div>
                             </div>
@@ -142,7 +142,7 @@
                                             class="title-color d-flex mb-2">{{translate('BUYER_USERNAME')}}</label>
 
                                         <input type="text" value="{{ env('BUYER_USERNAME') }}" class="form-control"
-                                               disabled>
+                                               disabled tabindex="11">
                                     </div>
                                 </div>
                                 <div class="col-md-6 col-12">
@@ -151,13 +151,13 @@
                                             class="title-color d-flex mb-2">{{translate('PURCHASE_CODE')}}</label>
                                         <div class="input-icons">
                                             <input type="password" value="{{ env('PURCHASE_CODE') }}"
-                                                   class="form-control" id="purchase_code" disabled>
+                                                   class="form-control" id="purchase_code" disabled tabindex="12">
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <div class="d-flex align-items-center justify-content-end flex-wrap gap-10">
-                                <button type="submit" class="btn btn-primary px-4">{{translate('submit')}}</button>
+                                <button type="submit" class="btn btn-primary px-4" tabindex="13">{{translate('submit')}}</button>
                             </div>
                         </form>
                     </div>

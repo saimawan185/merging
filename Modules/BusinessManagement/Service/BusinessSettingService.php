@@ -7,28 +7,33 @@ use App\Service\BaseService;
 use App\Traits\UnloadedHelpers;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Modules\BusinessManagement\Repository\BusinessSettingRepositoryInterface;
 use Modules\BusinessManagement\Repository\ExternalConfigurationRepositoryInterface;
 use Modules\BusinessManagement\Repository\NotificationSettingRepositoryInterface;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Repository\SettingRepositoryInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
 use Modules\UserManagement\Repository\UserRepositoryInterface;
+use Modules\VehicleManagement\Repository\VehicleCategoryRepositoryInterface;
 
 class BusinessSettingService extends BaseService implements BusinessSettingServiceInterface
 {
     protected $businessSettingRepository;
     protected $userRepository;
-    protected $notificationSettingRepository;
     protected $externalConfigurationRepository;
 
+    protected $settingRepository;
+
     public function __construct(BusinessSettingRepositoryInterface     $businessSettingRepository, UserRepositoryInterface $userRepository,
-                                NotificationSettingRepositoryInterface $notificationSettingRepository, ExternalConfigurationRepositoryInterface $externalConfigurationRepository)
+                                ExternalConfigurationRepositoryInterface $externalConfigurationRepository, SettingRepositoryInterface $settingRepository)
     {
         parent::__construct($businessSettingRepository);
         $this->businessSettingRepository = $businessSettingRepository;
         $this->userRepository = $userRepository;
-        $this->notificationSettingRepository = $notificationSettingRepository;
         $this->externalConfigurationRepository = $externalConfigurationRepository;
+        $this->settingRepository = $settingRepository;
     }
 
     public function storeBusinessInfo(array $data)
@@ -50,7 +55,7 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
         $data['currency_symbol'] = $symbol;
         $session_keys = [
             'currency_decimal_point', 'currency_symbol_position', 'currency_code', 'header_logo', 'footer_logo', 'favicon',
-            'preloader', 'copyright_text', 'time_format', 'currency_symbol', 'business_name', 'business_contact_email', 'business_contact_phone'
+            'preloader', 'copyright_text', 'time_format', 'currency_symbol', 'business_name', 'business_contact_email', 'business_contact_phone','business_support_email','business_support_phone'
         ];
 
         foreach ($data as $key => $value) {
@@ -58,12 +63,12 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
                 ->findOneBy(criteria: ['key_name' => $key, 'settings_type' => BUSINESS_INFORMATION]);
             $images = ['header_logo', 'favicon', 'preloader', 'footer_logo'];
             if (in_array($key, $images)) {
-                $value = fileUploader('business/', 'png', $data[$key], $businessInfo->value ?? '');
+                $value = fileUploader('business/', APPLICATION_IMAGE_FORMAT, $data[$key], $businessInfo->value ?? '');
             }
 
             $value == 'on' ? $value = 1 : null;
 
-            if ($value) {
+            if (isset($value)) {
                 if ($businessInfo) {
                     $this->businessSettingRepository->update(id: $businessInfo->id, data: [
                         'key_name' => $key,
@@ -80,7 +85,8 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
 
             }
 
-            if (in_array($key, $session_keys)) {
+            if (in_array($key, $session_keys, true)) {
+                Session::forget($key);
                 Session::put($key, $value);
             }
 
@@ -124,7 +130,7 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
         } else {
             $data['bid_on_fare'] = 0;
         }
-        $not_cached = ['maximum_login_hit', 'temporary_login_block_time', 'maximum_otp_hit', 'otp_resend_time', 'temporary_block_time', 'pagination_limit'];
+        $not_cached = ['pagination_limit'];
         foreach ($data as $key => $value) {
             if (!is_null($value)) {
                 $businessSetting = $this->businessSettingRepository
@@ -301,7 +307,13 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
                 'status' => ($data['loyalty_points']['status'] ?? 0) == 'on' ? 1 : 0,
                 'points' => $data['loyalty_points']['value'] ?? 0,
             ];
+        } else if ($data['type'] == 'wallet') {
+            $storeData['customer_wallet'] = [
+                'add_fund_status' => ($data['customer_wallet']['add_fund_status'] ?? 0) == 'on' ? 1 : 0,
+                'min_deposit_limit' => $data['customer_wallet']['min_deposit_limit'] ?? 0,
+            ];
         }
+
         foreach ($storeData as $key => $value) {
             $driverSetting = $this->businessSettingRepository
                 ->findOneBy(criteria: ['key_name' => $key, 'settings_type' => CUSTOMER_SETTINGS]);
@@ -325,6 +337,11 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
             if (!array_key_exists('trip_push_notification', $data)) {
                 $data['trip_push_notification'] = 0;
             }
+            if (!array_key_exists('enable_real_time_location_sharing', $data)) {
+                $data['enable_real_time_location_sharing'] = 0;
+            } else {
+                $data['enable_real_time_location_sharing'] = 1;
+            }
         }
         foreach ($data as $key => $value) {
             $driverSetting = $this->businessSettingRepository
@@ -338,7 +355,7 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
             }
             Cache::put($key, $value);
         }
-        $absent_keys = ['driver_otp_confirmation_for_trip'];
+        $absent_keys = ['driver_otp_confirmation_for_trip', 'add_intermediate_points'];
         foreach ($absent_keys as $absent) {
             if (!array_key_exists($absent, $data)) {
                 $businessInfo = $this->businessSettingRepository
@@ -375,6 +392,12 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
         } else {
             $this->businessSettingRepository
                 ->create(data: ['key_name' => 'parcel_return_time_fee_status', 'settings_type' => PARCEL_SETTINGS, 'value' => $parcelReturnTimeFeeStatus]);
+        }
+        if (array_key_exists('do_not_charge_customer_return_fee', $data))
+        {
+            $data['do_not_charge_customer_return_fee'] = '1';
+        } else {
+            $data['do_not_charge_customer_return_fee'] = '0';
         }
         foreach ($data as $key => $value) {
             if ($key != 'parcel_return_time_fee_status') {
@@ -427,7 +450,7 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
             'settings_type' => PAGES_SETTINGS
         ]);
         if (array_key_exists('image', $data)) {
-            $fileName = fileUploader('business/pages/', 'png', $data['image'], $page->value['image'] ?? '');
+            $fileName = fileUploader('business/pages/', APPLICATION_IMAGE_FORMAT, $data['image'], $page->value['image'] ?? '');
             $value['image'] = $fileName;
         } else {
             $value['image'] = $page->value['image'] ?? '';
@@ -453,26 +476,25 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
                     }
 
                 }
-                $notificationSetting = $this->notificationSettingRepository->findOneBy(criteria: [
-                    'name' => $data['type']
-                ]);
-                if ($data['type'] == 'legal' && $notificationSetting['push'] == 1) {
+                if ($data['type'] == 'legal') {
                     $push = getNotification('legal_updated');
                     $notification = [
-                        'title' => translate($push['title']),
-                        'description' => translate($push['description']),
+                        'title' => $push['title'],
+                        'description' => $push['description'],
                         'status' => $push['status'],
+                        'notification_type' => 'business_page',
                         'action' => $push['action']
                     ];
                     if (!empty($notify)) {
                         dispatch(new SendPushNotificationForAllUserJob($notification, $users))->onQueue('high');
                     }
                 }
-                if ($data['type'] == 'terms_and_conditions' && $notificationSetting['push'] == 1) {
+                if ($data['type'] == 'terms_and_conditions') {
                     $push = getNotification('terms_and_conditions_updated');
                     $notification = [
-                        'title' => translate($push['title']),
-                        'description' => translate($push['description']),
+                        'title' => $push['title'],
+                        'description' => $push['description'],
+                        'notification_type' => 'business_page',
                         'status' => $push['status'],
                         'action' => $push['action']
                     ];
@@ -480,12 +502,13 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
                         dispatch(new SendPushNotificationForAllUserJob($notification, $users))->onQueue('high');
                     }
                 }
-                if ($data['type'] == 'privacy_policy' && $notificationSetting['push'] == 1) {
+                if ($data['type'] == 'privacy_policy') {
                     $push = getNotification('privacy_policy_updated');
 
                     $notification = [
-                        'title' => translate($push['title']),
-                        'description' => translate($push['description']),
+                        'title' => $push['title'],
+                        'description' => $push['description'],
+                        'notification_type' => 'business_page',
                         'status' => $push['status'],
                         'action' => $push['action']
                     ];
@@ -979,6 +1002,10 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
                     ->create(data: ['key_name' => 'firebase_otp_web_api_key', 'settings_type' => FIREBASE_OTP, 'value' => $data['firebase_otp_web_api_key']]);
             }
         }
+
+        if (!isOtpEnabled()) {
+            $this->updateUserLoginToDefaultOptions();
+        }
     }
 
     public function storeMaximumParcelWeight(array $data)
@@ -1188,4 +1215,332 @@ class BusinessSettingService extends BaseService implements BusinessSettingServi
         }
     }
 
+    public function storeScheduleTrip(array $data): void
+    {
+        $keys = [];
+        try {
+            DB::beginTransaction();
+            foreach ($data as $key => $value) {
+                if (!is_null($value)){
+                    $keys[$key] = $this->findOneBy(criteria: [
+                        'key_name' => $key,
+                        'settings_type' => SCHEDULE_TRIP_SETTINGS
+                    ]);
+
+                    if ($keys[$key]) {
+                        $this->businessSettingRepository->update(id: $keys[$key]->id, data: ['key_name' => $key, 'settings_type' => SCHEDULE_TRIP_SETTINGS, 'value' => $value]);
+                    } else {
+                        $this->businessSettingRepository->create(data: ['key_name' => $key, 'settings_type' => SCHEDULE_TRIP_SETTINGS, 'value' => $value]);
+                    }
+                }
+            }
+            if (!array_key_exists('increase_fare', $data)) {
+                $increaseFare = $this->businessSettingRepository->findOneBy(criteria: [
+                    'key_name' => 'increase_fare',
+                    'settings_type' => SCHEDULE_TRIP_SETTINGS
+                ]);
+
+                if ($increaseFare){
+                    $this->businessSettingRepository->update(
+                        id: $increaseFare->id,
+                        data: ['key_name' => 'increase_fare', 'settings_type' => SCHEDULE_TRIP_SETTINGS, 'value' => 0]
+                    );
+                }
+            }
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Error in storing schedule trip settings: ' . $e->getMessage());
+        }
+    }
+
+    public function updateCashInHand(array $data): void
+    {
+        $maxAmountToHoldCash = $this->businessSettingRepository->findOneBy(criteria: [
+            'key_name' => 'max_amount_to_hold_cash',
+            'settings_type' => DRIVER_SETTINGS
+        ]);
+
+        if ($maxAmountToHoldCash) {
+            $this->businessSettingRepository->update(
+                id: $maxAmountToHoldCash->id,
+                data: [
+                    'key_name' => 'max_amount_to_hold_cash',
+                    'settings_type' => DRIVER_SETTINGS,
+                    'value' => $data['max_amount_to_hold_cash'],
+                ]
+            );
+        } else {
+            $this->businessSettingRepository->create(
+                data: [
+                    'key_name' => 'max_amount_to_hold_cash',
+                    'settings_type' => DRIVER_SETTINGS,
+                    'value' => $data['max_amount_to_hold_cash'],
+                ]
+            );
+        }
+
+        $minAmountToPay = $this->businessSettingRepository->findOneBy(criteria: [
+            'key_name' => 'min_amount_to_pay',
+            'settings_type' => DRIVER_SETTINGS
+        ]);
+
+        if ($minAmountToPay) {
+            $this->businessSettingRepository->update(
+                id: $minAmountToPay->id,
+                data: [
+                    'key_name' => 'min_amount_to_pay',
+                    'settings_type' => DRIVER_SETTINGS,
+                    'value' => $data['min_amount_to_pay'],
+                ]
+            );
+        } else {
+            $this->businessSettingRepository->create(
+                data: [
+                    'key_name' => 'min_amount_to_pay',
+                    'settings_type' => DRIVER_SETTINGS,
+                    'value' => $data['min_amount_to_pay'],
+                ]
+            );
+        }
+    }
+    public function updateIdentityVerification(array $data): void
+    {
+        foreach ($data as $key => $value)
+        {
+            $businessSetting = $this->businessSettingRepository->findOneBy(criteria: ['key_name' => $key]);
+            $businessSettingData = [
+                'key_name' => $key,
+                'value' => $value,
+                'settings_type' => FACE_VERIFICATION_SETTINGS
+            ];
+            if ($businessSetting)
+            {
+                $this->businessSettingRepository->update(id: $businessSetting->id, data: $businessSettingData);
+            } else{
+                $this->businessSettingRepository->create(data: $businessSettingData);
+            }
+        }
+    }
+
+    public function updateOtpLoginAttemptsData(array $data): void
+    {
+        foreach ($data as $key => $value) {
+            if (!is_null($value)) {
+                $businessSetting = $this->businessSettingRepository
+                    ->findOneBy(criteria: ['key_name' => $key, 'settings_type' => BUSINESS_SETTINGS]);
+                if ($businessSetting) {
+                    $this->businessSettingRepository->update(id: $businessSetting->id, data: [
+                        'key_name' => $key,
+                        'value' => $value,
+                        'settings_type' => BUSINESS_SETTINGS
+                    ]);
+                } else {
+                    $this->businessSettingRepository->create(data: [
+                        'key_name' => $key,
+                        'value' => $value,
+                        'settings_type' => BUSINESS_SETTINGS
+                    ]);
+                }
+
+            }
+        }
+    }
+
+    public function updateLoginSettingsData(array $data): void {
+        if (isOtpEnabled()) {
+            foreach ($data as $key => $value) {
+                if (in_array($key, ["customer", "driver"])) {
+                    $storeData = [
+                        'manual_login' => array_key_exists('manual_login', $value) ? 1 : 0,
+                        'otp_login' => array_key_exists('otp_login', $value) ? 1 : 0,
+                    ];
+                    $businessSetting = $this->businessSettingRepository
+                        ->findOneBy(criteria: ['key_name' => $key . '_login_options', 'settings_type' => LOGIN_SETTINGS]);
+                    if ($businessSetting) {
+                        $this->businessSettingRepository->update(id: $businessSetting->id, data: [
+                            'key_name' => $key . '_login_options',
+                            'value' => $storeData,
+                            'settings_type' => LOGIN_SETTINGS
+                        ]);
+                    } else {
+                        $this->businessSettingRepository->create(data: [
+                            'key_name' => $key . '_login_options',
+                            'value' => $storeData,
+                            'settings_type' => LOGIN_SETTINGS
+                        ]);
+                    }
+                }
+            }
+
+            foreach (['customer_verification', 'driver_verification'] as $value)
+            {
+                $isVerificationEnabled = !array_key_exists($value, $data) ? 0 : 1;
+                $businessSetting = $this->businessSettingRepository
+                    ->findOneBy(criteria: ['key_name' => $value, 'settings_type' => BUSINESS_INFORMATION]);
+                if ($businessSetting) {
+                    $this->businessSettingRepository->update(id: $businessSetting->id, data: [
+                        'key_name' => $value,
+                        'value' => $isVerificationEnabled,
+                        'settings_type' => BUSINESS_INFORMATION
+                    ]);
+                } else {
+                    $this->businessSettingRepository->create(data: [
+                        'key_name' => $value,
+                        'value' => $isVerificationEnabled,
+                        'settings_type' => BUSINESS_INFORMATION
+                    ]);
+                }
+            }
+        } else {
+            $this->updateUserLoginToDefaultOptions();
+        }
+
+    }
+
+    public function updateUserLoginToDefaultOptions(): void
+    {
+            foreach ([CUSTOMER, DRIVER] as $user)
+            {
+                $storeData = [
+                    'manual_login' => 1,
+                    'otp_login' => 0,
+                ];
+                $businessSetting = $this->businessSettingRepository
+                    ->findOneBy(criteria: ['key_name' => $user . '_login_options', 'settings_type' => LOGIN_SETTINGS]);
+                if ($businessSetting) {
+                    $this->businessSettingRepository->update(id: $businessSetting->id, data: [
+                        'key_name' => $user . '_login_options',
+                        'value' => $storeData,
+                        'settings_type' => LOGIN_SETTINGS
+                    ]);
+                } else {
+                    $this->businessSettingRepository->create(data: [
+                        'key_name' => $user . '_login_options',
+                        'value' => $storeData,
+                        'settings_type' => LOGIN_SETTINGS
+                    ]);
+                }
+            }
+
+        foreach (['customer_verification', 'driver_verification'] as $value)
+        {
+            $businessSetting = $this->businessSettingRepository
+                ->findOneBy(criteria: ['key_name' => $value, 'settings_type' => BUSINESS_INFORMATION]);
+
+            if ($businessSetting) {
+                $this->businessSettingRepository->update(id: $businessSetting->id, data: [
+                    'key_name' => $value,
+                    'value' => 0,
+                    'settings_type' => BUSINESS_INFORMATION
+                ]);
+            } else {
+                $this->businessSettingRepository->create(data: [
+                    'key_name' => $value,
+                    'value' => 0,
+                    'settings_type' => BUSINESS_INFORMATION
+                ]);
+            }
+        }
+    }
+
+    public function storeDeepLinkingInfo(array $data): void
+    {
+        DB::transaction(function () use ($data) {
+            foreach ($data as $key => $value) {
+                $keyName = $key . '_deep_linking_data';
+                $payload = [
+                    'key_name' => $keyName,
+                    'value' => $value,
+                    'settings_type' => DEEP_LINKING_SETTINGS
+                ];
+                $businessSetting = $this->businessSettingRepository
+                    ->findOneBy(criteria: ['key_name' => $keyName, 'settings_type' => DEEP_LINKING_SETTINGS]);
+
+                if ($businessSetting) {
+                    $this->businessSettingRepository->update(id: $businessSetting->id, data: $payload);
+                } else {
+                    $this->businessSettingRepository->create(data: $payload);
+                }
+            }
+
+            $this->generateAssetLinks($data);
+            $this->generateAppleAssociation($data);
+        });
+    }
+
+    private function generateAssetLinks(array $data): void
+    {
+        $assetLinks = [];
+
+        foreach ($data as $app => $appData) {
+
+            if (
+                empty($appData['package_name']) ||
+                empty($appData['sha256_fingerprint'])
+            ) {
+                continue;
+            }
+
+            $assetLinks[] = [
+                "relation" => ["delegate_permission/common.handle_all_urls"],
+                "target" => [
+                    "namespace" => "android_app",
+                    "package_name" => $appData['package_name'],
+                    "sha256_cert_fingerprints" => [
+                        $appData['sha256_fingerprint']
+                    ]
+                ]
+            ];
+        }
+
+        $path = deepLinkWellKnownPath('assetlinks.json');
+
+        file_put_contents(
+            $path,
+            json_encode($assetLinks, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+            LOCK_EX
+        );
+    }
+
+    private function generateAppleAssociation(array $data): void
+    {
+        $details = [];
+
+        foreach ($data as $app => $appData) {
+
+            if (
+                empty($appData['bundle_id']) ||
+                empty($appData['team_id'])
+            ) {
+                continue;
+            }
+
+            $path = match ($app) {
+                'customer_app' => '/locate-user/*',
+                'driver_app' => '/locate-driver/*',
+                default => '/*'
+            };
+
+            $details[] = [
+                "appID" => $appData['team_id'] . "." . $appData['bundle_id'],
+                "paths" => [$path]
+            ];
+        }
+
+        $apple = [
+            "applinks" => [
+                "apps" => [],
+                "details" => $details
+            ]
+        ];
+
+        $path = deepLinkWellKnownPath('apple-app-site-association');
+
+        file_put_contents(
+            $path,
+            json_encode($apple, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+            LOCK_EX
+        );
+    }
 }

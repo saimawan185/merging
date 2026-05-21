@@ -33,7 +33,7 @@
                                         ({{translate('client')}})</label>
                                     <input required type="text" name="map_api_key"
                                            value="{{$setting['map_api_key']??''}}" class="form-control" id="map_api_key"
-                                           placeholder="Map API Key">
+                                           placeholder="Map API Key" tabindex="1">
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -42,12 +42,12 @@
                                         ({{translate('server')}})</label>
                                     <input required type="text" name="map_api_key_server"
                                            value="{{$setting['map_api_key_server']??''}}" class="form-control"
-                                           id="map_api_key_server" placeholder="Map API Key">
+                                           id="map_api_key_server" placeholder="Map API Key" tabindex="2">
                                 </div>
                             </div>
                         </div>
                         <div class="d-flex justify-content-end">
-                            <button type="{{ env('APP_MODE') != 'demo' ? 'submit' : 'button' }}" class="btn btn-primary call-demo">{{translate('save')}}</button>
+                            <button type="{{ env('APP_MODE') != 'demo' ? 'submit' : 'button' }}" class="btn btn-primary call-demo" tabindex="3">{{translate('save')}}</button>
                         </div>
                     </form>
                 </div>

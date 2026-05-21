@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\ChattingManagement\Repository\ChannelConversationRepositoryInterface;
 use Modules\TripManagement\Repository\TripRequestRepositoryInterface;
 
-class ChannelConversationService extends BaseService implements Interface\ChannelConversationServiceInterface
+class ChannelConversationService extends BaseService implements Interfaces\ChannelConversationServiceInterface
 {
     protected $channelConversationRepository;
     protected $tripRequestRepository;

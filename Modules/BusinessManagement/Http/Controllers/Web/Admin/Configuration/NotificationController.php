@@ -16,9 +16,9 @@ use Illuminate\View\View;
 use Modules\BusinessManagement\Http\Requests\FirebaseConfigurationStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\FirebasePushNotificationsUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\NotificationSetupStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\FirebasePushNotificationServiceInterface;
-use Modules\BusinessManagement\Service\Interface\NotificationSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\FirebasePushNotificationServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\NotificationSettingServiceInterface;
 
 class NotificationController extends BaseController
 {
@@ -96,7 +96,7 @@ class NotificationController extends BaseController
             foreach ($request['notification'] as $notification) {
                 $status = array_key_exists('status', $notification) ? 1 : 0;
                 $notification['status'] = $status;
-                $firebaseNotification = $this->firebasePushNotificationService->findOneBy(criteria: ['group' => $notification['group'], 'name' => $notification['name']]);
+                $firebaseNotification = $this->firebasePushNotificationService->findOneBy(criteria: ['group' => $notification['group'], 'name' => $notification['name'], 'type' => convertToSnakeCaseIfNeeded($type)]);
                 $this->firebasePushNotificationService->update(id: $firebaseNotification?->id, data: $notification);
             }
             $notifications = $this->firebasePushNotificationService->getBy(criteria: ['type' => convertToSnakeCaseIfNeeded($type)])->groupBy('group');
@@ -130,7 +130,7 @@ class NotificationController extends BaseController
         $appId = businessConfig(key: 'app_id', settingsType: NOTIFICATION_SETTINGS)?->value ?? '';
         $measurementId = businessConfig(key: 'measurement_id', settingsType: NOTIFICATION_SETTINGS)?->value ?? '';
 
-        $filePath = base_path('firebase-messaging-sw.js');
+        $filePath = DOMAIN_POINTED_DIRECTORY == 'root' ? base_path('firebase-messaging-sw.js') : base_path('public/firebase-messaging-sw.js');
 
         try {
             if (file_exists($filePath) && !is_writable($filePath)) {

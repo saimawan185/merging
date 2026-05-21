@@ -44,31 +44,25 @@
                 </div>
             </div>
             <div class="mb-20">
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" id="inlineCheckbox1"
-                           value="{{ CUSTOMER }}" name="for_whom[]"
-                        {{ in_array(CUSTOMER, $safetyPrecaution->for_whom ?? []) ? 'checked' : '' }}
-                    >
-                    <label class="form-check-label"
-                           for="inlineCheckbox1">{{ translate('For Customer') }}</label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" id="inlineCheckbox2"
-                           value="{{ DRIVER }}" name="for_whom[]"
-                        {{ in_array(DRIVER, $safetyPrecaution->for_whom ?? []) ? 'checked' : '' }}
-                    >
-                    <label class="form-check-label"
-                           for="inlineCheckbox2">{{ translate('For Driver') }}</label>
+                <div>
+                    <label for="" class="form-label">
+                        {{ translate('User Type') }}
+                        <span class="text-danger">*</span>
+                    </label>
+                    <select name="for_whom[]" class="bg-white js-select-multiple multiple-select2 js-select" id=""  multiple="multiple" data-placeholder="{{ translate('Select user type') }}" required>
+                        <option value="{{ CUSTOMER }}" {{ in_array(CUSTOMER, $safetyPrecaution->for_whom ?? []) ? 'selected' : '' }}>{{ translate('For Customer') }}</option>
+                        <option value="{{ DRIVER }}" {{ in_array(DRIVER, $safetyPrecaution->for_whom ?? []) ? 'selected' : '' }}>{{ translate('For Driver') }}</option>
+                    </select>
                 </div>
             </div>
         </div>
     </div>
     <div class="modal-footer">
         <div class="d-flex gap-3 justify-content-end">
-            <button class="btn btn-light h-40px min-w-100px justify-content-center fw-semibold"
+            <button class="btn btn-light h-40px min-w-100px justify-content-center fw-semibold cmn_focus"
                     data-bs-dismiss="modal" type="button">{{ translate('Cancel') }}</button>
             <button type="submit"
-                    class="btn btn-primary h-40px min-w-100px justify-content-center fw-semibold">{{ translate('Update') }}</button>
+                    class="btn btn-primary h-40px min-w-100px justify-content-center fw-semibold cmn_focus">{{ translate('Update') }}</button>
         </div>
     </div>
 </form>

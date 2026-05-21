@@ -8,21 +8,30 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Modules\VehicleManagement\Repository\VehicleBrandRepositoryInterface;
+use Modules\VehicleManagement\Repository\VehicleCategoryRepositoryInterface;
+use Modules\VehicleManagement\Repository\VehicleModelRepositoryInterface;
 use Modules\VehicleManagement\Repository\VehicleRepositoryInterface;
-use Modules\VehicleManagement\Service\Interface\VehicleServiceInterface;
+use Modules\VehicleManagement\Service\Interfaces\VehicleServiceInterface;
 
 class VehicleService extends BaseService implements VehicleServiceInterface
 {
     protected $vehicleRepository;
+    protected $vehicleModelRepository;
+    protected $vehicleCategoryRepository;
 
-    public function __construct(VehicleRepositoryInterface $vehicleRepository)
+    public function __construct(VehicleRepositoryInterface $vehicleRepository,
+                                VehicleModelRepositoryInterface $vehicleModelRepository,
+                                VehicleCategoryRepositoryInterface $vehicleCategoryRepository)
     {
         parent::__construct($vehicleRepository);
         $this->vehicleRepository = $vehicleRepository;
+        $this->vehicleModelRepository = $vehicleModelRepository;
+        $this->vehicleCategoryRepository = $vehicleCategoryRepository;
     }
 
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $data = [];
         if (array_key_exists('status', $criteria) && $criteria['status'] !== 'all') {
@@ -42,6 +51,7 @@ class VehicleService extends BaseService implements VehicleServiceInterface
             ];
             $searchData['value'] = $criteria['search'];
         }
+
         $whereInCriteria = [];
         $whereBetweenCriteria = [];
         $whereHasRelations = [];
@@ -117,7 +127,7 @@ class VehicleService extends BaseService implements VehicleServiceInterface
         return $this->vehicleRepository->update($id, $updateData);
     }
 
-    public function export(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function export(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
         return $this->index(criteria: $criteria, relations: $relations, orderBy: $orderBy)->map(function ($item) {
             return [
@@ -140,68 +150,44 @@ class VehicleService extends BaseService implements VehicleServiceInterface
 
     public function updatedByDriver(int|string $id, array $data): ?Model
     {
-
-        $vehicle = $this->vehicleRepository->findOneBy(['driver_id' => $id]);
-        $vehicleLicenseExpireDate = Carbon::parse($vehicle->licence_expire_date)->format('Y-m-d');
+        $vehicle = $this->vehicleRepository->findOneBy(criteria: ['driver_id' => $id]);
+        $vehicleLicenseExpireDate = $vehicle->licence_expire_date->toDateString();
         $updateVehicleValue = businessConfig(key: 'update_vehicle', settingsType: DRIVER_SETTINGS)?->value ?? [];
         $draftData = null;
         if ($vehicle->vehicle_request_status == APPROVED) {
             $updateVehicleStatus = businessConfig(key: 'update_vehicle_status', settingsType: DRIVER_SETTINGS)?->value ?? 0;
             if ($updateVehicleStatus == 1) {
-                if ($vehicle->draft) {
-                    $draftData = $vehicle->draft;
-                    foreach (UPDATE_VEHICLE as $updateVehicle) {
-                        if (in_array($updateVehicle, $updateVehicleValue, true)) {
-                            if ($updateVehicle == 'vehicle_brand' && $vehicle?->brand_id != $data['brand_id'] && !array_key_exists('brand_id', $vehicle->draft)) {
-                                $draftData['brand_id'] = $vehicle?->brand_id;
-                                $draftData['brand'] = $vehicle?->brand?->name;
-                                $draftData['model_id'] = $vehicle?->model_id;
-                                $draftData['model'] = $vehicle?->model?->name;
-                            }
-                            if ($updateVehicle == 'vehicle_category' && $vehicle?->category_id != $data['category_id'] && !array_key_exists('category_id', $vehicle->draft)) {
-                                $draftData['category_id'] = $vehicle?->category_id;
-                                $draftData['category'] = $vehicle?->category?->name;
-                            }
-                            if ($updateVehicle == 'license_plate_number' && $vehicle?->licence_plate_number != $data['licence_plate_number']&& !array_key_exists('licence_plate_number', $vehicle->draft)) {
-                                $draftData['licence_plate_number'] = $vehicle?->licence_plate_number;
-                            }
-                            if ($updateVehicle == 'license_expiry_date' && $vehicleLicenseExpireDate != $data['licence_expire_date']&& !array_key_exists('licence_expire_date', $vehicle->draft)) {
-                                $draftData['licence_expire_date'] = $vehicleLicenseExpireDate;
-                            }
+                foreach (UPDATE_VEHICLE as $updateVehicle) {
+                    if (in_array($updateVehicle, $updateVehicleValue, true)) {
+                        if ($updateVehicle == 'vehicle_brand' && $vehicle?->brand_id != $data['brand_id']) {
+                            $vehicleModel = $this->vehicleModelRepository->findOne(id: $data['model_id'], relations: ['brand']);
+                            $draftData['brand_id'] = $vehicleModel?->brand->id;
+                            $draftData['brand'] = $vehicleModel?->brand->name;
+                            $draftData['model_id'] = $vehicleModel->id;
+                            $draftData['model'] = $vehicleModel->name;
+                        }
+                        if ($updateVehicle == 'vehicle_category' && $vehicle?->category_id != $data['category_id']) {
+                            $vehicleCategory = $this->vehicleCategoryRepository->findOne(id: $data['category_id']);
+                            $draftData['category_id'] = $vehicleCategory->id;
+                            $draftData['category'] = $vehicleCategory->name;
+                        }
+                        if ($updateVehicle == 'license_plate_number' && $vehicle?->licence_plate_number != $data['licence_plate_number']) {
+                            $draftData['licence_plate_number'] = $data['licence_plate_number'];
+                        }
+                        if ($updateVehicle == 'license_expiry_date' && $vehicleLicenseExpireDate != $data['licence_expire_date']) {
+                            $draftData['licence_expire_date'] = $data['licence_expire_date'];
                         }
                     }
-                } else {
-                    foreach (UPDATE_VEHICLE as $updateVehicle) {
-                        if (in_array($updateVehicle, $updateVehicleValue, true)) {
-                            if ($updateVehicle == 'vehicle_brand' && $vehicle?->brand_id != $data['brand_id']) {
-                                $draftData['brand_id'] = $vehicle?->brand_id;
-                                $draftData['brand'] = $vehicle?->brand?->name;
-                                $draftData['model_id'] = $vehicle?->model_id;
-                                $draftData['model'] = $vehicle?->model?->name;
-                            }
-                            if ($updateVehicle == 'vehicle_category' && $vehicle?->category_id != $data['category_id']) {
-                                $draftData['category_id'] = $vehicle?->category_id;
-                                $draftData['category'] = $vehicle?->category?->name;
-                            }
-                            if ($updateVehicle == 'license_plate_number' && $vehicle?->licence_plate_number != $data['licence_plate_number']) {
-                                $draftData['licence_plate_number'] = $vehicle?->licence_plate_number;
-                            }
-                            if ($updateVehicle == 'license_expiry_date' && $vehicleLicenseExpireDate != $data['licence_expire_date']) {
-                                $draftData['licence_expire_date'] = $vehicleLicenseExpireDate;
-                            }
-                        }
-                    }
-
                 }
             }
         }
 
         $updateData = [
-            'brand_id' => $data['brand_id'],
-            'model_id' => $data['model_id'],
-            'category_id' => $data['category_id'],
-            'licence_plate_number' => $data['licence_plate_number'],
-            'licence_expire_date' => $data['licence_expire_date'],
+            'brand_id' => $vehicle->brand_id,
+            'model_id' => $vehicle->model_id,
+            'category_id' => $vehicle->category_id,
+            'licence_plate_number' => $vehicle->licence_plate_number,
+            'licence_expire_date' => $vehicle->licence_expire_date,
             'vin_number' => $data['vin_number'],
             'transmission' => $data['transmission'],
             'parcel_weight_capacity' => $data['parcel_weight_capacity'],
@@ -209,6 +195,7 @@ class VehicleService extends BaseService implements VehicleServiceInterface
             'ownership' => $data['ownership'],
             'draft' => $draftData,
         ];
+
         if ($vehicle->vehicle_request_status == DENIED) {
             $updateData['vehicle_request_status'] = PENDING;
         }
@@ -230,7 +217,7 @@ class VehicleService extends BaseService implements VehicleServiceInterface
         return $this->vehicleRepository->update($id, $data);
     }
 
-    public function exportUpdateVehicle(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function exportUpdateVehicle(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
         return $this->index(criteria: $criteria, relations: $relations, orderBy: $orderBy)->map(function ($item) {
             $afterEdit = [];

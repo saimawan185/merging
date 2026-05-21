@@ -29,10 +29,10 @@
                                 </form>
                             </div>
                             @if ($lang !== 'en')
-                                <button class="btn btn-primary"
+                                <button class="btn btn-primary cmn_focus"
                                         id="translate-confirm-btn">{{ translate('Translate_All') }}</button>
                             @endif
-                            {{--                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#translate-confirm-modal">--}}
+                            {{--                            <button type="button" class="btn btn-primary cmn_focus" data-bs-toggle="modal" data-bs-target="#translate-confirm-modal">--}}
                             {{--                                Translate All--}}
                             {{--                            </button>--}}
                         </div>
@@ -87,7 +87,7 @@
                                             <div
                                                 class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
                                                 <img
-                                                    src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
+                                                    src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
                                                     alt="" width="100">
                                                 <p class="text-center">{{translate('no_data_available')}}</p>
                                             </div>
@@ -116,7 +116,7 @@
                 <div class="modal-body text-center">
                     <div class="py-5">
                         <div class="mb-4">
-                            <img src="{{asset('/public/assets/admin-module/img/language-complete.png')}}" alt="">
+                            <img src="{{dynamicAsset('public/assets/admin-module/img/language-complete.png')}}" alt="">
                         </div>
                         <h4 class="mb-3">{{ translate('Are you sure ?') }}</h4>
                         <p class="mb-4 text-9EADC1 max-w-362px mx-auto">
@@ -124,7 +124,7 @@
                         </p>
                         <div class="d-flex justify-content-center gap-3 pt-1">
 
-                            <button type="button" class="btn btn-secondary"
+                            <button type="button" class="btn btn-secondary cmn_reset"
                                     data-bs-dismiss="modal">{{ translate('Cancel') }}</button>
                             <button type="button" class="btn btn-primary auto_translate_all"
                                     data-bs-dismiss="modal">{{ translate('Yes,_Translate_All') }}</button>
@@ -145,7 +145,7 @@
                 <div class="modal-body text-center">
                     <div class="py-5">
                         <div class="mb-4">
-                            <img src="{{asset('/public/assets/admin-module/img/language-complete.png')}}" alt="">
+                            <img src="{{dynamicAsset('public/assets/admin-module/img/language-complete.png')}}" alt="">
                         </div>
                         <h4 class="mb-3">{{ translate('Your_file_has_been_successfully_translated') }}</h4>
                         <p class="mb-4 text-9EADC1 max-w-362px mx-auto">
@@ -153,7 +153,7 @@
                         </p>
                         {{-- <div class="d-flex justify-content-center gap-3 pt-1">
                             <form action="{{request()->url()}}">
-                                <button type="submit" class="btn btn-primary">{{ translate('Okay') }}</button>
+                                <button type="submit" class="btn btn-primary cmn_focus">{{ translate('Okay') }}</button>
                             </form>
                         </div> --}}
                     </div>
@@ -167,7 +167,7 @@
             <div class="modal-content">
                 <div class="modal-body">
                     <div class="d-flex gap-3 align-items-start mb-3">
-                        <img src="{{asset('/public/assets/admin-module/img/invalid-icon.png')}}" alt="">
+                        <img src="{{dynamicAsset('public/assets/admin-module/img/invalid-icon.png')}}" alt="">
                         <div class="w-0 flex-grow-1">
                             <h3 class="mb-2">{{ translate('Warning!') }}</h3>
                             <p>
@@ -176,9 +176,9 @@
                         </div>
                     </div>
                     <div class="d-flex justify-content-end gap-3">
-                        <button type="button" class="btn btn-secondary" id="close-tab"
+                        <button type="button" class="btn btn-secondary cmn_reset" id="close-tab"
                                 data-bs-dismiss="modal">{{ translate('Yes,_Close') }}</button>
-                        <button type="button" class="btn btn-primary" id="cancel-tab"
+                        <button type="button" class="btn btn-primary cmn_focus" id="cancel-tab"
                                 data-bs-dismiss="modal">{{ translate('No,_Continue') }}</button>
                     </div>
                 </div>
@@ -188,6 +188,9 @@
 
     <div class="modal fade language-complete-modal " id="translating-modal" data-bs-backdrop="static"
          data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <?php
+            $translationTime = '<span id="time-data">' . translate('few hours')  . '</span>';
+        ?>
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header border-0">
@@ -196,31 +199,23 @@
                 <div class="modal-body text-center">
                     <div class="pb-4 px-sm-2">
                         <div class="progress-circle-container mb-4">
-                            <img width="100" src="{{asset('/public/assets/admin-module/img/loader-icon.gif')}}" alt="">
+                            <img width="100" src="{{dynamicAsset('public/assets/admin-module/img/loader-icon.gif')}}" alt="">
                         </div>
-                        <h4 class="mb-2">{{ translate('Translating_may_take_up_to') }} <span
-                                id="time-data"> {{ translate('Hours') }}</span></h4>
+                        <h4 class="mb-2">{!! translate(key: 'Translating_may_take_up_to_{time}', replace: ['time' => $translationTime]) !!} </h4>
                         <p class="mb-4">
                             {{ translate('Please_wait_&_don’t_close/terminate_your_tab_or_browser') }}
                         </p>
                         <div class="max-w-215px mx-auto">
                             <div class="d-flex flex-wrap mb-1 justify-content-between font-semibold text--title">
                                 <span>{{ translate('In_Progress') }}</span>
-                                <span class="translating-modal-success-rate">0.4%</span>
+                                <span class="translating-modal-success-rate">0%</span>
                             </div>
                             <div class="progress mb-4 h-5px">
                                 <div class="progress-bar bg-success rounded-pill translating-modal-success-bar"
                                      style="width: 0.4%"></div>
                             </div>
                         </div>
-                        {{-- <p class="mb-4 text-9EADC1">
-                            If you face any issue to translate, please contact to <span class="text-dark">admin.</span> And don’t forget to click the save button, otherwise file won’t be translated.
-                        </p> --}}
-                        <p>If you close now, the progress made so far will be saved. The remaining content will not be translated.</p>
-                        {{-- <div class="d-flex justify-content-center gap-3 pt-1">
-                            <button type="button" class="btn btn-secondary location_reload"
-                                    data-bs-dismiss="modal">{{ translate('Cancel') }}</button>
-                        </div> --}}
+                        <p>{{ translate('If you close now, the progress made so far will be saved. The remaining content will not be translated.') }}</p>
                     </div>
                 </div>
             </div>
@@ -231,7 +226,7 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/business-management/language/translate.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/business-management/language/translate.js') }}"></script>
 
     <script>
 
@@ -318,7 +313,10 @@
                     console.log(response);
 
                     if (response.data === 'data_prepared') {
-                        $('#translating-modal').modal('show')
+                        if (!$('#warning-modal').hasClass('show'))
+                        {
+                            $('#translating-modal').modal('show')
+                        }
                         $('#translating-count').val(response.total)
                         auto_translate_all();
                     } else if (response.data === 'translating' && response.status === 'pending') {
@@ -341,14 +339,20 @@
                         }
 
                         auto_translate_all();
-
-                        $('#translating-modal').modal('show')
+                        if (!$('#warning-modal').hasClass('show'))
+                        {
+                            $('#translating-modal').modal('show')
+                        }
                     } else if ((response.data === 'translating' && response.status === 'done') || response.data === 'success' || response.data === 'error') {
                         $('#translating-modal').removeClass('prevent-close')
                         $('#translating-modal').modal('hide')
                         $('#translating-count').val(0)
                         if (response.data !== 'error') {
                             $('#complete-modal').modal('show');
+                            if ($('#warning-modal').hasClass('show'))
+                            {
+                                $('#warning-modal').modal('hide');
+                            }
                         } else {
                             toastr.error(response.message);
                         }

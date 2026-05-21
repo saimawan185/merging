@@ -17,59 +17,43 @@
                               enctype="multipart/form-data" method="POST">
                             @csrf
 
-                            <div class="row">
-                                <div class="col-md-6">
+                            <div class="row g-4 align-items-end">
+                                <div class="col-lg-6">
                                     <div class="mb-4">
                                         <label for="banner_title" class="mb-2">{{ translate('banner_title') }} <span class="text-danger">*</span></label>
                                         <input type="text" value="{{ old('banner_title') }}" class="form-control"
-                                               id="banner_title" name="banner_title" placeholder="Ex: 50% Off" required>
+                                               id="banner_title" name="banner_title" placeholder="Ex: 50% Off" required tabindex="1">
                                     </div>
-                                    <div class="mb-4">
+                                    <div class="">
                                         <label for="sort_description"
                                                class="mb-2">{{ translate('short_description') }} <span class="text-danger">*</span></label>
                                         <div class="character-count">
                                             <textarea name="short_desc" id="sort_description" placeholder="Type Here..."
                                                       class="form-control character-count-field" cols="30"
                                                       rows="5" maxlength="800" data-max-character="800"
-                                                      required>{{ old('short_desc') }}</textarea>
+                                                      required tabindex="2">{{ old('short_desc') }}</textarea>
                                             <span>{{translate('0/800')}}</span>
                                         </div>
                                     </div>
-                                    <div class="mb-4">
-                                        <label for="redirect_link" class="mb-2">{{ translate('redirect_link') }} <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" value="{{ old('redirect_link') }}"
-                                               id="redirect_link" name="redirect_link" placeholder="Ex: www.google.com"
-                                               required>
-                                    </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-lg-6">
                                     <div
                                         class="d-flex flex-column justify-content-around align-items-center gap-3 mb-4">
                                         <div class="d-flex align-items-center gap-2">
                                             <h5 class="text-capitalize">{{ translate('banner_image') }} <span class="text-danger">*</span></h5>
                                         </div>
-
-                                        {{-- <div class="d-flex">
-                                            <div class="upload-file">
-                                                <input type="file" class="upload-file__input" name="banner_image"
-                                                       accept=".jpg, .jpeg, .png, .webp" required>
-                                                <div class="upload-file__img upload-file__img_banner">
-                                                    <img
-                                                        src="{{ asset('public/assets/admin-module/img/media/banner-upload-file.png') }}"
-                                                        alt="">
-                                                </div>
-                                            </div>
-                                        </div> --}}
-
+                                        @php
+                                            $maxSize = readableUploadMaxFileSize('image');
+                                        @endphp
                                         <div class="d-flex justify-content-center">
-                                            <div class="upload-file auto profile-image-upload-file">
+                                            <div class="upload-file rounded-10 cmn_focus auto profile-image-upload-file">
                                                 <input type="file" name="banner_image" class="upload-file__input"
-                                                       accept=".jpg, .jpeg, .png, .webp" required>
+                                                       accept="{{ IMAGE_ACCEPTED_EXTENSIONS }}" required tabindex="4" data-max-upload-size="{{ $maxSize }}">
                                                 <div
-                                                    class="upload-file__img border-gray d-flex justify-content-center align-items-center h-100px w-250px aspect-ratio-3-1 p-0 bg-white">
+                                                    class="upload-file__img border-light-mode border-gray d-flex justify-content-center align-items-center h-100px w-250px aspect-ratio-3-1 p-0 bg-white">
                                                     <div class="upload-file__textbox text-center">
                                                         <img width="34" height="34"
-                                                             src="{{ asset('public/assets/admin-module/img/document-upload.png') }}"
+                                                             src="{{ dynamicAsset('public/assets/admin-module/img/document-upload.png') }}"
                                                              alt="" class="svg">
                                                         <h6 class="mt-2 fw-semibold fs-12">
                                                             <span class="text-info">{{ translate('Click to upload') }}</span>
@@ -87,46 +71,56 @@
                                         </div>
 
                                         <p class="opacity-75 mx-auto max-w220">
-                                            {{ translate('File Format - .jpg, .jpeg, .png, .webp. Image Size - Maximum Size 5 MB. Image Ratio - 3:1') }}
+                                            {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}, Image Ratio - {ratio}', replace: ['format' => IMAGE_ACCEPTED_EXTENSIONS, 'imageSize' => $maxSize, 'ratio' => '3:1']) }}
                                         </p>
                                     </div>
-
-                                    <div class="mb-4 text-capitalize">
+                                </div>
+                                <div class="col-lg-6 order-1 order-lg-2">
+                                    <div class="">
+                                        <label for="redirect_link" class="mb-2">{{ translate('redirect_link') }} <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" value="{{ old('redirect_link') }}"
+                                               id="redirect_link" name="redirect_link" placeholder="Ex: www.google.com"
+                                               required tabindex="3">
+                                    </div>
+                                </div>
+                                <div class="col lg-6 order-2 order-lg-1">
+                                    <div class="text-capitalize">
                                         <label for="time_period" class="mb-2">{{ translate('time_period') }} <span class="text-danger">*</span></label>
-                                        <select name="time_period" class="js-select" id="time_period"
+                                        <select name="time_period" class="js-select cmn_focus" id="time_period"
                                                 aria-label="{{ translate('time_period') }}" required
-                                                onchange="toggleDatePick()">
+                                                onchange="toggleDatePick()" tabindex="5">
                                             <option value="" disabled
                                                     selected>{{ translate('select_time_period') }}</option>
                                             <option value="{{ALL_TIME}}">{{ translate(ALL_TIME) }}</option>
                                             <option value="period">{{ translate('period') }}</option>
                                         </select>
                                     </div>
-
-                                    <div class="row date-pick" id="datePickContainer" style="display: none;">
-                                        <div class="col-sm-6">
-                                            <div class="mb-4">
+                                </div>
+                                <div class="col-lg-6 order-3 date-pick" id="datePickContainer" style="display: none;">
+                                    <div class="d-flex gap-4 flex-column flex-sm-row w-100">
+                                        <div class="flex-grow-1">
+                                            <div class="">
                                                 <label for="start_date"
                                                        class="mb-2">{{ translate('start_date') }}</label>
                                                 <input type="date" value="{{ old('start_date') }}" name="start_date"
                                                        id="start_date" min="{{date('Y-m-d',strtotime(now()))}}"
-                                                       class="form-control">
+                                                       class="form-control" tabindex="6">
                                             </div>
                                         </div>
-                                        <div class="col-sm-6">
-                                            <div class="mb-4">
+                                        <div class="flex-grow-1">
+                                            <div class="">
                                                 <label for="end_date" class="mb-2">{{ translate('end_date') }}</label>
                                                 <input type="date" value="{{ old('end_date') }}" name="end_date"
                                                        id="end_date" min="{{date('Y-m-d',strtotime(now()))}}"
-                                                       class="form-control">
+                                                       class="form-control" tabindex="7">
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-12">
+                                <div class="col-lg-6 order-4 ms-lg-auto">
                                     <div class="d-flex justify-content-end gap-3">
-                                        <button class="btn btn-primary text-uppercase"
-                                                type="submit">{{ translate('submit') }}</button>
+                                        <button class="btn btn-primary cmn_focus text-uppercase"
+                                                type="submit" tabindex="8">{{ translate('submit') }}</button>
                                     </div>
                                 </div>
                             </div>
@@ -173,9 +167,9 @@
                                 </span>
                                 <input type="search" class="theme-input-style search-form__input"
                                        value="{{ request()->get('search') }}" name="search" id="search"
-                                       placeholder="{{ translate('search_here_by_Banner_Title') }}">
+                                       placeholder="{{ translate('search_here_by_Banner_Title') }}" tabindex="9">
                             </div>
-                            <button type="submit" class="btn btn-primary">{{ translate('search') }}</button>
+                            <button type="submit" class="btn btn-primary cmn_focus" tabindex="10">{{ translate('search') }}</button>
                         </form>
 
 
@@ -183,13 +177,13 @@
                             @can('super-admin')
                                 <a href="{{ route('admin.promotion.banner-setup.index',['status'=>request('status')]) }}"
                                    class="btn btn-outline-primary px-3" data-bs-toggle="tooltip"
-                                   data-bs-title="{{ translate('refresh') }}">
+                                   data-bs-title="{{ translate('refresh') }}" tabindex="11">
                                     <i class="bi bi-arrow-repeat"></i>
                                 </a>
 
                                 <a href="{{ route('admin.promotion.banner-setup.trashed') }}"
                                    class="btn btn-outline-primary px-3" data-bs-toggle="tooltip"
-                                   data-bs-title="{{ translate('manage_Trashed_Data') }}">
+                                   data-bs-title="{{ translate('manage_Trashed_Data') }}" tabindex="12">
                                     <i class="bi bi-recycle"></i>
                                 </a>
                             @endcan
@@ -197,7 +191,7 @@
                             @can('promotion_log')
                                 <a href="{{ route('admin.promotion.banner-setup.log') }}"
                                    class="btn btn-outline-primary px-3" data-bs-toggle="tooltip"
-                                   data-bs-title="{{ translate('view_Log') }}">
+                                   data-bs-title="{{ translate('view_Log') }}" tabindex="13">
                                     <i class="bi bi-clock-fill"></i>
                                 </a>
                             @endcan
@@ -229,8 +223,8 @@
                                     <td class="banner_image">
                                         <img src="{{ onErrorImage(
                                                 $banner?->image,
-                                                asset('storage/app/public/promotion/banner') . '/' . $banner?->image,
-                                                asset('public/assets/admin-module/img/media/banner-upload-file.png'),
+                                                dynamicStorage('storage/app/public/promotion/banner') . '/' . $banner?->image,
+                                                dynamicAsset('public/assets/admin-module/img/media/banner-upload-file.png'),
                                                 'promotion/banner/',
                                             ) }}"
                                              class="custom-box-size-banner rounded dark-support" alt="">
@@ -297,7 +291,7 @@
                                         <div
                                             class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
                                             <img
-                                                src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
+                                                src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
                                                 alt="" width="100">
                                             <p class="text-center">{{translate('no_data_available')}}</p>
                                         </div>
@@ -319,8 +313,8 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/promotion-management/banner-setup/index.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/single-image-upload.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/promotion-management/banner-setup/index.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/single-image-upload.js') }}"></script>
     <script>
         "use strict";
 

@@ -1,10 +1,9 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Modules\PromotionManagement\Http\Controllers\Api\New\Customer\BannerSetupController;
-use Modules\PromotionManagement\Http\Controllers\Api\New\Customer\CouponSetupController ;
-use Modules\PromotionManagement\Http\Controllers\Api\New\Customer\DiscountSetupController;
+use Modules\PromotionManagement\Http\Controllers\Api\Customer\BannerSetupController;
+use Modules\PromotionManagement\Http\Controllers\Api\Customer\CouponSetupController;
+use Modules\PromotionManagement\Http\Controllers\Api\Customer\DiscountSetupController;
 
 Route::group(['prefix' => 'customer'], function (){
 

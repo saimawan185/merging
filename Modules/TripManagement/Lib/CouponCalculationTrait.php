@@ -5,10 +5,10 @@ namespace Modules\TripManagement\Lib;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\PromotionManagement\Entities\CouponSetup;
-use Modules\PromotionManagement\Service\Interface\AppliedCouponServiceInterface;
-use Modules\PromotionManagement\Service\Interface\CouponSetupServiceInterface;
+use Modules\PromotionManagement\Service\Interfaces\AppliedCouponServiceInterface;
+use Modules\PromotionManagement\Service\Interfaces\CouponSetupServiceInterface;
 use Modules\TripManagement\Entities\TripRequest;
-use Modules\TripManagement\Service\Interface\TripRequestServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestServiceInterface;
 
 trait CouponCalculationTrait
 {

@@ -19,6 +19,9 @@
                         enctype="multipart/form-data" method="POST">
                         @csrf
                         @method('PUT')
+                        @php
+                            $maxSize = readableUploadMaxFileSize('image');
+                        @endphp
                         <div class="card">
                             <div class="card-body">
                                 <h5 class="text-primary text-uppercase mb-4">{{ translate('model_edit') }}</h5>
@@ -29,8 +32,8 @@
                                             <div class="col-lg-6">
                                                 <div class="mb-4">
                                                     <label for="model_name"
-                                                        class="mb-2">{{ translate('model_name') }}</label>
-                                                    <input required type="text" required id="model_name"
+                                                        class="mb-2">{{ translate('model_name') }}<span class="text-danger">*</span></label>
+                                                    <input required type="text" id="model_name"
                                                         name="name" value="{{ $model->name }}" class="form-control"
                                                         placeholder="Ex: Model">
                                                 </div>
@@ -38,7 +41,7 @@
                                             <div class="col-lg-6">
                                                 <div class="mb-4">
                                                     <label for="brand_select"
-                                                        class="mb-2">{{ translate('brand_name') }}</label>
+                                                        class="mb-2">{{ translate('brand_name') }}<span class="text-danger">*</span></label>
                                                     <select name="brand_id" id="brand_select"
                                                         class="js-select-ajax text-capitalize">
                                                         @if (isset($model->brand))
@@ -51,8 +54,8 @@
                                             <div class="col-lg-6">
                                                 <div class="mb-4">
                                                     <label for="seat_capacity"
-                                                        class="mb-2">{{ translate('seat_capacity') }}</label>
-                                                    <input required type="number" id="seat_capacity" min="0"
+                                                        class="mb-2">{{ translate('seat_capacity') }}<span class="text-danger">*</span></label>
+                                                    <input required type="text" id="seat_capacity" min="0" data-decimal="0"
                                                         name="seat_capacity" class="form-control"
                                                         value="{{ $model->seat_capacity }}" placeholder="Ex: Seat Capacity">
                                                 </div>
@@ -61,8 +64,8 @@
                                                 <div class="mb-4">
                                                     <label for="maximum_weight"
                                                         class="mb-2">{{ translate('maximum_weight') }}
-                                                        ({{businessConfig(key: 'parcel_weight_unit')?->value ?? 'kg'}})</label>
-                                                    <input required type="number" id="maximum_weight" step=".01"
+                                                        ({{businessConfig(key: 'parcel_weight_unit')?->value ?? 'kg'}})<span class="text-danger">*</span></label>
+                                                    <input required type="text" id="maximum_weight" step=".01" data-decimal="2"
                                                         min="0" name="maximum_weight" class="form-control"
                                                         value="{{ $model->maximum_weight }}"
                                                         placeholder="Ex: Maximum Weight">
@@ -71,8 +74,8 @@
                                             <div class="col-lg-6">
                                                 <div class="mb-4">
                                                     <label for="hatch_bag_capacity"
-                                                        class="mb-2">{{ translate('hatch_bag_capacity') }}</label>
-                                                    <input required type="number" id="hatch_bag_capacity" min="0"
+                                                        class="mb-2">{{ translate('hatch_bag_capacity') }}<span class="text-danger">*</span></label>
+                                                    <input required type="text" id="hatch_bag_capacity" min="0" data-decimal="0"
                                                         name="hatch_bag_capacity" class="form-control"
                                                         value="{{ $model->hatch_bag_capacity }}"
                                                         placeholder="Ex: Hatch Bag Capacity">
@@ -81,7 +84,7 @@
                                             <div class="col-lg-6">
                                                 <div class="mb-4">
                                                     <label for="engine"
-                                                        class="mb-2">{{ translate('engine') }}</label>
+                                                        class="mb-2">{{ translate('engine') }}<span class="text-danger">*</span></label>
                                                     <input required type="text" id="engine" name="engine"
                                                         class="form-control" value="{{ $model->engine }}"
                                                         placeholder="Ex: Engine">
@@ -90,7 +93,7 @@
                                         </div>
                                         <div class="mb-4">
                                             <label for="short_desc"
-                                                class="mb-2">{{ translate('short_description') }}</label>
+                                                class="mb-2">{{ translate('short_description') }}<span class="text-danger">*</span></label>
                                             <div class="character-count">
                                                     <textarea id="short_desc" rows="5" name="short_desc"
                                                               class="form-control character-count-field" maxlength="800"
@@ -102,12 +105,12 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="card-body d-flex flex-column gap-3">
-                                            <h5 class="text-center text-capitalize">{{ translate('model_image') }}
+                                            <h5 class="text-center text-capitalize">{{ translate('model_image') }}<span class="text-danger">*</span>
                                             </h5>
 
                                             <div class="d-flex justify-content-center">
                                                 <div class="upload-file auto profile-image-upload-file">
-                                                    <input type="file" class="upload-file__input" accept=".png" name="model_image">
+                                                    <input type="file" class="upload-file__input" accept=".png" name="model_image" data-max-upload-size="{{ $maxSize }}">
                                                     <span class="edit-btn">
                                                         <i class="bi bi-pencil-square text-primary"></i>
                                                     </span>
@@ -116,8 +119,8 @@
                                                         <img class="upload-file__img__img h-100 d-block"
                                                             src="{{ onErrorImage(
                                                                 $model?->image,
-                                                                asset('storage/app/public/vehicle/model') . '/' . $model?->image,
-                                                                asset('public/assets/admin-module/img/media/upload-file.png'),
+                                                                dynamicStorage('storage/app/public/vehicle/model') . '/' . $model?->image,
+                                                                dynamicAsset('public/assets/admin-module/img/media/upload-file.png'),
                                                                 'vehicle/model/',
                                                             ) }}"
                                                             id="image_id"
@@ -127,16 +130,17 @@
                                             </div>
 
                                             <p class="opacity-75 mx-auto text-center max-w220">
-                                                {{ translate('5MB_image_note') }}</p>
+                                                {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => '.png', 'imageSize' => $maxSize]) }}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="d-flex justify-content-end gap-3">
                                     <button type="reset" id="reset_btn"
-                                        class="btn btn-secondary">{{ translate('reset') }}</button>
+                                        class="btn btn-secondary cmn_reset">{{ translate('reset') }}</button>
                                     <button type="submit"
-                                        class="btn btn-primary">{{ translate('update') }}</button>
+                                        class="btn btn-primary cmn_focus">{{ translate('update') }}</button>
                                 </div>
                             </div>
                         </div>
@@ -178,7 +182,7 @@
 
         // Assuming you have a reset button with ID 'reset-button'
         let resetButton = $('#reset_btn');
-        let defaultImageSrc = '{{ asset('public/assets/admin-module/img/media/upload-file.png') }}';
+        let defaultImageSrc = '{{ dynamicAsset('public/assets/admin-module/img/media/upload-file.png') }}';
         let imageElement = $('#image_id');
         let fileInput = $('.upload-file__input');
 

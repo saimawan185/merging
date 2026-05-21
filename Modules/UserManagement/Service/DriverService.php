@@ -8,13 +8,14 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
-use Modules\ChattingManagement\Service\Interface\ChannelUserServiceInterface;
+use Modules\ChattingManagement\Service\Interfaces\ChannelUserServiceInterface;
 use Modules\TransactionManagement\Repository\TransactionRepositoryInterface;
 use Modules\TripManagement\Repository\TripRequestRepositoryInterface;
+use Modules\UserManagement\Enums\SuspendReasonEnum;
 use Modules\UserManagement\Repository\UserLevelRepositoryInterface;
 use Modules\UserManagement\Repository\UserRepositoryInterface;
 
-class DriverService extends BaseService implements Interface\DriverServiceInterface
+class DriverService extends BaseService implements Interfaces\DriverServiceInterface
 {
     protected $userRepository;
     protected $tripRequestRepository;
@@ -35,7 +36,7 @@ class DriverService extends BaseService implements Interface\DriverServiceInterf
         $this->channelUserService = $channelUserService;
     }
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $data = [];
         if (array_key_exists('status', $criteria) && $criteria['status'] !== 'all') {
@@ -53,13 +54,13 @@ class DriverService extends BaseService implements Interface\DriverServiceInterf
         return $this->userRepository->getBy(criteria: $data, searchCriteria: $searchData, relations: $relations, orderBy: $orderBy, limit: $limit, offset: $offset, withCountQuery: $withCountQuery);
     }
 
-  public function create(array $data): ?Model
+    public function create(array $data): ?Model
     {
         $firstLevel = $this->userLevelRepository->findOneBy(criteria: ['user_type' => DRIVER, 'sequence' => 1]);
         $identityImages = [];
         if (array_key_exists('identity_images', $data)) {
             foreach ($data['identity_images'] as $image) {
-                $identityImages[] = fileUploader('driver/identity/', 'png', $image);
+                $identityImages[] = fileUploader('driver/identity/', APPLICATION_IMAGE_FORMAT, $image);
             }
         }
 
@@ -69,114 +70,78 @@ class DriverService extends BaseService implements Interface\DriverServiceInterf
                 $otherDocuments[] = fileUploader('driver/document/', $document->getClientOriginalExtension(), $document);
             }
         }
-
-        // Determine identification number based on type
-        $identificationNumber = '';
-        if ($data['identification_type'] === 'passport' && isset($data['passport_number'])) {
-            $identificationNumber = $data['passport_number'];
-        } elseif ($data['identification_type'] === 'driving_license' && isset($data['driving_license_number'])) {
-            $identificationNumber = $data['driving_license_number'];
-        } elseif ($data['identification_type'] === 'nin' && isset($data['nin_number'])) {
-            $identificationNumber = $data['nin_number'];
-        }
-
         $driverData = array_merge($data, [
             'full_name' => $data['first_name'] . " " . $data['last_name'],
             'user_type' => DRIVER,
             'password' => array_key_exists('password', $data) ? bcrypt($data['password']) : null,
             'user_level_id' => $firstLevel?->id,
-            'profile_image' => array_key_exists('profile_image', $data) ? fileUploader('driver/profile/', 'png', $data['profile_image']) : null,
+            'profile_image' => array_key_exists('profile_image', $data) ? fileUploader('driver/profile/', APPLICATION_IMAGE_FORMAT, $data['profile_image']) : null,
             'other_documents' => $otherDocuments ?? null,
             'identification_image' => $identityImages ?? null,
-            'identification_number' => $identificationNumber,
-            'date_of_birth' => $data['dob'] ?? null,
             'is_active' => 1,
             'ref_code' => generateReferralCode(),
         ]);
-
         DB::beginTransaction();
 
         $driver = $this->userRepository->create($driverData);
-
-        // Prepare additional info for driver details
-        $additionalInfo = [
-            // Personal Information
-            'dob' => $data['dob'] ?? null,
-            'gender' => $data['gender'] ?? null,
-            'expiry_date' => $data['expiry_date'] ?? null,
-            'residential_address' => $data['residential_address'] ?? null,
-            'state_city' => $data['state_city'] ?? null,
-            'postal_code' => $data['postal_code'] ?? null,
-            
-            // Contact Information
-            'mobile_number' => $data['mobile_number'] ?? null,
-            'alternative_number' => $data['alternative_number'] ?? null,
-            'email_address' => $data['email_address'] ?? null,
-            
-            // Vehicle Information
-            'vehicle_make_model' => $data['vehicle_make_model'] ?? null,
-            'vehicle_registration' => $data['vehicle_registration'] ?? null,
-            'year_of_manufacture' => $data['year_of_manufacture'] ?? null,
-            'insurance_policy' => $data['insurance_policy'] ?? null,
-            'insurance_expiry' => $data['insurance_expiry'] ?? null,
-            
-            // Guarantor Information
-            'guarantor_1' => [
-                'full_name' => $data['full_name1'] ?? null,
-                'relationship' => $data['relationship1'] ?? null,
-                'residential_address' => $data['residential_address1'] ?? null,
-                'mobile_number' => $data['mobile_number1'] ?? null,
-                'email_address' => $data['email_address1'] ?? null,
-                'occupation' => $data['occupation1'] ?? null,
-                'nin' => $data['nin1'] ?? null,
-            ],
-            'guarantor_2' => [
-                'full_name' => $data['full_name2'] ?? null,
-                'relationship' => $data['relationship2'] ?? null,
-                'residential_address' => $data['residential_address2'] ?? null,
-                'mobile_number' => $data['mobile_number2'] ?? null,
-                'email_address' => $data['email_address2'] ?? null,
-                'occupation' => $data['occupation2'] ?? null,
-                'nin' => $data['nin2'] ?? null,
-            ],
-            
-            // Emergency Contact
-            'emergency_contact' => [
-                'full_name' => $data['full_name'] ?? null,
-                'relationship' => $data['relationship'] ?? null,
-                'mobile_number' => $data['mobile_number'] ?? null,
-                'alternative_number' => $data['alternative_number'] ?? null,
-                'address' => $data['address'] ?? null,
-            ],
-            
-            // Declaration
-            'declaration' => [
-                'declarant_name' => $data['declarant_name'] ?? null,
-                'signature' => $data['signature'] ?? null,
-                'declaration_date' => $data['declaration_date'] ?? null,
-                'application_status' => $data['application_status'] ?? null,
-                'reviewed_by' => $data['reviewed_by'] ?? null,
-                'review_date' => $data['review_date'] ?? null,
-                'remarks' => $data['remarks'] ?? null,
-            ],
-        ];
-
         $driverDetailsData = [
             'is_online' => false,
             'availability_status' => 'unavailable',
-            'additional_info' => $additionalInfo,
         ];
-
         if (array_key_exists('service', $data)) {
-            $driverDetailsData = array_merge($driverDetailsData, [
+            $driverDetailsData = array_merge($data, [
                 'service' => json_decode($data['service']),
             ]);
         }
-
         $driver?->driverDetails()->create($driverDetailsData);
         $driver?->userAccount()->create();
-        
         DB::commit();
+        return $driver;
+    }
+
+    public function createAfterOtpMatch(array $data): ?Model {
+        $firstLevel = $this->userLevelRepository->findOneBy(criteria: ['user_type' => DRIVER, 'sequence' => 1]);
+        $identityImages = [];
+        if (array_key_exists('identity_images', $data)) {
+            foreach ($data['identity_images'] as $image) {
+                $identityImages[] = fileUploader('driver/identity/', APPLICATION_IMAGE_FORMAT, $image);
+            }
+        }
+
+        if (array_key_exists('other_documents', $data)) {
+            $otherDocuments = [];
+            foreach ($data['other_documents'] as $document) {
+                $otherDocuments[] = fileUploader('driver/document/', $document->getClientOriginalExtension(), $document);
+            }
+        }
+        $driverData = array_merge($data, [
+            'full_name' => $data['first_name'] . " " . $data['last_name'],
+            'user_type' => DRIVER,
+            'user_level_id' => $firstLevel?->id,
+            'profile_image' => array_key_exists('profile_image', $data) ? fileUploader('driver/profile/', APPLICATION_IMAGE_FORMAT, $data['profile_image']) : null,
+            'other_documents' => $otherDocuments ?? null,
+            'identification_image' => $identityImages ?? null,
+            'is_active' => 1,
+            'ref_code' => generateReferralCode(),
+            'phone_verified_at' => now(),
+            'logged_in_via' => 'otp'
+        ]);
+        DB::beginTransaction();
+
+        $driver = $this->userRepository->create($driverData);
+        $driverDetailsData = [
+            'is_online' => false,
+            'availability_status' => 'unavailable',
+        ];
+        if (array_key_exists('service', $data)) {
+            $driverDetailsData = array_merge($data, [
+                'service' => json_decode($data['service']),
+            ]);
+        }
+        $driver?->driverDetails()->create($driverDetailsData);
+        $driver?->userAccount()->create();
+        DB::commit();
+
         return $driver;
     }
 
@@ -189,7 +154,7 @@ class DriverService extends BaseService implements Interface\DriverServiceInterf
         if (array_key_exists('type', $data)) {
             if (array_key_exists('identity_images', $data)) {
                 foreach ($data['identity_images'] as $image) {
-                    $identityImages[] = fileUploader('driver/identity/', 'png', $image);
+                    $identityImages[] = fileUploader('driver/identity/', APPLICATION_IMAGE_FORMAT, $image);
                 }
             } else {
                 $identityImages = $driver?->identification_image;
@@ -197,7 +162,7 @@ class DriverService extends BaseService implements Interface\DriverServiceInterf
         } else {
             if (array_key_exists('identity_images', $data)) {
                 foreach ($data['identity_images'] as $image) {
-                    $identityImages[] = fileUploader('driver/identity/', 'png', $image);
+                    $identityImages[] = fileUploader('driver/identity/', APPLICATION_IMAGE_FORMAT, $image);
                 }
                 if ($driver?->identification_image != null && count($driver?->identification_image) > 0 && $driver?->old_identification_image == null) {
                     $oldIdentityImages = $driver?->identification_image;
@@ -208,20 +173,9 @@ class DriverService extends BaseService implements Interface\DriverServiceInterf
             }
         }
 
-        if (array_key_exists('profile_image', $data)) {
-            $profile_image = fileUploader('driver/profile/', 'png', $data['profile_image'], $driver?->profile_image);
-        }
 
-        // Determine identification number based on type
-        $identificationNumber = $driver?->identification_number;
-        if (array_key_exists('identification_type', $data)) {
-            if ($data['identification_type'] === 'passport' && isset($data['passport_number'])) {
-                $identificationNumber = $data['passport_number'];
-            } elseif ($data['identification_type'] === 'driving_license' && isset($data['driving_license_number'])) {
-                $identificationNumber = $data['driving_license_number'];
-            } elseif ($data['identification_type'] === 'nin' && isset($data['nin_number'])) {
-                $identificationNumber = $data['nin_number'];
-            }
+        if (array_key_exists('profile_image', $data)) {
+            $profile_image = fileUploader('driver/profile/', APPLICATION_IMAGE_FORMAT, $data['profile_image'], $driver?->profile_image);
         }
 
         if (array_key_exists('password', $data) && !is_null($data['password'])) {
@@ -237,9 +191,7 @@ class DriverService extends BaseService implements Interface\DriverServiceInterf
             'loyalty_points' => array_key_exists('decrease', $data) ? $driver->loyalty_points -= $data['decrease'] : (array_key_exists('increase', $data) ? $driver->loyalty_points += $data['increase'] : 0),
             'profile_image' => $profile_image ?? $driver?->profile_image,
             'identification_image' => $identityImages,
-            'identification_number' => $identificationNumber,
             'old_identification_image' => $oldIdentityImages,
-            'date_of_birth' => $data['dob'] ?? $driver?->date_of_birth,
             'is_active' => $driver?->is_active ?? 1,
         ]);
 
@@ -272,83 +224,12 @@ class DriverService extends BaseService implements Interface\DriverServiceInterf
         DB::beginTransaction();
         $driver = $this->userRepository->update(id: $id, data: $driverData);
 
-        // Update Driver details with additional info
-        $currentAdditionalInfo = $driver?->driverDetails?->additional_info ?? [];
-        
-        // Prepare additional info for update
-        $additionalInfo = array_merge($currentAdditionalInfo, [
-            // Personal Information
-            'dob' => $data['dob'] ?? $currentAdditionalInfo['dob'] ?? null,
-            'gender' => $data['gender'] ?? $currentAdditionalInfo['gender'] ?? null,
-            'expiry_date' => $data['expiry_date'] ?? $currentAdditionalInfo['expiry_date'] ?? null,
-            'residential_address' => $data['residential_address'] ?? $currentAdditionalInfo['residential_address'] ?? null,
-            'state_city' => $data['state_city'] ?? $currentAdditionalInfo['state_city'] ?? null,
-            'postal_code' => $data['postal_code'] ?? $currentAdditionalInfo['postal_code'] ?? null,
-            
-            // Contact Information
-            'mobile_number' => $data['mobile_number'] ?? $currentAdditionalInfo['mobile_number'] ?? null,
-            'alternative_number' => $data['alternative_number'] ?? $currentAdditionalInfo['alternative_number'] ?? null,
-            'email_address' => $data['email_address'] ?? $currentAdditionalInfo['email_address'] ?? null,
-            
-            // Vehicle Information
-            'vehicle_make_model' => $data['vehicle_make_model'] ?? $currentAdditionalInfo['vehicle_make_model'] ?? null,
-            'vehicle_registration' => $data['vehicle_registration'] ?? $currentAdditionalInfo['vehicle_registration'] ?? null,
-            'year_of_manufacture' => $data['year_of_manufacture'] ?? $currentAdditionalInfo['year_of_manufacture'] ?? null,
-            'insurance_policy' => $data['insurance_policy'] ?? $currentAdditionalInfo['insurance_policy'] ?? null,
-            'insurance_expiry' => $data['insurance_expiry'] ?? $currentAdditionalInfo['insurance_expiry'] ?? null,
-            
-            // Guarantor Information
-            'guarantor_1' => [
-                'full_name' => $data['full_name1'] ?? $currentAdditionalInfo['guarantor_1']['full_name'] ?? null,
-                'relationship' => $data['relationship1'] ?? $currentAdditionalInfo['guarantor_1']['relationship'] ?? null,
-                'residential_address' => $data['residential_address1'] ?? $currentAdditionalInfo['guarantor_1']['residential_address'] ?? null,
-                'mobile_number' => $data['mobile_number1'] ?? $currentAdditionalInfo['guarantor_1']['mobile_number'] ?? null,
-                'email_address' => $data['email_address1'] ?? $currentAdditionalInfo['guarantor_1']['email_address'] ?? null,
-                'occupation' => $data['occupation1'] ?? $currentAdditionalInfo['guarantor_1']['occupation'] ?? null,
-                'nin' => $data['nin1'] ?? $currentAdditionalInfo['guarantor_1']['nin'] ?? null,
-            ],
-            'guarantor_2' => [
-                'full_name' => $data['full_name2'] ?? $currentAdditionalInfo['guarantor_2']['full_name'] ?? null,
-                'relationship' => $data['relationship2'] ?? $currentAdditionalInfo['guarantor_2']['relationship'] ?? null,
-                'residential_address' => $data['residential_address2'] ?? $currentAdditionalInfo['guarantor_2']['residential_address'] ?? null,
-                'mobile_number' => $data['mobile_number2'] ?? $currentAdditionalInfo['guarantor_2']['mobile_number'] ?? null,
-                'email_address' => $data['email_address2'] ?? $currentAdditionalInfo['guarantor_2']['email_address'] ?? null,
-                'occupation' => $data['occupation2'] ?? $currentAdditionalInfo['guarantor_2']['occupation'] ?? null,
-                'nin' => $data['nin2'] ?? $currentAdditionalInfo['guarantor_2']['nin'] ?? null,
-            ],
-            
-            // Emergency Contact
-            'emergency_contact' => [
-                'full_name' => $data['full_name'] ?? $currentAdditionalInfo['emergency_contact']['full_name'] ?? null,
-                'relationship' => $data['relationship'] ?? $currentAdditionalInfo['emergency_contact']['relationship'] ?? null,
-                'mobile_number' => $data['mobile_number'] ?? $currentAdditionalInfo['emergency_contact']['mobile_number'] ?? null,
-                'alternative_number' => $data['alternative_number'] ?? $currentAdditionalInfo['emergency_contact']['alternative_number'] ?? null,
-                'address' => $data['address'] ?? $currentAdditionalInfo['emergency_contact']['address'] ?? null,
-            ],
-            
-            // Declaration
-            'declaration' => [
-                'declarant_name' => $data['declarant_name'] ?? $currentAdditionalInfo['declaration']['declarant_name'] ?? null,
-                'signature' => $data['signature'] ?? $currentAdditionalInfo['declaration']['signature'] ?? null,
-                'declaration_date' => $data['declaration_date'] ?? $currentAdditionalInfo['declaration']['declaration_date'] ?? null,
-                'application_status' => $data['application_status'] ?? $currentAdditionalInfo['declaration']['application_status'] ?? null,
-                'reviewed_by' => $data['reviewed_by'] ?? $currentAdditionalInfo['declaration']['reviewed_by'] ?? null,
-                'review_date' => $data['review_date'] ?? $currentAdditionalInfo['declaration']['review_date'] ?? null,
-                'remarks' => $data['remarks'] ?? $currentAdditionalInfo['declaration']['remarks'] ?? null,
-            ],
-        ]);
-
-        $driverDetailsUpdateData = [];
-        
         // Driver details
         if (array_key_exists('service', $data)) {
-            $driverDetailsUpdateData['service'] = json_decode($data['service'], false);
+            $driver?->driverDetails()->update([
+                'service' => json_decode($data['service'], false)
+            ]);
         }
-        
-        // Always update additional_info
-        $driverDetailsUpdateData['additional_info'] = $additionalInfo;
-        
-        $driver?->driverDetails()->update($driverDetailsUpdateData);
 
         // Customer Address
         if (array_key_exists('address', $data)) {
@@ -718,7 +599,7 @@ class DriverService extends BaseService implements Interface\DriverServiceInterf
         ];
     }
 
-    public function export(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function export(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
         return $this->index(criteria: $criteria, relations: $relations, orderBy: $orderBy)->map(function ($item) {
             $count = 0;
@@ -773,7 +654,7 @@ class DriverService extends BaseService implements Interface\DriverServiceInterf
         });
     }
 
-    public function getDriverWithoutVehicle(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator
+    public function getDriverWithoutVehicle(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator
     {
         $data = [];
         if (array_key_exists('status', $criteria) && $criteria['status'] !== 'all') {
@@ -807,7 +688,7 @@ class DriverService extends BaseService implements Interface\DriverServiceInterf
         return $driver;
     }
 
-    public function trashedData(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator
+    public function trashedData(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator
     {
         $data['user_type'] = DRIVER;
         $searchData = [];
@@ -863,5 +744,14 @@ class DriverService extends BaseService implements Interface\DriverServiceInterf
             }
         ];
         return $this->userRepository->getChattingDriverList(criteria: $criteria, searchCriteria: $searchData, whereInCriteria: $whereInCriteria, relations: $relations, whereHasRelations: $whereHasRelations);
+    }
+
+    public function changeSuspensionStatus(?Model $driver, string $action): void
+    {
+        $data = [
+            'is_suspended' => $action == REACTIVATE ? 0 : 1,
+            'suspend_reason' => $action == REACTIVATE ? null : SuspendReasonEnum::ANONYMOUS->value
+        ];
+        $driver->driverDetails->update($data);
     }
 }

@@ -14,6 +14,7 @@ class TempTripNotification extends Model
         'trip_request_id',
         'user_id'
     ];
+    public $timestamps = false;
 
     protected static function newFactory()
     {

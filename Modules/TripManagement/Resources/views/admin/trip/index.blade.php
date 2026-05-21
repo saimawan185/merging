@@ -57,7 +57,7 @@
                                        class="theme-input-style search-form__input"
                                        placeholder="{{translate('Search_here_by_Trip_ID')}}">
                             </div>
-                            <button type="submit" class="btn btn-primary">{{translate('search')}}</button>
+                            <button type="submit" class="btn btn-primary cmn_focus">{{translate('search')}}</button>
                         </form>
 
                         <div class="d-flex flex-wrap gap-3">
@@ -85,18 +85,17 @@
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
                                         <li>
-                                            {{--                                            <a class="dropdown-item" href="{{route('admin.trip.export')}}?search={{$search}}&&type={{$type}}&&file=excel">{{ translate('excel') }}</a>--}}
                                             <a class="dropdown-item" href="{{route('admin.trip.export',[
-    'file'=>'excel','search' =>request()->get('search'),'type'=>$type,
-     'customer_id'=> request()->get('customer_id'),
-     'driver_id'=>request()->get('driver_id'),
-     'trip_type'=>request()->get('trip_type'),
-    'trip_status'=>request()->get('trip_status'),
-    'filter_date'=>request()->get('filter_date'),
-    'start_date'=>request()->get('start_date'),
-    'end_date'=>request()->get('end_date')
-]
-)}}">{{ translate('excel') }}</a>
+                                                'file'=>'excel','search' =>request()->get('search'),'type'=>$type,
+                                                'customer_id'=> request()->get('customer_id'),
+                                                'driver_id'=>request()->get('driver_id'),
+                                                'trip_type'=>request()->get('trip_type'),
+                                                'trip_status'=>request()->get('trip_status'),
+                                                'filter_date'=>request()->get('filter_date'),
+                                                'start_date'=>request()->get('start_date'),
+                                                'end_date'=>request()->get('end_date')
+                                            ]
+                                            )}}">{{ translate('excel') }}</a>
                                         </li>
                                     </ul>
                                 </div>
@@ -125,8 +124,8 @@
                 </div>
                 <input type="hidden" name="search" id="search" value="{{ request()->input('search') }}">
                 <div class="offcanvas-body scrollbar-thin">
-                    <div class="mb-4">
-                        <label class="mb-2">
+                    <div class="mb-4 custom-input-grp position-relative">
+                        <label class="mb-2 position-absolute bg-white left-3 px-1 index-2">
                             {{translate("Select Customer")}}
                         </label>
                         <select class="js-select-offcanvas" name="customer_id">
@@ -140,8 +139,8 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="mb-4">
-                        <label class="mb-2">
+                    <div class="mb-4 custom-input-grp position-relative">
+                        <label class="mb-2 mb-2 position-absolute bg-white left-3 px-1 index-2">
                             {{translate("Select Driver")}}
                         </label>
                         <select class="js-select-offcanvas" name="driver_id">
@@ -155,8 +154,8 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="mb-4">
-                        <label class="mb-2">
+                    <div class="mb-4 custom-input-grp position-relative">
+                        <label class="mb-2 mb-2 position-absolute bg-white left-3 px-1 index-2">
                             {{translate("Select Trip Type")}}
                         </label>
                         <select class="js-select-offcanvas" name="trip_type">
@@ -171,8 +170,8 @@
                         </select>
                     </div>
                     @if(Request::is('admin/trip/list/all*'))
-                        <div class="mb-4">
-                            <label class="mb-2">
+                        <div class="mb-4 custom-input-grp position-relative">
+                            <label class="mb-2 mb-2 position-absolute bg-white left-3 px-1 index-2">
                                 {{translate("Trip Status")}}
                             </label>
                             <select class="js-select-offcanvas" name="trip_status">
@@ -182,6 +181,8 @@
                                 </option>
                                 <option
                                     value="{{PENDING}}" {{request() && request()->input('trip_status') == PENDING ? "selected" : ""}}>{{translate(PENDING)}}</option>
+                                <option
+                                    value="{{SCHEDULED}}" {{request() && request()->input('trip_status') == SCHEDULED ? "selected" : ""}}>{{translate(SCHEDULED)}}</option>
                                 <option
                                     value="{{ACCEPTED}}" {{request() && request()->input('trip_status') == ACCEPTED ? "selected" : ""}}>{{translate(ACCEPTED)}}</option>
                                 <option
@@ -197,8 +198,8 @@
                             </select>
                         </div>
                     @endif
-                    <div class="mb-4">
-                        <label class="mb-2">
+                    <div class="mb-4 custom-input-grp position-relative">
+                        <label class="mb-2 mb-2 position-absolute bg-white left-3 px-1 index-2">
                             {{ translate('Select Date') }}
                         </label>
                         <select class="js-select-offcanvas" name="filter_date" id="filterDate">
@@ -233,9 +234,9 @@
                 </div>
                 <div
                     class="offcanvas-footer d-flex gap-3 bg-white position-sticky bottom-0 p-3 pos-sticky-btn-shadow justify-content-center">
-                    <button type="reset" class="btn btn-secondary" data-bs-dismiss="offcanvas" aria-label="Close">
+                    <button type="reset" class="btn btn-secondary cmn_reset" data-bs-dismiss="offcanvas" aria-label="Close">
                         {{translate('Cancel')}}</button>
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary cmn_focus">
                         {{translate('Apply') }}
                     </button>
                 </div>

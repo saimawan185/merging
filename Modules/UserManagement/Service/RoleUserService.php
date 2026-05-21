@@ -5,7 +5,7 @@ namespace Modules\UserManagement\Service;
 
 use App\Service\BaseService;
 use Modules\UserManagement\Repository\RoleUserRepositoryInterface;
-use Modules\UserManagement\Service\Interface\RoleUserServiceInterface;
+use Modules\UserManagement\Service\Interfaces\RoleUserServiceInterface;
 
 class RoleUserService extends BaseService implements RoleUserServiceInterface
 {

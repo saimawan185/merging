@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\ParcelManagement\Repository\ParcelWeightRepositoryInterface;
-use Modules\ParcelManagement\Service\Interface\ParcelWeightServiceInterface;
+use Modules\ParcelManagement\Service\Interfaces\ParcelWeightServiceInterface;
 
 class ParcelWeightService extends BaseService implements ParcelWeightServiceInterface
 {
@@ -18,7 +18,7 @@ class ParcelWeightService extends BaseService implements ParcelWeightServiceInte
         $this->parcelWeightRepository = $parcelWeightRepository;
     }
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
 
         $data = [];
@@ -55,7 +55,7 @@ class ParcelWeightService extends BaseService implements ParcelWeightServiceInte
         return $this->parcelWeightRepository->update($id, $updateData);
     }
 
-    public function export(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function export(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
         return $this->index(criteria: $criteria, orderBy: $orderBy)->map(function ($item) {
             return [
@@ -69,7 +69,7 @@ class ParcelWeightService extends BaseService implements ParcelWeightServiceInte
     }
 
 
-    public function trashedData(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator
+    public function trashedData(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator
     {
         $searchData = [];
         if (array_key_exists('search', $criteria) && $criteria['search'] != '') {

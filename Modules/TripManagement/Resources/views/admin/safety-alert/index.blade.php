@@ -24,7 +24,7 @@
                                    class="theme-input-style search-form__input"
                                    placeholder="{{translate('Search_here_by_safety_alert_id')}}">
                         </div>
-                        <button type="submit" class="btn btn-primary">{{translate('search')}}</button>
+                        <button type="submit" class="btn btn-primary cmn_focus">{{translate('search')}}</button>
                     </form>
 
                     <div class="d-flex flex-wrap gap-3">

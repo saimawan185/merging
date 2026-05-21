@@ -14,7 +14,7 @@ class VehicleCategoryCouponSetup extends Model
     /**
      * The attributes that are mass assignable.
      */
-    protected $fillable = ['vehicle_category_id', 'discount_setup_id'];
+    protected $fillable = ['vehicle_category_id', 'coupon_setup_id'];
 
 
     public function vehicleCategory()

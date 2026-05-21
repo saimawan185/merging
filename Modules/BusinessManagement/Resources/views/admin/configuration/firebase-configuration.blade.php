@@ -3,7 +3,7 @@
 @section('title', translate('notification'))
 
 @push('css_or_js')
-    <link rel="stylesheet" href="{{ asset('public/landing-page/assets/css/owl.min.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/landing-page/assets/css/owl.min.css') }}"/>
 @endpush
 
 @section('content')
@@ -117,7 +117,7 @@
                             </div>
                             <div class="col-12">
                                 <div class="d-flex justify-content-end gap-3">
-                                    <button class="btn btn-primary text-uppercase call-demo"
+                                    <button class="btn btn-primary cmn_focus text-uppercase call-demo"
                                             type="{{ env('APP_MODE') != 'demo' ? 'submit' : 'button' }}">{{ translate('submit') }}</button>
                                 </div>
                             </div>
@@ -129,35 +129,6 @@
         </div>
     </div>
     <!-- End Main Content -->
-
-    <!-- Modal -->
-    {{-- <div class="modal fade" id="how_it_work" tabindex="-1" aria-labelledby="instructionModal"
-         aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body px-xl-5 pb-xl-5">
-                    <div class="d-flex justify-content-center mb-4">
-                        <img width="120" src="{{asset("public/assets/admin-module/img/bell.png")}}" alt="">
-                    </div>
-                    <h5 class="mb-3">{{translate('instructions')}}</h5>
-                    <p>{{translate("For configuring OTP in the Firebase, you must create a Firebase project first. lf you haven't
-                        created any project for your application yet, please create a project first.")}}</p>
-                    <p class="mb-2">{{translate("Now go the")}} <a href="https://console.firebase.google.com/" class="btn-info">{{translate("Firebase Console")}}</a>
-                        {{translate("And follow the instructions below")}} -</p>
-                    <ol class="d-flex text-dark flex-column gap-1">
-                        <li>{{translate('Go to your Firebase project.')}}</li>
-                        <li>{{translate('Navigate to the Build menu from the left sidebar and select Authentication.')}}</li>
-                        <li>{{translate('Get started the project and go to the Sign-in method tab.')}}</li>
-                        <li>{{translate('From the Sign-in providers section, select the Phone option.')}}</li>
-                        <li>{{translate('Ensure to enable the method Phone and press save.')}}</li>
-                    </ol>
-                </div>
-            </div>
-        </div>
-    </div> --}}
     <div class="modal fade" id="how_it_work">
         <div class="modal-dialog status-warning-modal">
             <div class="modal-content">
@@ -169,14 +140,14 @@
                         <div class="item">
                             <div class="mb-20">
                                 <div class="text-center">
-                                    <img src="{{asset('/public/assets/admin-module/img/firebase/slide-1.png')}}" alt="" class="mb-20">
+                                    <img src="{{dynamicAsset('public/assets/admin-module/img/firebase/slide-1.png')}}" alt="" class="mb-20">
                                     <h5 class="modal-title">{{translate('Go to Firebase Console')}}</h5>
                                 </div>
                                 <ul>
                                     <li>
                                         {{translate('Open your web browser and go to the Firebase Console')}}
                                         <a href="https://console.firebase.google.com" class="text-underline primary-color">
-                                            {{translate('(https://console.firebase.google.com/)')}}
+                                            https://console.firebase.google.com/
                                         </a>
                                     </li>
                                     <li>
@@ -188,7 +159,7 @@
                         <div class="item">
                             <div class="mb-20">
                                 <div class="text-center">
-                                    <img src="{{asset('/public/assets/admin-module/img/firebase/slide-2.png')}}" alt="" class="mb-20">
+                                    <img src="{{dynamicAsset('public/assets/admin-module/img/firebase/slide-2.png')}}" alt="" class="mb-20">
                                     <h5 class="modal-title">{{translate('Navigate to Project Settings')}}</h5>
                                 </div>
                                 <ul>
@@ -204,7 +175,7 @@
                         <div class="item">
                             <div class="mb-20">
                                 <div class="text-center">
-                                    <img src="{{asset('/public/assets/admin-module/img/firebase/slide-3.png')}}" alt="" class="mb-20">
+                                    <img src="{{dynamicAsset('public/assets/admin-module/img/firebase/slide-3.png')}}" alt="" class="mb-20">
                                     <h5 class="modal-title">{{translate('Obtain All The Information Asked!')}}</h5>
                                 </div>
                                 <ul>
@@ -237,7 +208,7 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/landing-page/assets/js/owl.min.js') }}"></script>
+    <script src="{{ dynamicAsset('public/landing-page/assets/js/owl.min.js') }}"></script>
 
     <script>
         function initializeSlider() {

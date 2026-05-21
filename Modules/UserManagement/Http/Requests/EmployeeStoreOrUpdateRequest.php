@@ -29,27 +29,37 @@ class EmployeeStoreOrUpdateRequest extends FormRequest
             'profile_image' => [
                 Rule::requiredIf(empty($id)),
                 'image',
-                'mimes:jpeg,jpg,png,gif,webp',
-                'max:10000'
+                'mimes:' . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS),
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))
             ],
             'identification_type' => 'required|in:passport,driving_license,nid',
             'identification_number' => 'required',
             'identity_images' => 'array',
             'existing_identity_images' => 'nullable|array',
-            'other_documents' => 'array',
-            'other_documents.*' => [
-                Rule::requiredIf(empty($id)),
-                'max:10000'
-            ],
+            'other_documents' => 'sometimes|array',
+            'other_documents.*' => 'mimes:'
+                . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS)
+                . ','
+                . str_replace(['.', ' '], '', FILE_ACCEPTED_EXTENSIONS)
+                . '|max:' . convertBytesToKiloBytes(maxUploadSize('file')),
             'identity_images.*' => [
                 Rule::requiredIf(empty($id)),
                 'image',
-                'mimes:jpeg,jpg,png,gif,webp',
-                'max:10000'
+                'mimes:' . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS),
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))
             ],
             'role_id' => 'required',
             'address' => 'required',
             'permission' => 'array|required'
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'profile_image.max' => translate(key: 'The Driver Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]),
+            'identity_images.*.max' => translate(key: 'Each Identity Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]),
+            'other_documents.*.max' => translate(key: 'Each Document must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('file')]),
         ];
     }
 
@@ -61,5 +71,10 @@ class EmployeeStoreOrUpdateRequest extends FormRequest
     public function authorize()
     {
         return true;
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

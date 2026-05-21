@@ -15,9 +15,15 @@ class AppNotification extends Model
         'title',
         'description',
         'type',
+        'notification_type',
         'action',
+        'is_read',
         'created_at',
         'updated_at',
+    ];
+
+    protected $casts = [
+        'is_read' => 'boolean',
     ];
 
     protected static function newFactory()

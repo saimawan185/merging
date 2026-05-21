@@ -5,7 +5,7 @@ namespace Modules\UserManagement\Service;
 
 use App\Service\BaseService;
 use Modules\UserManagement\Repository\DriverTimeLogRepositoryInterface;
-use Modules\UserManagement\Service\Interface\DriverTimeLogServiceInterface;
+use Modules\UserManagement\Service\Interfaces\DriverTimeLogServiceInterface;
 
 class DriverTimeLogService extends BaseService implements DriverTimeLogServiceInterface
 {

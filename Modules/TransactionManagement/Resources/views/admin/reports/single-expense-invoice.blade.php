@@ -198,7 +198,7 @@
                             </div>
                         </td>
                         <td style="padding:0;text-align:right">
-                            <img width="160" src="{{$businessLogo? asset("storage/app/public/business/".$businessLogo):asset('public/assets/admin-module/img/invoice-logo.png')}}" alt="{{$businessName}}">
+                            <img width="160" src="{{$businessLogo? dynamicStorage("storage/app/public/business/".$businessLogo):dynamicAsset('public/assets/admin-module/img/invoice-logo.png')}}" alt="{{$businessName}}">
                             <div class="font-normal">
                                 {{$businessAddress}}
                             </div>
@@ -226,7 +226,7 @@
                         <td class="text-left" style="padding:21px 8px;">
                             <div class="fz-11">{{ translate('trip_type')}}</div>
                             <div class="font-medium fz-10 mb-2 text-capitalize">
-                            <span class="text-dark">{{translate($data->type)}}</span></div>
+                            <span class="text-dark">{{translate($data->type == PARCEL ? PARCEL : ($data->ride_request_type == SCHEDULED ? 'Scheduled_Ride' : RIDE_REQUEST))}}</span></div>
                         </td>
                         <td class="text-right" style="padding:21px 8px;">
                             <div class="mb-1 fz-10" style="white-space: nowrap">

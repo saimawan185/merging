@@ -11,10 +11,7 @@ class CustomerLevelCouponSetup extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     */
-    protected $fillable = ['user_level_id', 'discount_setup_id'];
+    protected $fillable = ['user_level_id', 'coupon_setup_id'];
 
 
     public function userLevel()

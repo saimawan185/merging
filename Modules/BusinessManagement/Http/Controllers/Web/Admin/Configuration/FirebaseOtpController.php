@@ -13,7 +13,7 @@ use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 use Modules\BusinessManagement\Http\Requests\FirebaseOtpSetupStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
 use Modules\Gateways\Traits\Processor;
 
 class FirebaseOtpController extends BaseController

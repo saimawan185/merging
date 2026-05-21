@@ -1,5 +1,5 @@
 {{-- Files Uploaded state --}}
-<div class="card card-body card-chat justify-content-center px-0 pb-0 border 0 " id="">
+<div class="card card-body card-chat justify-content-center px-0 pb-0 border 0 h-100 chat_box_state" id="">
     <div class="px-12">
         <div
             class="inbox_msg_header border px-3 py-2 rounded mb-4 d-flex justify-content-center align-items-center gap-3">
@@ -7,8 +7,8 @@
                 <div width="32" class="avatar avatar-sm rounded-circle position-relative">
                     <img src="{{ onErrorImage(
                         $driver?->profile_image,
-                        asset('storage/app/public/driver/profile') . '/' . $driver?->profile_image,
-                        asset('public/assets/admin-module/img/user.png'),
+                        dynamicStorage('storage/app/public/driver/profile') . '/' . $driver?->profile_image,
+                        dynamicAsset('public/assets/admin-module/img/user.png'),
                         'driver/profile/',
                     ) }}"
                         id="" class="avatar-img rounded-circle aspect-1" alt="">
@@ -53,8 +53,8 @@
                             id="profile_image" width="40" height="40"
                             src="{{ onErrorImage(
                                 $driver?->profile_image,
-                                asset('storage/app/public/driver/profile') . '/' . $driver?->profile_image,
-                                asset('public/assets/admin-module/img/user.png'),
+                                dynamicStorage('storage/app/public/driver/profile') . '/' . $driver?->profile_image,
+                                dynamicAsset('public/assets/admin-module/img/user.png'),
                                 'driver/profile/',
                             ) }}"
                             alt="Image Description">
@@ -94,14 +94,14 @@
                                                     <div class="col-6 position-relative img_row{{ $key }}">
                                                         <a data-bs-toggle="modal"
                                                             data-bs-target="#imgViewModal{{ $conversation->id }}"
-                                                            href="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}"
+                                                            href="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}"
                                                             class="aspect-1 overflow-hidden d-block border rounded position-relative">
                                                             <img class="img-fit" alt=""
-                                                                src="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}">
+                                                                src="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}">
                                                         </a>
                                                     </div>
                                                     <a download
-                                                        href="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}"
+                                                        href="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}"
                                                         class="btn btn-light btn--download left-50">
                                                         <i class="bi bi-download"></i>
                                                     </a>
@@ -129,7 +129,7 @@
                                                                 <h6 class="fs-12 img-title">{{ $file->file_name }}</h6>
                                                                 <a type="button"
                                                                     class="btn btn-light rounded-05 d-flex gap-2 px-2"
-                                                                    href="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}"
+                                                                    href="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}"
                                                                     download>
                                                                     {{ translate('Download') }}
                                                                     <button type="btn"
@@ -140,7 +140,7 @@
                                                             </div>
                                                             <div class="image-wrapper">
                                                                 <img class="" alt=""
-                                                                    src="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}">
+                                                                    src="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}">
                                                             </div>
                                                         </div>
                                                     @endforeach
@@ -180,7 +180,7 @@
                                                         class="aspect-1 overflow-hidden d-block border rounded position-relative"
                                                         data-index="{{ $key }}">
                                                             <img class="img-fit" alt=""
-                                                            src="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}">
+                                                            src="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}">
                                                         @if ($key == 3)
                                                             <div class="extra-images {{ (count($imageFiles) - 4) == 0 ? 'd-none' : '' }}">
                                                                 <span
@@ -213,7 +213,7 @@
                                                                 </h6>
                                                                 <a type="button"
                                                                     class="btn btn-light rounded-05 d-flex gap-2 px-2"
-                                                                    href="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}"
+                                                                    href="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}"
                                                                     download>
                                                                     {{ translate('Download') }}
                                                                     <button type="btn"
@@ -224,7 +224,7 @@
                                                             </div>
                                                             <div class="image-wrapper">
                                                                 <img class="" alt=""
-                                                                    src="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}">
+                                                                    src="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}">
                                                             </div>
                                                         </div>
                                                     @endforeach
@@ -252,10 +252,10 @@
                                             @foreach ($documentFiles as $file)
                                                 <div class="d-flex">
                                                     <a class="d-flex gap-3 align-items-center"
-                                                        href="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}"
+                                                        href="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}"
                                                         target="_blank">
                                                         <div class="uploaded-file-item">
-                                                            <img src="{{ asset('/public/assets/admin-module/img/word-icon.png') }}"
+                                                            <img src="{{ dynamicAsset('public/assets/admin-module/img/word-icon.png') }}"
                                                                 class="file-icon" alt="">
                                                             <div class="upload-file-item-content">
                                                                 <div class="title-color">
@@ -269,7 +269,7 @@
                                                                     @endif
                                                                 </small>
                                                             </div>
-                                                            <a href="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}"
+                                                            <a href="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}"
                                                                 class="btn btn-light btn--download" download>
                                                                 <i class="bi bi-download"></i>
                                                             </a>
@@ -304,7 +304,7 @@
                         $documentFiles = [];
                         $imageFiles = [];
                         foreach ($conversation?->conversation_files as $file) {
-                            if (in_array($file->file_type, ['png', 'jpg', 'jpeg'])) {
+                            if (in_array($file->file_type, ['png', 'jpg', 'jpeg', 'webp', 'gif'])) {
                                 $imageFiles[] = $file;
                             } else {
                                 $documentFiles[] = $file;
@@ -320,16 +320,16 @@
                                         @foreach ($imageFiles as $key => $file)
                                             <div class="col-6 position-relative img_row{{ $key }}">
                                                 <a download
-                                                    href="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}"
+                                                    href="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}"
                                                     class="btn btn-light btn--download left-50">
                                                     <i class="bi bi-download"></i>
                                                 </a>
                                                 <a data-bs-toggle="modal"
                                                     data-bs-target="#imgViewModal{{ $conversation->id }}"
-                                                    href="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}"
+                                                    href="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}"
                                                     class="aspect-1 overflow-hidden d-block border rounded position-relative">
                                                     <img class="img-fit" alt=""
-                                                        src="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}">
+                                                        src="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}">
                                                 </a>
                                             </div>
                                         @endforeach
@@ -356,7 +356,7 @@
                                                         <h6 class="fs-12 img-title">{{ $file->file_name }}</h6>
                                                         <a type="button"
                                                             class="btn btn-light rounded-05 d-flex gap-2 px-2"
-                                                            href="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}"
+                                                            href="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}"
                                                             download>
                                                             {{ translate('Download') }}
                                                             <button type="btn"
@@ -367,7 +367,7 @@
                                                     </div>
                                                     <div class="image-wrapper">
                                                         <img class="" alt=""
-                                                            src="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}">
+                                                            src="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}">
                                                     </div>
                                                 </div>
                                             @endforeach
@@ -407,7 +407,7 @@
                                                     class="aspect-1 overflow-hidden d-block border rounded position-relative"
                                                     data-index="{{ $key }}">
                                                     <img class="img-fit" alt=""
-                                                        src="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}">
+                                                        src="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}">
                                                     @if ($key == 3)
                                                         <div class="extra-images {{ (count($imageFiles) - 4) == 0 ? 'd-none' : '' }}">
                                                             <span
@@ -440,7 +440,7 @@
                                                         <h6 class="fs-12 img-title">{{ $file->file_name }}</h6>
                                                         <a type="button"
                                                             class="btn btn-light rounded-05 d-flex gap-2 px-2"
-                                                            href="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}"
+                                                            href="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}"
                                                             download>
                                                             {{ translate('Download') }}
                                                             <button type="btn"
@@ -451,7 +451,7 @@
                                                     </div>
                                                     <div class="image-wrapper">
                                                         <img class="" alt=""
-                                                            src="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}">
+                                                            src="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}">
                                                     </div>
                                                 </div>
                                             @endforeach
@@ -480,10 +480,10 @@
                                         @foreach ($documentFiles as $key => $file)
                                             <div class="d-flex gap-2 justify-content-end">
                                                 <a class="d-flex gap-3 align-items-center"
-                                                    href="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}"
+                                                    href="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}"
                                                     target="_blank">
                                                     <div class="uploaded-file-item">
-                                                        <img src="{{ asset('/public/assets/admin-module/img/word-icon.png') }}"
+                                                        <img src="{{ dynamicAsset('public/assets/admin-module/img/word-icon.png') }}"
                                                             class="file-icon" alt="">
                                                         <div class="upload-file-item-content">
                                                             <div class="title-color">
@@ -497,7 +497,7 @@
                                                                 @endif
                                                             </small>
                                                         </div>
-                                                        <a href="{{ asset('storage/app/public/conversation') . '/' . $file?->file_name }}"
+                                                        <a href="{{ dynamicStorage('storage/app/public/conversation') . '/' . $file?->file_name }}"
                                                             class="btn btn-light btn--download" download>
                                                             <i class="bi bi-download"></i>
                                                         </a>
@@ -534,7 +534,7 @@
                                     fill="#1455AC" />
                             </svg>
                             <input type="file" id="select-image" name="images[]"
-                                class="h-100 position-absolute w-100 " hidden multiple accept="image/*">
+                                class="h-100 position-absolute w-100 " hidden multiple accept="{{ IMAGE_ACCEPTED_EXTENSIONS }}">
                         </label>
                         <label class="py-0 cursor-pointer">
                             <svg width="20" height="18" viewBox="0 0 20 18" fill="none"
@@ -544,7 +544,7 @@
                                     fill="#46A046" />
                             </svg>
                             <input type="file" id="select-file" class="h-100 position-absolute w-100 " hidden
-                                multiple accept=".doc, .docx, .pdf, .zip">
+                                multiple accept="{{ FILE_ACCEPTED_EXTENSIONS }}">
                         </label>
                         <label class="py-0 cursor-pointer" id="trigger">
                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
@@ -606,9 +606,9 @@
 
 {{-- Files Uploaded state ends --}}
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/js-zip/jszip.min.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/js-zip/FileSaver.min.js') }}"></script>
-    
-   
-    
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/js-zip/jszip.min.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/js-zip/FileSaver.min.js') }}"></script>
+
+
+
 @endpush

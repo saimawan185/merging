@@ -39,9 +39,10 @@ trait LevelUpdateCheckerTrait
                     $this->grantRewardUpdate($level, $customer);
                     $push = getNotification("level_up");
                     sendDeviceNotification(fcm_token: $customer->fcm_token,
-                        title: translate($push['title']),
-                        description: translate(textVariableDataFormat(value: $push['description'],levelName: $nextLevel ? $nextLevel?->name : "")),
+                        title: translate(key: $push['title'], locale: $customer?->current_language_key),
+                        description: textVariableDataFormat(value: $push['description'], levelName: $nextLevel ? $nextLevel?->name : "", locale: $customer?->current_language_key),
                         status: $push['status'],
+                        notification_type: 'level',
                         action: $push['action'],
                         user_id: $customer->id,
                         notificationData: [
@@ -67,9 +68,10 @@ trait LevelUpdateCheckerTrait
                     ]);
                     $push = getNotification("level_up");
                     sendDeviceNotification(fcm_token: $customer->fcm_token,
-                        title: translate($push['title']),
-                        description: translate(textVariableDataFormat(value: $push['description'],levelName: $nextLevel ? $nextLevel?->name : "")),
+                        title: translate(key: $push['title'], locale: $customer?->current_language_key),
+                        description: textVariableDataFormat(value: $push['description'], levelName: $nextLevel ? $nextLevel?->name : "", locale: $customer?->current_language_key),
                         status: $push['status'],
+                        notification_type: 'level',
                         action: 'no_rewards',
                         user_id: $customer->id,
                         notificationData: [
@@ -112,9 +114,10 @@ trait LevelUpdateCheckerTrait
                     $this->grantRewardUpdate($level, $driver);
                     $push = getNotification("level_up");
                     sendDeviceNotification(fcm_token: $driver->fcm_token,
-                        title: translate($push['title']),
-                        description: translate(textVariableDataFormat(value: $push['description'],levelName: $nextLevel ? $nextLevel?->name : "")),
+                        title: translate(key: $push['title'], locale: $driver?->current_language_key),
+                        description: textVariableDataFormat(value: $push['description'], levelName: $nextLevel ? $nextLevel?->name : "", locale: $driver?->current_language_key),
                         status: $push['status'],
+                        notification_type: 'level',
                         action: $push['action'],
                         user_id: $driver->id,
                         notificationData: [
@@ -140,9 +143,10 @@ trait LevelUpdateCheckerTrait
                     ]);
                     $push = getNotification('level_up');
                     sendDeviceNotification(fcm_token: $driver->fcm_token,
-                        title: translate($push['title']),
-                        description: translate(textVariableDataFormat(value: $push['description'],levelName: $nextLevel ? $nextLevel?->name : "")),
+                        title: translate(key: $push['title'], locale: $driver?->current_language_key),
+                        description: textVariableDataFormat(value: $push['description'], levelName: $nextLevel ? $nextLevel?->name : "", locale: $driver?->current_language_key),
                         status: $push['status'],
+                        notification_type: 'level',
                         action: $push['action'],
                         user_id: $driver->id,
                         notificationData: [

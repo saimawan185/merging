@@ -1,10 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\VehicleManagement\Http\Controllers\Web\New\Admin\VehicleBrandController;
-use Modules\VehicleManagement\Http\Controllers\Web\New\Admin\VehicleCategoryController;
-use Modules\VehicleManagement\Http\Controllers\Web\New\Admin\VehicleController;
-use Modules\VehicleManagement\Http\Controllers\Web\New\Admin\VehicleModelController;
+use Modules\VehicleManagement\Http\Controllers\Web\Admin\VehicleBrandController;
+use Modules\VehicleManagement\Http\Controllers\Web\Admin\VehicleCategoryController;
+use Modules\VehicleManagement\Http\Controllers\Web\Admin\VehicleController;
+use Modules\VehicleManagement\Http\Controllers\Web\Admin\VehicleModelController;
 
 /*
 |--------------------------------------------------------------------------

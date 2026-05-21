@@ -22,7 +22,9 @@
                         <form action="{{ route('admin.vehicle.attribute-setup.category.store') }}"
                               enctype="multipart/form-data" method="POST">
                             @csrf
-
+                            @php
+                                $maxSize = readableUploadMaxFileSize('image');
+                            @endphp
                             <div class="card">
                                 <div class="card-body">
                                     <h5 class="text-primary text-uppercase mb-4">{{ translate('add_new_category') }}</h5>
@@ -31,17 +33,17 @@
                                         <div class="col-md-6">
                                             <div class="mb-4">
                                                 <label for="category_name"
-                                                       class="mb-2">{{ translate('category_name') }}</label>
+                                                       class="mb-2">{{ translate('category_name') }}<span class="text-danger">*</span></label>
                                                 <input type="text" id="category_name" name="category_name"
                                                        class="form-control"
                                                        placeholder="Ex: Category" value="{{ old('category_name') }}"
-                                                       required>
+                                                       required tabindex="1">
                                             </div>
                                             <div class="mb-4">
                                                 <label for="category_type"
-                                                       class="mb-2">{{ translate('category_type') }}</label>
-                                                <select id="category_type" name="type" class="form-control js-select"
-                                                        required>
+                                                       class="mb-2">{{ translate('category_type') }}<span class="text-danger">*</span></label>
+                                                <select id="category_type" name="type" class="form-control js-select cmn_focus"
+                                                        required tabindex="2">
                                                     <option value="" disabled
                                                             selected>{{translate('select_category_type')}}</option>
                                                     <option value="car">{{translate('car')}}</option>
@@ -50,41 +52,28 @@
                                             </div>
                                             <div class="mb-4">
                                                 <label for="short_desc"
-                                                       class="mb-2">{{ translate('short_desc') }}</label>
+                                                       class="mb-2">{{ translate('short_description') }}<span class="text-danger">*</span></label>
                                                 <div class="character-count">
                                                     <textarea id="short_desc" rows="5" name="short_desc"
                                                               class="form-control character-count-field" maxlength="800"
                                                               data-max-character="800" placeholder="Ex: Description"
-                                                              required>{{ old('short_desc') }}</textarea>
+                                                              required tabindex="3">{{ old('short_desc') }}</textarea>
                                                     <span>{{translate('0/800')}}</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-md-6">
                                             <div class="card-body d-flex flex-column gap-3">
-                                                <h5 class="text-center text-capitalize">{{ translate('category_image') }}</h5>
-
-                                                {{-- <div class="d-flex justify-content-center">
-                                                    <div class="upload-file">
-                                                        <input type="file" class="upload-file__input " accept=".png"
-                                                               name="category_image" required>
-                                                        <div class="upload-file__img w-auto h-auto">
-                                                            <img width="150"
-                                                                 src="{{ asset('public/assets/admin-module/img/media/upload-file.png') }}"
-                                                                 alt="">
-                                                        </div>
-                                                    </div>
-                                                </div> --}}
-
+                                                <h5 class="text-center text-capitalize">{{ translate('category_image') }}<span class="text-danger">*</span></h5>
                                                 <div class="d-flex justify-content-center">
-                                                    <div class="upload-file auto profile-image-upload-file">
+                                                    <div class="upload-file cmn_focus rounded-10 auto profile-image-upload-file">
                                                         <input type="file" name="category_image" class="upload-file__input"
-                                                               accept=".png" required>
+                                                               accept=".png" required tabindex="4" data-max-upload-size="{{ $maxSize }}">
                                                         <div
-                                                            class="upload-file__img border-gray d-flex justify-content-center align-items-center w-150 h-150 aspect-1 p-0">
+                                                            class="upload-file__img cmn_focus rounded-10 border-gray d-flex justify-content-center align-items-center w-150 h-150 aspect-1 p-0">
                                                             <div class="upload-file__textbox text-center">
                                                                 <img width="34" height="34"
-                                                                     src="{{ asset('public/assets/admin-module/img/document-upload.png') }}"
+                                                                     src="{{ dynamicAsset('public/assets/admin-module/img/document-upload.png') }}"
                                                                      alt="" class="svg">
                                                                 <h6 class="mt-2 fw-semibold fs-12">
                                                                     <span class="text-info">{{ translate('Click to upload') }}</span>
@@ -101,14 +90,16 @@
                                                     </div>
                                                 </div>
 
-                                                <p class="opacity-75 mx-auto text-center max-w220">{{ translate('5MB_image_note') }}</p>
+                                                <p class="opacity-75 mx-auto text-center max-w220">
+                                                    {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => '.png', 'imageSize' => $maxSize]) }}
+                                                </p>
                                             </div>
                                         </div>
                                     </div>
 
                                     <div class="d-flex justify-content-end gap-3">
                                         <button type="submit"
-                                                class="btn btn-primary">{{ translate('submit') }}</button>
+                                                class="btn btn-primary cmn_focus" tabindex="5">{{ translate('submit') }}</button>
                                     </div>
                                 </div>
                             </div>
@@ -159,35 +150,35 @@
                                                 </span>
                                                 <input type="search" class="theme-input-style search-form__input"
                                                        value="{{request()->get('search')}}" name="search" id="search"
-                                                       placeholder="{{translate('search_here_by_Category_Name')}}">
+                                                       placeholder="{{translate('search_here_by_Category_Name')}}" tabindex="6">
                                             </div>
                                             <button type="submit"
-                                                    class="btn btn-primary search-submit" data-url="{{ url()->full() }}">{{ translate('search') }}</button>
+                                                    class="btn btn-primary search-submit" data-url="{{ url()->full() }}" tabindex="7">{{ translate('search') }}</button>
                                         </form>
 
                                         <div class="d-flex flex-wrap gap-3">
                                             @can('super-admin')
                                                 <a href="{{ route('admin.vehicle.attribute-setup.category.index', ['status' => request('status')]) }}"
-                                                   class="btn btn-outline-primary px-3" data-bs-toggle="tooltip" data-bs-title="{{ translate('refresh') }}">
+                                                   class="btn btn-outline-primary px-3" data-bs-toggle="tooltip" data-bs-title="{{ translate('refresh') }}" tabindex="8">
                                                     <i class="bi bi-arrow-repeat"></i>
                                                 </a>
 
                                                 <a href="{{ route('admin.vehicle.attribute-setup.category.trashed') }}"
-                                                   class="btn btn-outline-primary px-3" data-bs-toggle="tooltip" data-bs-title="{{ translate('manage_Trashed_Data') }}">
+                                                   class="btn btn-outline-primary px-3" data-bs-toggle="tooltip" data-bs-title="{{ translate('manage_Trashed_Data') }}" tabindex="9">
                                                     <i class="bi bi-recycle"></i>
                                                 </a>
                                             @endcan
 
                                             @can('vehicle_log')
                                                 <a href="{{route('admin.vehicle.attribute-setup.category.log')}}"
-                                                   class="btn btn-outline-primary px-3" data-bs-toggle="tooltip" data-bs-title="{{ translate('view_Log') }}">
+                                                   class="btn btn-outline-primary px-3" data-bs-toggle="tooltip" data-bs-title="{{ translate('view_Log') }}" tabindex="10">
                                                     <i class="bi bi-clock-fill"></i>
                                                 </a>
                                             @endcan
                                             @can('vehicle_export')
                                                 <div class="dropdown">
                                                     <button type="button" class="btn btn-outline-primary"
-                                                            data-bs-toggle="dropdown">
+                                                            data-bs-toggle="dropdown" tabindex="11">
                                                         <i class="bi bi-download"></i>
                                                         {{ translate('download') }}
                                                         <i class="bi bi-caret-down-fill"></i>
@@ -224,8 +215,8 @@
                                                         <div class="avatar bg-transparent rounded">
                                                             <img src="{{ onErrorImage(
                                                                     $category?->image,
-                                                                    asset('storage/app/public/vehicle/category') . '/' . $category?->image,
-                                                                    asset('public/assets/admin-module/img/media/car.png'),
+                                                                    dynamicStorage('storage/app/public/vehicle/category') . '/' . $category?->image,
+                                                                    dynamicAsset('public/assets/admin-module/img/media/car.png'),
                                                                     'vehicle/category/',
                                                                 ) }}"
                                                                  class="dark-support rounded custom-box-size"
@@ -282,7 +273,7 @@
                                                 <tr>
                                                     <td colspan="15">
                                                         <div class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
-                                                            <img src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
+                                                            <img src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
                                                             <p class="text-center">{{translate('no_data_available')}}</p>
                                                         </div>
                                                     </td>
@@ -306,7 +297,7 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/single-image-upload.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/single-image-upload.js') }}"></script>
     <script>
         "use strict";
         let selectBox = document.getElementById('category_type');

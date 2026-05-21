@@ -4,7 +4,7 @@ namespace Modules\UserManagement\Service;
 
 use App\Service\BaseService;
 use Modules\UserManagement\Repository\UserAddressRepositoryInterface;
-use Modules\UserManagement\Service\Interface\UserAddressServiceInterface;
+use Modules\UserManagement\Service\Interfaces\UserAddressServiceInterface;
 
 class UserAddressService extends BaseService implements UserAddressServiceInterface
 {

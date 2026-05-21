@@ -22,7 +22,7 @@
                             <label for="role-name" class="mb-2">
                                 {{translate('role_name')}}</label>
                             <input type="text" name="name" value="{{$role['name']}}" class="form-control"
-                                   placeholder="{{translate('Ex: Business Analyst')}}">
+                                   placeholder="{{translate('Ex: Business Analyst')}}" tabindex="1">
                         </div>
 
                         <div class="d-flex flex-wrap align-items-center column-gap-4 row-gap-2">
@@ -47,9 +47,9 @@
                         </div>
                         <div class="d-flex gap-3 flex-wrap justify-content-end mt-5">
                             <button
-                                class="btn btn-secondary h-40px min-w-100px justify-content-center text-uppercase"
+                                class="btn btn-secondary h-40px min-w-100px justify-content-center text-uppercase" tabindex="2"
                                 type="reset">{{ translate('Reset') }}</button>
-                            <button type="submit"
+                            <button type="submit" tabindex="3"
                                     class="btn btn-primary h-40px min-w-100px justify-content-center text-uppercase">{{ translate('Save') }}</button>
                         </div>
                     </div>

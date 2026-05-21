@@ -15,5 +15,8 @@
         <a href="{{route('admin.business.languages.index')}}"
            class="nav-link {{Request::is('admin/business/languages') ? 'active' : ''}}">{{translate('languages')}}</a>
     </li>
-
+    <li class="nav-item">
+        <a href="{{route('admin.business.deep-linking.index')}}"
+           class="nav-link {{Request::is('admin/business/deep-linking-setup') ? 'active' : ''}}">{{translate('deep_linking_setup')}}</a>
+    </li>
 </ul>

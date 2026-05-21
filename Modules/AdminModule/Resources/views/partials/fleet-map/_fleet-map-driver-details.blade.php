@@ -1,12 +1,12 @@
 <button type="button" class="btn customer-back-btn">
-    <img src="{{asset('/public/assets/admin-module/img/maps/left-arrow.svg')}}"
+    <img src="{{dynamicAsset('public/assets/admin-module/img/maps/left-arrow.svg')}}"
          class="svg" alt=""> {{ translate('Driver List') }}
 </button>
 <div class="customer-details-media">
     <img src="{{onErrorImage(
                 $driver?->profile_image,
-                asset('storage/app/public/driver/profile') . '/' . $driver?->profile_image,
-                asset('public/assets/admin-module/img/avatar/avatar.png'),
+                dynamicStorage('storage/app/public/driver/profile') . '/' . $driver?->profile_image,
+                dynamicAsset('public/assets/admin-module/img/avatar/avatar.png'),
                 'driver/profile/',
             )}}"
          alt="">
@@ -91,7 +91,7 @@
                 <a href="{{route('admin.trip.show', ['type' => ALL, 'id' => $trip->id, 'page' => 'summary'])}}"
                    target="_blank">
                     <img
-                        src="{{asset('/public/assets/admin-module/img/maps/up-right-arrow-square.svg')}}"
+                        src="{{dynamicAsset('public/assets/admin-module/img/maps/up-right-arrow-square.svg')}}"
                         class="svg" alt="">
                 </a>
             </span>
@@ -99,13 +99,13 @@
                         <div class="customer-details-media-info-card-body">
                             <ul class="customer-details-media-info-card-body-list border-list">
                                 <li>
-                                    <img src="{{asset('/public/assets/admin-module/img/maps/gps.svg')}}"
+                                    <img src="{{dynamicAsset('public/assets/admin-module/img/maps/gps.svg')}}"
                                          alt="" class="svg">
                                     <span class="value">{{$trip?->coordinate?->pickup_address}}</span>
                                 </li>
                                 <li>
                                     <img
-                                        src="{{asset('/public/assets/admin-module/img/maps/paper-plane-2.svg')}}"
+                                        src="{{dynamicAsset('public/assets/admin-module/img/maps/paper-plane-2.svg')}}"
                                         alt="" class="svg">
                                     <span class="value">{{$trip->coordinate->destination_address}}</span>
                                 </li>
@@ -159,7 +159,7 @@
                                 {{translate("ID")}} #{{$otherTrip->ref_id}}
                                 <a href="{{route('admin.trip.show', ['type' => ALL, 'id' => $otherTrip->id, 'page' => 'summary'])}}"
                                    target="_blank">
-                                <img src="{{asset('/public/assets/admin-module/img/maps/up-right-arrow-square.svg')}}"
+                                <img src="{{dynamicAsset('public/assets/admin-module/img/maps/up-right-arrow-square.svg')}}"
                                      class="svg"
                                      alt="">
                                 </a>

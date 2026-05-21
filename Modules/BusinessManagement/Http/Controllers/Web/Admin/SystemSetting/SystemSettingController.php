@@ -11,7 +11,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Modules\BusinessManagement\Http\Requests\AppVersionSettingStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Http\Requests\DeepLinkingSetupStoreOrUpdateRequest;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
 
 class SystemSettingController extends BaseController
 {
@@ -114,6 +115,19 @@ class SystemSettingController extends BaseController
 
         Toastr::success(DEFAULT_DELETE_200['message']);
         return back();
+    }
+
+    public function deepLinkingIndex()
+    {
+        return view('businessmanagement::admin.system-settings.deep-linking-setup');
+    }
+
+    public function updateDeepLinking(DeepLinkingSetupStoreOrUpdateRequest $request)
+    {
+        $this->authorize('business_edit');
+        $this->businessSettingService->storeDeepLinkingInfo($request->validated());
+
+        return response()->json(['success' => true, 'successMessage' => 'Information Updated Successfully!', 'redirectUrl' => route('admin.business.deep-linking.index')]);
     }
 
 

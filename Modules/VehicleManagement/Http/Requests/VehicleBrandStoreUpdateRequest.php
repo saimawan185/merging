@@ -23,7 +23,7 @@ class VehicleBrandStoreUpdateRequest extends FormRequest
                 Rule::requiredIf(empty($id)),
                 'image',
                 'mimes:png',
-                'max:5000']
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))],
         ];
     }
 
@@ -35,5 +35,17 @@ class VehicleBrandStoreUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    public function messages()
+    {
+        return [
+            'brand_logo.max' => translate(key: 'The Brand Logo must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')])
+        ];
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

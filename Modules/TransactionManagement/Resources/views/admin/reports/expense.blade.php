@@ -18,12 +18,12 @@
                 </ul>
             </div>
             <div class="mb-4 row g-4">
-                <div class="col-md-5">
+                <div class="col-lg-6 col-xl-6 col-xxl-5">
                     <div class="card h-100">
                         <div class="card-header d-flex flex-wrap justify-content-between gap-10 border-0 align-items-center pb-0">
                             <h5 class="text-capitalize m-0">{{translate('Expense Statistics')}}</h5>
                             <div class="d-flex flex-wrap flex-sm-nowrap gap-2 align-items-center">
-                                <select class="js-select" id="dateRangeForExpenseStatistics">
+                                <select class="js-select cmn_focus" id="dateRangeForExpenseStatistics">
                                     <option value="{{ALL_TIME}}" selected>{{translate(ALL_TIME)}}</option>
                                     <option value="{{TODAY}}">{{translate(TODAY)}}</option>
                                     <option value="{{PREVIOUS_DAY}}">{{translate(PREVIOUS_DAY)}}</option>
@@ -37,7 +37,7 @@
                             <div class="w-100 border-bottom pt-3"></div>
                         </div>
                         <div class="card-body">
-                            <div class="">
+                            <div class="d-flex flex-lg-nowrap flex-wrap justify-content-lg-start justify-content-center">
                                 <div class="d-flex justify-content-center">
                                     <div class="position-relative pie-chart">
                                         <div class="pie-placeholder"></div>
@@ -48,19 +48,28 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="d-flex flex-wrap gap-2">
-                                    <div class="expense-info bg-F6F6F6">
+                                <div class="d-flex flex-xl-column flex-wrap gap-2 w-100">
+                                    <div class="expense-info bg-F6F6F6 px-xl-3 px-2">
                                         <div class="icon bg-info">
-                                            <img src="{{asset('public/assets/admin-module/img/svg/ride-sharing.svg')}}" alt="">
+                                            <img src="{{dynamicAsset('public/assets/admin-module/img/svg/ride-sharing.svg')}}" alt="">
                                         </div>
                                         <div class="w-0 flex-grow-1">
                                             <span>{{translate("Ride Request")}}</span>
                                             <h5 class="m-0">{{getSession('currency_symbol')}}<span id="rideExpense"></span></h5>
                                         </div>
                                     </div>
-                                    <div class="expense-info bg-F6F6F6">
+                                    <div class="expense-info bg-F6F6F6 px-xl-3 px-2">
+                                        <div class="icon bg-danger">
+                                            <img src="{{dynamicAsset('public/assets/admin-module/img/svg/ride-sharing.svg')}}" alt="">
+                                        </div>
+                                        <div class="w-0 flex-grow-1">
+                                            <span class="fs-12">{{translate("Schedule Ride")}}</span>
+                                            <h6 class="mt-1">{{getSession('currency_symbol')}}<span id="scheduleRide"></span></h6>
+                                        </div>
+                                    </div>
+                                    <div class="expense-info bg-F6F6F6 px-xl-3 px-2">
                                         <div class="icon bg-warning">
-                                            <img src="{{asset('public/assets/admin-module/img/svg/parcel.svg')}}" alt="">
+                                            <img src="{{dynamicAsset('public/assets/admin-module/img/svg/parcel.svg')}}" alt="">
                                         </div>
                                         <div class="w-0 flex-grow-1">
                                             <span>{{translate("Parcel")}}</span>
@@ -72,12 +81,12 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-7">
+                <div class="col-lg-6 col-xl-6 col-xxl-7">
                     <div class="card h-100">
                         <div class="card-header d-flex flex-wrap justify-content-between gap-10 pb-0 border-0 align-items-center">
                             <h5 class="text-capitalize m-0">{{translate('Zone Wise  Statistics')}}</h5>
                             <div class="d-flex flex-wrap flex-sm-nowrap gap-2 align-items-center">
-                                <select class="js-select" id="dateRange">
+                                <select class="js-select cmn_focus" id="dateRange">
                                     <option disabled>{{translate('Select_Duration')}}</option>
                                     <option value="{{ALL_TIME}}" selected>{{translate(ALL_TIME)}}</option>
                                     <option value="{{TODAY}}">{{translate(TODAY)}}</option>
@@ -111,7 +120,7 @@
                             <button type="submit" class="btn btn-primary search-submit">{{translate('Search')}}</button>
                         </form>
 
-                        <div class="d-flex flex-wrap gap-3">
+                        <div class="d-flex flex-wrap gap-md-3 gap-2">
                             <div class="dropdown">
                                 <button type="button" class="btn btn-outline-primary" data-bs-toggle="dropdown">
                                     <i class="bi bi-download"></i>
@@ -158,9 +167,12 @@
                                             <div class="text-center">
                                                 <span class="badge badge-warning">{{translate($trip->type)}}</span>
                                             </div>
-                                        @else
+                                            @else
                                             <div class="text-center">
                                                 <span class="badge badge-info">{{translate($trip->type)}}</span>
+                                                @if($trip->ride_request_type == SCHEDULED)
+                                                    <span class="text-info fw-semibold d-block mt-1">{{ translate(SCHEDULED) }}</span>
+                                                @endif
                                             </div>
                                         @endif
                                     </td>
@@ -182,7 +194,7 @@
                                 <tr>
                                     <td colspan="14">
                                         <div class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
-                                            <img src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
+                                            <img src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
                                             <p class="text-center">{{translate('no_data_available')}}</p>
                                         </div>
                                     </td>
@@ -202,7 +214,7 @@
 @endsection
 
 @push('script')
-    <script src="{{asset('public/assets/admin-module/plugins/apex/apexcharts.min.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/plugins/apex/apexcharts.min.js')}}"></script>
     <script>
         "use strict";
         let point = {{(int)getSession('currency_decimal_point') ?? 0}};
@@ -232,7 +244,6 @@
                     $('#resource-loader').show();
                 },
                 success: function (response) {
-                    console.log(response)
                     let hours = response.label;
                     // Remove double quotes from each string value
                     hours = hours.map(function (hour) {
@@ -254,7 +265,7 @@
                             }
                         ],
                         chart: {
-                            height: 330,
+                            height: 200,
                             type: 'line',
                             dropShadow: {
                                 enabled: true,
@@ -313,9 +324,12 @@
                             },
                         },
                         yaxis: {
-                            tickAmount: 10,
+                            tickAmount: 5,
                             labels: {
                                 offsetX: 0,
+                                formatter: function (value) {
+                                    return abbreviateNumber(value);
+                                }
                             },
                         }
                     };
@@ -354,12 +368,14 @@
                 success: function (response) {
                     let parcelExpense = parseFloat(response.totalExpense.parcel);
                     let rideExpense = parseFloat(response.totalExpense.ride_request);
+                    let scheduleRide = parseFloat(response.totalExpense.scheduled);
                     $("#parcelExpense").html(parcelExpense.toFixed(point))
                     $("#rideExpense").html(rideExpense.toFixed(point))
+                    $("#scheduleRide").html(scheduleRide.toFixed(point))
                     $("#totalExpense").html(abbreviateNumber((parcelExpense+rideExpense).toFixed(point)))
                     let options;
                     let chart;
-                    if(parcelExpense > 0 || rideExpense > 0){
+                    if(parcelExpense > 0 || rideExpense > 0 || scheduleRide > 0) {
                         $('.pie-placeholder').hide()
                         $('.pie-chart-inner').css('opacity', '1');
                     } else {
@@ -367,29 +383,29 @@
                         $('.pie-chart-inner').css('opacity', '0');
                     }
                     options = {
-                        series: [parcelExpense, rideExpense],
+                        series: [parcelExpense, rideExpense, scheduleRide],
                         chart: {
-                            width: 240,
+                            width: 200,
                             type: 'donut',
                         },
-                        labels: ['{{ translate('Parcel') }}', '{{ translate('Ride Request') }}'],
+                        labels: ['{{ translate('Parcel') }}', '{{ translate('Ride Request') }}', '{{ translate('Schedule Ride') }}'],
                         dataLabels: {
                             enabled: false,
                             style: {
-                                colors: ['#FFA84A', '#0177CD']
+                                colors: ['#FFA84A', '#0177CD', '#EF5B5B']
                             }
                         },
                         responsive: [{
                             breakpoint: 1650,
                             options: {
                                 chart: {
-                                    width: 240
+                                    width: 200
                                 },
                             }
                         }],
-                        colors: ['#FFA84A', '#0177CD'],
+                        colors: ['#FFA84A', '#0177CD', '#EF5B5B'],
                         fill: {
-                            colors: ['#FFA84A', '#0177CD']
+                            colors: ['#FFA84A', '#0177CD', '#EF5B5B']
                         },
                         stroke:{
                             colors: ['#FFA84A00', '#0177CD00']
@@ -397,6 +413,13 @@
                         legend: {
                             show: false
                         },
+                        plotOptions: {
+                            pie: {
+                                donut: {
+                                    size: '80%'
+                                }
+                            }
+                        }
                     };
 
                     chart = new ApexCharts(document.querySelector("#dognut-pie"), options);

@@ -4,7 +4,7 @@ namespace Modules\ParcelManagement\Service;
 
 use App\Service\BaseService;
 use Modules\ParcelManagement\Repository\ParcelInformationRepositoryInterface;
-use Modules\ParcelManagement\Service\Interface\ParcelInformationServiceInterface;
+use Modules\ParcelManagement\Service\Interfaces\ParcelInformationServiceInterface;
 
 class ParcelInformationService extends BaseService implements ParcelInformationServiceInterface
 {

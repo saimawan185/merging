@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Modules\BusinessManagement\Service\Interface\LanguageSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\LanguageSettingServiceInterface;
 
 class LanguageController extends BaseController
 {

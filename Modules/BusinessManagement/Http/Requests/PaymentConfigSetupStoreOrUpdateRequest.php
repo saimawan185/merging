@@ -49,7 +49,7 @@ class PaymentConfigSetupStoreOrUpdateRequest extends FormRequest
         return [
             'gateway' => 'required|in:ssl_commerz,sixcash,worldpay,payfast,swish,esewa,maxicash,hubtel,viva_wallet,tap,thawani,moncash,pvit,ccavenue,foloosi,iyzi_pay,xendit,fatoorah,hyper_pay,amazon_pay,paypal,stripe,razor_pay,senang_pay,paytabs,paystack,paymob_accept,paytm,flutterwave,liqpay,bkash,mercadopago,cash_after_service,digital_payment,momo',
             'mode' => 'required|in:live,test',
-            'gateway_image' => 'nullable|mimes:png',
+            'gateway_image' => 'nullable|mimes:png|max:' . convertBytesToKiloBytes(maxUploadSize('image')),
             'gateway_title' => Rule::requiredIf(function () {
                 return $this->input('status') == 1;
             }),
@@ -214,6 +214,13 @@ class PaymentConfigSetupStoreOrUpdateRequest extends FormRequest
         ];
     }
 
+    public function messages()
+    {
+        return [
+            'gateway_image.max' => translate(key: 'The Gateway Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')])
+        ];
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -222,5 +229,10 @@ class PaymentConfigSetupStoreOrUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

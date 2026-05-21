@@ -6,7 +6,7 @@ namespace Modules\UserManagement\Service;
 use App\Service\BaseService;
 use Illuminate\Database\Eloquent\Model;
 use Modules\UserManagement\Repository\DriverDetailRepositoryInterface;
-use Modules\UserManagement\Service\Interface\DriverDetailServiceInterface;
+use Modules\UserManagement\Service\Interfaces\DriverDetailServiceInterface;
 
 class DriverDetailService extends BaseService implements DriverDetailServiceInterface
 {
@@ -22,11 +22,13 @@ class DriverDetailService extends BaseService implements DriverDetailServiceInte
     {
         $driver = $this->driverDetailRepository->findOneBy(criteria: ['user_id' => $data['user_id']]);
         $criteria = [];
-        $criteria = match ($data['trip_type']) {
-            'ride_request' => ['ride_count' => --$driver->ride_count],
-            'parcel' => ['parcel_count' => --$driver->parcel_count],
-            default => ['ride_count' => --$driver->ride_count],
-        };
+        if ($data['trip_type'] != SCHEDULED) {
+            $criteria = match ($data['trip_type']) {
+                'ride_request' => ['ride_count' => max(0, $driver->ride_count - 1)],
+                'parcel' => ['parcel_count' => max(0, $driver->parcel_count - 1)],
+                default => ['ride_count' => $driver->ride_count],
+            };
+        }
         $criteria['availability_status'] = 'available';
         $this->driverDetailRepository->updatedBy(criteria: ['user_id' => $data['user_id']], data: $criteria);
     }

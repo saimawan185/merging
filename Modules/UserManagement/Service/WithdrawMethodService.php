@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\UserManagement\Repository\WithdrawMethodRepositoryInterface;
-use Modules\UserManagement\Service\Interface\WithdrawMethodServiceInterface;
+use Modules\UserManagement\Service\Interfaces\WithdrawMethodServiceInterface;
 
 class WithdrawMethodService extends BaseService implements WithdrawMethodServiceInterface
 {

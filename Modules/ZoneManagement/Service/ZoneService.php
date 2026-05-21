@@ -9,8 +9,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use MatanYadaev\EloquentSpatial\Objects\LineString;
 use MatanYadaev\EloquentSpatial\Objects\Point;
 use MatanYadaev\EloquentSpatial\Objects\Polygon;
+use Modules\ZoneManagement\Entities\Zone;
 use Modules\ZoneManagement\Repository\ZoneRepositoryInterface;
-use Modules\ZoneManagement\Service\Interface\ZoneServiceInterface;
+use Modules\ZoneManagement\Service\Interfaces\ZoneServiceInterface;
 
 class ZoneService extends BaseService implements ZoneServiceInterface
 {
@@ -22,7 +23,7 @@ class ZoneService extends BaseService implements ZoneServiceInterface
         $this->zoneRepository = $zoneRepository;
     }
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $data = [];
         if (array_key_exists('status', $criteria) && $criteria['status'] !== 'all') {
@@ -100,7 +101,7 @@ class ZoneService extends BaseService implements ZoneServiceInterface
         return $this->zoneRepository->update(id: $id, data: $data);
     }
 
-    public function export(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function export(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
         $tripsCount = 0;
         $zoneData = $this->index(criteria: $criteria, relations: $relations, orderBy: $orderBy);
@@ -163,5 +164,10 @@ class ZoneService extends BaseService implements ZoneServiceInterface
             'extra_fare_status' => $data['status'] == 0 ? $data['status'] : 1
         ];
         return $this->baseRepository->update(id: $id, data: $data);
+    }
+
+    public function getZoneContainingBothPoints(int|string $zoneId, Point $pickupPoint, Point $destinationPoint): ?Model
+    {
+        return $this->zoneRepository->getZoneContainingBothPoints($zoneId, $pickupPoint, $destinationPoint);
     }
 }

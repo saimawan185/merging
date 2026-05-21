@@ -5,7 +5,7 @@ namespace Modules\PromotionManagement\Service;
 use App\Service\BaseService;
 use Modules\PromotionManagement\Repository\VehicleCategoryDiscountSetupRepositoryInterface;
 
-class VehicleCategoryDiscountSetupService extends BaseService implements Interface\VehicleCategoryDiscountSetupServiceInterface
+class VehicleCategoryDiscountSetupService extends BaseService implements Interfaces\VehicleCategoryDiscountSetupServiceInterface
 {
     protected $vehicleCategoryDiscountSetupRepository;
 

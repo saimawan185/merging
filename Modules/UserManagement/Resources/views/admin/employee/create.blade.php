@@ -13,6 +13,9 @@
 
             <form action="{{ route('admin.employee.store') }}" method="post" enctype="multipart/form-data">
                 @csrf
+                @php
+                    $maxSize = readableUploadMaxFileSize('image');
+                @endphp
                 <div class="card mt-3">
                     <div class="card-header">
                         <h5 class="text-uppercase mb-2">{{ translate('employee_information') }}</h5>
@@ -36,27 +39,27 @@
                                                    class="mb-2 text-capitalize">{{ translate('first_name') }}</label>
                                             <input type="text" value="{{ old('first_name') }}" name="first_name"
                                                    id="f_name" class="form-control"
-                                                   placeholder="{{ translate('Ex: Maximilian') }}" required>
+                                                   placeholder="{{ translate('Ex: Maximilian') }}" required tabindex="1">
                                         </div>
                                         <div class="mb-4">
                                             <label for="l_name" class="mb-2">{{ translate('last_name') }}</label>
                                             <input type="text" value="{{ old('last_name') }}" name="last_name"
                                                    id="l_name" class="form-control"
-                                                   placeholder="{{ translate('Ex: Schwarzmüller') }}" required>
+                                                   placeholder="{{ translate('Ex: Schwarzmüller') }}" required tabindex="2">
                                         </div>
                                         <div class="mb-4 d-flex flex-column">
                                             <label for="phone_number" class="mb-2">{{ translate('phone') }}</label>
                                             <input type="tel" pattern="[0-9]{1,14}" value="{{ old('phone') }}"
                                                    id="phone_number" class="form-control w-100 text-dir-start"
-                                                   placeholder="{{ translate('Ex: xxxxx xxxxxx') }}" required>
-                                            <input type="hidden" id="phone_number-hidden-element" name="phone">
+                                                   placeholder="{{ translate('Ex: xxxxx xxxxxx') }}" required tabindex="3">
+                                            <input type="hidden" id="phone_number-hidden-element" name="phone" tabindex="3">
                                         </div>
                                         <div>
                                             <label for="address" class="mb-2">{{ translate('address') }}</label>
                                             <input type="text" name="address" id="address" class="form-control"
                                                    value="{{ old('address') }}"
                                                    placeholder="{{ translate('Ex: Dhaka') }}"
-                                                   required>
+                                                   required tabindex="4">
                                         </div>
                                     </div>
                                     <div class="col-lg-6">
@@ -64,14 +67,14 @@
                                             <h5 class="text-center text-capitalize">{{ translate('employee_image') }}</h5>
 
                                             <div class="d-flex justify-content-center">
-                                                <div class="upload-file auto profile-image-upload-file">
+                                                <div class="upload-file border-light-mode auto profile-image-upload-file cmn_focus rounded-10">
                                                     <input type="file" name="profile_image" class="upload-file__input"
-                                                           accept=".jpg, .jpeg, .png, .webp" required>
+                                                           accept="{{ IMAGE_ACCEPTED_EXTENSIONS }}" required tabindex="5" data-max-upload-size="{{ $maxSize }}">
                                                     <div
                                                         class="upload-file__img border-gray d-flex justify-content-center align-items-center w-180 h-180 p-0 bg-white">
                                                         <div class="upload-file__textbox text-center">
                                                             <img width="34" height="34"
-                                                                 src="{{ asset('public/assets/admin-module/img/document-upload.png') }}"
+                                                                 src="{{ dynamicAsset('public/assets/admin-module/img/document-upload.png') }}"
                                                                  alt="" class="svg">
                                                             <h6 class="mt-2 fw-semibold">
                                                                 <span
@@ -91,7 +94,7 @@
                                             </div>
 
                                             <p class="opacity-75 mx-auto max-w220">
-                                                {{ translate('JPG, JPEG, PNG, WEBP. Less Than 1MB') }}
+                                                {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => IMAGE_ACCEPTED_EXTENSIONS, 'imageSize' => $maxSize]) }}
                                             </p>
                                         </div>
                                     </div>
@@ -113,8 +116,8 @@
                                         <div class="mb-4">
                                             <label for="identity_type"
                                                    class="mb-2">{{ translate('identity_type') }}</label>
-                                            <select name="identification_type" class="js-select text-capitalize"
-                                                    id="identity_type" required>
+                                            <select name="identification_type" class="js-select cmn_focus text-capitalize"
+                                                    id="identity_type" required tabindex="6">
                                                 <option value="" selected disabled> -- {{ translate('select_identity_type') }} --
                                                 </option>
                                                 <option value="passport">{{ translate('passport') }}</option>
@@ -131,19 +134,18 @@
                                             <input type="text" value="{{ old('identification_number') }}"
                                                    name="identification_number" id="identity_card_num"
                                                    class="form-control"
-                                                   placeholder="{{ translate('Ex: 3032') }}" required>
+                                                   placeholder="{{ translate('Ex: 3032') }}" required tabindex="7">
                                         </div>
                                     </div>
                                     <div class="col-12">
                                         <div class="d-flex flex-column justify-content-around gap-3">
                                             <div>
-                                                <h5 class="text-capitalize mb-2">{{ translate('identity_image') }}
-                                                </h5>
-                                                <p class="opacity-75">
-                                                    {{ translate('JPG, JPEG, PNG, WEBP. Less Than 1MB') }}
+                                                <h5 class="">{{ translate('identity_card_image') }}</h5>
+                                                <p class="opacity-75 mb-0">
+                                                    {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => IMAGE_ACCEPTED_EXTENSIONS, 'imageSize' => $maxSize]) }}
                                                 </p>
                                             </div>
-                                            <div class="upload-file d-flex custom" id="multi_image_picker"></div>
+                                            <div class="upload-file d-flex custom cmn_focus" id="multi_image_picker" tabindex="8"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -161,7 +163,7 @@
 
                         <div class="bg-fafafa p-4 rounded">
                             <label for="employee-role" class="mb-2">{{ translate('employee_role') }}</label>
-                            <select name="role_id" id="employee-role" class="form-control js-select" required>
+                            <select name="role_id" id="employee-role" class="form-control js-select cmn_focus" required tabindex="9">
                                 <option value="" selected disabled>{{ translate('--Select_Employee_Role--') }}
                                 </option>
                                 @forelse($roles as $role)
@@ -188,14 +190,14 @@
                                     <label for="p_email" class="mb-2">{{ translate('email') }}</label>
                                     <input type="email" value="{{ old('email') }}" name="email" id="p_email"
                                            class="form-control" placeholder="{{ translate('Ex: company@company.com') }}"
-                                           required>
+                                           required tabindex="10">
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-4 input-group_tooltip">
                                     <label for="password" class="mb-2">{{ translate('password') }}</label>
                                     <input type="password" name="password" id="password" class="form-control"
-                                           placeholder="{{ translate('Ex: ********') }}" required>
+                                           placeholder="{{ translate('Ex: ********') }}" required tabindex="11">
                                     <i id="password-eye" class="mt-3 bi bi-eye-slash-fill text-primary tooltip-icon"
                                        data-bs-toggle="tooltip" data-bs-title=""></i>
                                 </div>
@@ -205,7 +207,7 @@
                                     <label for="confirm_password"
                                            class="mb-2">{{ translate('confirm_password') }}</label>
                                     <input type="password" name="confirm_password" id="confirm_password"
-                                           class="form-control" placeholder="{{ translate('Ex: ********') }}" required>
+                                           class="form-control" placeholder="{{ translate('Ex: ********') }}" required tabindex="12">
                                     <i id="conf-password-eye"
                                        class="mt-3 bi bi-eye-slash-fill text-primary tooltip-icon"
                                        data-bs-toggle="tooltip" data-bs-title=""></i>
@@ -216,9 +218,9 @@
                 </div>
                 <div class="d-flex justify-content-end gap-2 py-4">
                     <button type="button"
-                            class="btn btn-light fw-semibold h-40px min-w-100px justify-content-center">{{ translate('discard') }}</button>
-                    <button class="btn btn-primary h-40px fw-semibold min-w-100px justify-content-center"
-                            type="submit">{{ translate('save') }}</button>
+                            class="btn btn-light fw-semibold h-40px min-w-100px justify-content-center" tabindex="13">{{ translate('discard') }}</button>
+                    <button class="btn btn-primary cmn_focus h-40px fw-semibold min-w-100px justify-content-center"
+                            type="submit" tabindex="14">{{ translate('save') }}</button>
                 </div>
             </form>
         </div>
@@ -228,11 +230,11 @@
 @endsection
 
 @push('script')
-    <link href="{{ asset('public/assets/admin-module/css/intlTelInput.min.css') }}" rel="stylesheet"/>
-    <script src="{{ asset('public/assets/admin-module/js/intlTelInput.min.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/spartan-multi-image-picker.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/password.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/upload-files-create.js') }}"></script>
+    <link href="{{ dynamicAsset('public/assets/admin-module/css/intlTelInput.min.css') }}" rel="stylesheet"/>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/intlTelInput.min.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/spartan-multi-image-picker.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/password.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/upload-files-create.js') }}"></script>
 
     <script>
         "use strict";

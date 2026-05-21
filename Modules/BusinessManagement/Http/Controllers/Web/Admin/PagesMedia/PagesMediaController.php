@@ -13,13 +13,13 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
-use Modules\AdminModule\Service\Interface\ActivityLogServiceInterface;
+use Modules\AdminModule\Service\Interfaces\ActivityLogServiceInterface;
 use Modules\BusinessManagement\Entities\SocialLink;
 use Modules\BusinessManagement\Http\Requests\BusinessPageStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\SocialLinkStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\NotificationSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\SocialLinkServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\NotificationSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\SocialLinkServiceInterface;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PagesMediaController extends BaseController

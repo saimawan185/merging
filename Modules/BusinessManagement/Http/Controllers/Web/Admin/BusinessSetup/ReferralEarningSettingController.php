@@ -7,12 +7,13 @@ use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 use Modules\BusinessManagement\Http\Requests\ReferralEarningSettingStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\ReferralEarningServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\ReferralEarningServiceInterface;
 
 class ReferralEarningSettingController extends BaseController
 {
@@ -42,4 +43,22 @@ class ReferralEarningSettingController extends BaseController
         Toastr::success(BUSINESS_SETTING_UPDATE_200['message']);
         return back();
     }
+
+    public function updateReferralSetting(Request $request): JsonResponse
+    {
+        $this->authorize('business_edit');
+        $referralInfo = $this->referralEarningService->findOneBy(criteria: ['key_name' => $request['name'], 'settings_type' => $request['type']]);
+
+        if ($referralInfo) {
+            $data = $this->referralEarningService
+                ->update(id: $referralInfo->id, data: ['key_name' => $request['name'], 'settings_type' => $request['type'], 'value' => $request['value']]);
+        } else {
+            $data = $this->referralEarningService
+                ->create(data: ['key_name' => $request['name'], 'settings_type' => $request['type'], 'value' => $request['value']]);
+        }
+
+        return response()->json($data);
+    }
+
+
 }

@@ -45,6 +45,7 @@ class TripRequest extends Model
         'cancellation_fee',
         'extra_fare_fee',
         'extra_fare_amount',
+        'surge_percentage',
         'return_time',
         'due_amount',
         'actual_distance',
@@ -57,11 +58,16 @@ class TripRequest extends Model
         'discount_id',
         'discount_amount',
         'note',
+        'pickup_note',
         'entrance',
         'otp',
         'rise_request_count',
         'type',
+        'ride_request_type',
+        'scheduled_at',
         'current_status',
+        'is_notification_sent',
+        'sending_notification_at',
         'trip_cancellation_reason',
         'checked',
         'tips',
@@ -95,7 +101,8 @@ class TripRequest extends Model
         "discount_amount" => 'float',
         "total_fare" => 'float',
         "is_paused" => 'boolean',
-        "rise_request_count" => 'integer'
+        "rise_request_count" => 'integer',
+        "is_notification_sent" => 'boolean',
     ];
 
     protected static function newFactory()
@@ -231,10 +238,10 @@ class TripRequest extends Model
     public function getDiscountActualFareAttribute()
     {
         $totalFare = $this->actual_fare;
-        if ($this->discount_amount > 0) {
+
+        if ($this->discount_amount > 0 || $this->coupon_amount > 0) {
             $vat_percent = (double)get_cache('vat_percent') ?? 1;
-            $actual_fare = $this->actual_fare / (1 + ($vat_percent / 100));
-            $discountReduceFare = $actual_fare - ($this->discount_amount ?? 0);
+            $discountReduceFare = $totalFare - ($this->discount_amount ?? 0) - ($this->coupon_amount ?? 0);
             $vat = round(($vat_percent * $discountReduceFare) / 100, 2);
             $totalFare = $discountReduceFare + $vat;
         }
@@ -244,7 +251,7 @@ class TripRequest extends Model
     public function getMapScreenshotAttribute($value)
     {
         if ($value) {
-            return asset('storage/app/public/trip/screenshots') . '/' . $value;
+            return dynamicStorage('storage/app/public/trip/screenshots') . '/' . $value;
         }
         return null;
     }
@@ -301,10 +308,11 @@ class TripRequest extends Model
                 }
                 $driver = DriverDetail::query()->firstWhere('user_id', $item->driver_id);
 
-                if ($item->current_status == ACCEPTED) {
-                    if ($item->type == RIDE_REQUEST) {
+                if ($item->current_status == OUT_FOR_PICKUP || $item->current_status == ACCEPTED) {
+                    if ($item->type == RIDE_REQUEST && $item->ride_request_type == 'regular') {
                         $driver->ride_count += 1;
-                    } else {
+                    }
+                    if ($item->type == PARCEL) {
                         $driver->parcel_count += 1;
                     }
                     $driver->availability_status = 'available';
@@ -360,6 +368,18 @@ class TripRequest extends Model
         return $this->hasOne(SafetyAlert::class, 'trip_request_id', 'id')->where('sent_by', $this->driver_id);
     }
 
+    public function tempNotifications()
+    {
+        return $this->hasMany(TempTripNotification::class, 'trip_request_id');
+    }
 
+    public function lateReturnPenaltyNotification()
+    {
+        return $this->hasOne(LateReturnPenaltyNotification::class, 'trip_request_id');
+    }
 
+    public function tripNavigation()
+    {
+        return $this->hasOne(TripNavigation::class, 'trip_request_id');
+    }
 }

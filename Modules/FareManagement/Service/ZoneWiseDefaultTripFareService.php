@@ -4,7 +4,7 @@ namespace Modules\FareManagement\Service;
 
 use App\Service\BaseService;
 use Modules\FareManagement\Repository\Eloquent\ZoneWiseDefaultTripFareRepository;
-use Modules\FareManagement\Service\Interface\ZoneWiseDefaultTripFareServiceInterface;
+use Modules\FareManagement\Service\Interfaces\ZoneWiseDefaultTripFareServiceInterface;
 
 class ZoneWiseDefaultTripFareService extends BaseService implements ZoneWiseDefaultTripFareServiceInterface
 {

@@ -35,27 +35,27 @@
                         <div class="col-md-6 mb-2">
                             <div class="d-flex gap-3 align-items-center">
                                 <img
-                                    src="{{asset('public/assets/installation')}}/assets/img/svg-icons/php-version.svg"
+                                    src="{{dynamicAsset('public/assets/installation/assets/img/svg-icons/php-version.svg')}}"
                                     alt="">
                                 <div
                                     class="d-flex align-items-center gap-2 justify-content-between flex-grow-1">
-                                    {{translate('PHP Version 8.1 +')}}
+                                    {{translate('PHP Version 8.2 +')}}
 
                                     @php($phpVersion = number_format((float)phpversion(), 2, '.', ''))
-                                    @php($phpVersionMatched = $phpVersion >= 8.1)
+                                    @php($phpVersionMatched = $phpVersion >= 8.2)
                                     @if ($phpVersionMatched)
                                         <img width="20"
-                                             src="{{asset('public/assets/installation')}}/assets/img/svg-icons/check.png"
+                                             src="{{dynamicAsset('public/assets/installation/assets/img/svg-icons/check.png')}}"
                                              alt="">
                                     @else
                                         <span class="cursor-pointer" data-bs-toggle="tooltip"
                                               data-bs-placement="top" data-bs-custom-class="custom-tooltip"
                                               data-bs-html="true" data-bs-delay='{"hide":1000}'
-                                              data-bs-title="Your php version in server is lower than 8.1 version
+                                              data-bs-title="Your php version in server is lower than 8.2 version
                                                    <a href='https://support.cpanel.net/hc/en-us/articles/360052624713-How-to-change-the-PHP-version-for-a-domain-in-cPanel-or-WHM'
                                                    class='d-block' target='_blank'>See how to update</a> ">
                                                 <img
-                                                    src="{{asset('public/assets/installation')}}/assets/img/svg-icons/info.svg"
+                                                    src="{{dynamicAsset('public/assets/installation/assets/img/svg-icons/info.svg')}}"
                                                     class="svg text-danger" alt="">
                                             </span>
                                     @endif
@@ -67,7 +67,7 @@
                             <div class="col-md-6 mb-2">
                                 <div class="d-flex gap-3 align-items-center">
                                     <img
-                                        src="{{asset('public/assets/installation')}}/assets/img/svg-icons/curl-enabled.svg"
+                                        src="{{dynamicAsset('public/assets/installation/assets/img/svg-icons/curl-enabled.svg')}}"
                                         alt="">
                                     <div
                                         class="d-flex align-items-center gap-2 justify-content-between flex-grow-1">
@@ -75,7 +75,7 @@
 
                                         @if ($item)
                                             <img width="20"
-                                                 src="{{asset('public/assets/installation')}}/assets/img/svg-icons/check.png"
+                                                 src="{{dynamicAsset('public/assets/installation/assets/img/svg-icons/check.png')}}"
                                                  alt="">
                                         @else
                                             <span class="cursor-pointer" data-bs-toggle="tooltip"
@@ -95,7 +95,7 @@
                                                 @endif
                                             >
                                                 <img
-                                                    src="{{asset('public/assets/installation')}}/assets/img/svg-icons/info.svg"
+                                                    src="{{dynamicAsset('public/assets/installation/assets/img/svg-icons/info.svg')}}"
                                                     class="svg text-danger" alt="">
                                             </span>
                                         @endif

@@ -146,7 +146,6 @@ const DEFAULT_LAT_LNG_400 = [
 ];
 
 
-
 const DEFAULT_STORE_200 = [
     'response_code' => 'default_store_200',
     'message' => 'Successfully added'
@@ -184,6 +183,16 @@ const AUTH_LOGIN_200 = [
     'message' => 'Successfully logged in'
 ];
 
+const AUTH_LOGIN_406 = [
+    'response_code' => 'auth_login_406',
+    'message' => 'New user detected'
+];
+
+const AUTH_MERGE_ACCOUNT_407 = [
+    'response_code' => 'auth_merge_account_407',
+    'message' => 'Merge with existing account'
+];
+
 const AUTH_LOGOUT_200 = [
     'response_code' => 'auth_logout_200',
     'message' => 'Successfully logged out'
@@ -197,6 +206,11 @@ const ACCOUNT_DELETED_200 = [
 const AUTH_LOGIN_401 = [
     'response_code' => 'auth_login_401',
     'message' => 'User credential does not match'
+];
+
+const AUTH_UPDATE_PASSWORD_408 = [
+    'response_code' => 'auth_update_password_408',
+    'message' => 'Password needs to be updated'
 ];
 
 const AUTH_LOGIN_404 = [
@@ -223,7 +237,6 @@ const AUTH_LOGIN_403 = [
     'response_code' => 'auth_login_403',
     'message' => 'Wrong login credentials'
 ];
-
 
 
 const ACCESS_DENIED = [
@@ -330,8 +343,6 @@ const CUSTOMER_FUND_STORE_200 = [
 ];
 
 
-
-
 // Vehicle Brand
 
 const BRAND_CREATE_200 = [
@@ -409,6 +420,11 @@ const VEHICLE_UPDATE_200 = [
 const VEHICLE_REQUEST_200 = [
     'response_code' => 'vehicle_request_200',
     'message' => 'Your request is submitted. Please wait for admin approval.'
+];
+
+const VEHICLE_UNCHANGED_200 = [
+    'response_code' => 'vehicle_unchanged_200',
+    'message' => 'You have not changed any information.'
 ];
 
 
@@ -569,6 +585,11 @@ const TESTIMONIAL_DELETE_200 = [
     'response_code' => 'testimonial_delete_200',
     'message' => 'Testimonial successfully deleted'
 ];
+
+const TESTIMONIAL_INTRO_UPDATE_200 = [
+    'response_code' => 'testimonial_intro_update_200',
+    'message' => 'Testimonial Intros successfully update'
+];
 const OUR_SOLUTION_DELETE_200 = [
     'response_code' => 'our_solution_delete_200',
     'message' => 'Our Solution successfully deleted'
@@ -600,6 +621,32 @@ const BANNER_404 = [
 const BANNER_RESOURCE_404 = [
     'response_code' => 'area_404',
     'message' => 'No provider or service is available within this area'
+];
+
+// Send Notification
+
+const SEND_NOTIFICATION_STORE_200 = [
+    'response_code' => 'send_notification_store_200',
+    'message' => 'Send notification successfully added'
+];
+const SEND_NOTIFICATION_RESEND_200 = [
+    'response_code' => 'send_notification_resend_200',
+    'message' => 'Send notification successfully resent'
+];
+
+const SEND_NOTIFICATION_UPDATE_200 = [
+    'response_code' => 'banner_update_200',
+    'message' => 'Send notification successfully updated'
+];
+
+const SEND_NOTIFICATION_DESTROY_200 = [
+    'response_code' => 'banner_destroy_200',
+    'message' => 'Send notification successfully deleted'
+];
+
+const SEND_NOTIFICATION_404 = [
+    'response_code' => 'banner_404',
+    'message' => 'Send notification resource not found'
 ];
 
 // Milestone
@@ -720,6 +767,62 @@ const LANDING_PAGE_UPDATE_200 = [
     'message' => 'Landing page successfully updated'
 ];
 
+const LANDING_PAGE_INTRO_SECTION_UPDATE_200 = [
+    'response_code' => 'landing_page_intro_section_update_200',
+    'message' => 'Intro Section page content successfully updated'
+];
+
+const LANDING_PAGE_BUSINESS_STATISTICS_UPDATE_200 = [
+    'response_code' => 'landing_page_business_statistics_update_200',
+    'message' => 'Business Statistics page content successfully updated'
+];
+
+
+const LANDING_PAGE_OUR_SERVICES_UPDATE_200 = [
+    'response_code' => 'landing_page_our_services_update_200',
+    'message' => 'Our Services page content successfully updated'
+];
+
+const LANDING_PAGE_OUR_SOLUTIONS_UPDATE_200 = [
+    'response_code' => 'landing_page_our_solutions_update_200',
+    'message' => 'Our Solutions page content successfully updated'
+];
+
+
+const LANDING_PAGE_GALLERY_UPDATE_200 = [
+    'response_code' => 'landing_page_gallery_update_200',
+    'message' => 'Gallery page content successfully updated'
+];
+
+const LANDING_PAGE_CUSTOMER_APP_DOWNLOAD_UPDATE_200 = [
+    'response_code' => 'landing_page_customer_app_download_update_200',
+    'message' => 'Customer App Download page content successfully updated'
+];
+
+const LANDING_PAGE_APP_DOWNLOAD_PLAY_STORE_STATUS_UPDATE_DENY = [
+    'response_code' => 'landing_page_customer_app_download_play_store_status_update_deny',
+    'message' => 'Play Store Button status is not changed as url is not declared in the App Version page'
+];
+
+const LANDING_PAGE_APP_DOWNLOAD_APPLE_STORE_STATUS_UPDATE_DENY = [
+    'response_code' => 'landing_page_customer_app_download_apple_store_status_update_deny',
+    'message' => 'Apple Store Button status is not changed as url is not declared in the App Version page'
+];
+
+const LANDING_PAGE_EARN_MONEY_UPDATE_200 = [
+    'response_code' => 'landing_page_earn_money_update_200',
+    'message' => 'Earn Money page content successfully updated'
+];
+
+const LANDING_PAGE_NEWSLETTER_UPDATE_200 = [
+    'response_code' => 'landing_page_newsletter_update_200',
+    'message' => 'Newsletter page content successfully updated'
+];
+
+const LANDING_PAGE_FOOTER_UPDATE_200 = [
+    'response_code' => 'landing_page_footer_update_200',
+    'message' => 'Footer page content successfully updated'
+];
 
 const ROLE_STORE_200 = [
     'response_code' => 'role_store_200',
@@ -840,6 +943,11 @@ const TRIP_REQUEST_DRIVER_403 = [
     'message' => 'Driver already assigned to this trip'
 ];
 
+const TRIP_STATUS_ONGOING_403 = [
+    'response_code' => 'trip_status_ongoing_403',
+    'message' => 'Trip already ongoing'
+];
+
 const TRIP_REQUEST_404 = [
     'response_code' => 'trip_request_403',
     'message' => 'Trip request not found'
@@ -911,6 +1019,11 @@ const LANGUAGE_UPDATE_FAIL_200 = [
 const OTP_MISMATCH_404 = [
     'response_code' => 'otp_mismatch_404',
     'message' => 'OTP is not matched'
+];
+
+const OTP_EXPIRE_404 = [
+    'response_code' => 'otp_expire_404',
+    'message' => 'OTP Expired!'
 ];
 
 //BID
@@ -1127,4 +1240,166 @@ const SAFETY_ALERT_MARK_AS_SOLVED = [
 const SAFETY_ALERT_UNDO_200 = [
     'response_code' => 'safety_alert_undo_200',
     'message' => 'You have successfully removed your safety alert.'
+];
+
+const SURGE_PRICING_NOT_FOUND_404 = [
+    'response_code' => 'surge_pricing_not_found_404',
+    'message' => 'Surge pricing not found'
+];
+
+const SURGE_PRICING_NOT_ACTIVE_404 = [
+    'response_code' => 'surge_pricing_not_active_404',
+    'message' => 'Surge pricing is not active'
+];
+
+const SURGE_PRICING_STORE_200 = [
+    'response_code' => 'surge_pricing_store_200',
+    'message' => 'Surge pricing successfully added'
+];
+
+const SURGE_PRICING_UPDATE_200 = [
+    'response_code' => 'surge_pricing_update_200',
+    'message' => 'Surge pricing successfully updated'
+];
+
+const SURGE_PRICING_DESTROY_200 = [
+    'response_code' => 'surge_pricing_destroy_200',
+    'message' => 'Surge pricing successfully deleted'
+];
+
+const WALLET_BONUS_STORE_200 = [
+    'response_code' => 'wallet_bonus_store_200',
+    'message' => 'Successfully added'
+];
+
+const WALLET_BONUS_DESTROY_200 = [
+    'response_code' => 'wallet_bonus_destroy_200',
+    'message' => 'Wallet Bonus successfully deleted'
+];
+
+const WALLET_BONUS_UPDATE_200 = [
+    'response_code' => 'wallet_bonus_update_200',
+    'message' => 'Wallet bonus successfully updated'
+];
+
+const WALLET_BONUS_ALREADY_EXISTS = [
+    'response_code' => 'wallet_bonus_already_exists',
+    'message' => 'Wallet Bonus already exists with this Bonus Amount, Minimum Add Amount, Maximum Bonus'
+];
+
+const MAXIMUM_AMOUNT_TO_HOLD_CASH_EXCEEDS = [
+    'response_code' => 'maximum_amount_to_hold_cash_exceeds',
+    'message' => 'Your account is on hold, so you cannot start a trip right now.'
+];
+
+const ACCOUNT_SUSPEND = [
+    'response_code' => 'account_suspend',
+    'message' => 'Your account is suspended, so you cannot start a trip right now.'
+];
+
+const GATEWAY_INACTIVE = [
+    'response_code' => 'gateway_inactive',
+    'message' => 'The selected gateway is inactive'
+];
+
+const BLOG_DISABLE = [
+    'response_code' => 'blog_disable',
+    'message' => 'The blog Feature is disabled'
+];
+
+const BLOG_NOT_FOUND = [
+    'response_code' => 'blog_not_found',
+    'message' => 'Blog is not found'
+];
+
+const BLOG_INTRO_UPDATE = [
+    'response_code' => 'blog_intro_update',
+    'message' => 'Blog Intro section content updated successfully'
+];
+
+const BLOG_PRIORITY_SETUP_UPDATE = [
+    'response_code' => 'blog_priority_setup_update',
+    'message' => 'Blog Priority Setup content updated successfully'
+];
+
+const BLOG_APP_DOWNLOAD_SETUP_UPDATE = [
+    'response_code' => 'blog_app_download_setup_update',
+    'message' => 'App Download Setup section content updated successfully'
+];
+
+const BLOG_STORE = [
+    'response_code' => 'blog_store',
+    'message' => 'Blog stored successfully'
+];
+
+const BLOG_UPDATE = [
+    'response_code' => 'blog_update',
+    'message' => 'Blog updated successfully'
+];
+
+const BLOG_DELETE = [
+    'response_code' => 'blog_delete',
+    'message' => 'Blog deleted successfully'
+];
+
+const INVALID_URL = [
+    'response_code' => 'invalid_url',
+    'message' => 'The provided url is invalid or broken'
+];
+
+
+const FACE_VERIFICATION_API_UPDATE = [
+    'response_code' => 'face_verification_api_update',
+    'message' => 'Face verification api credentials updated successfully'
+];
+
+const INVALID_FACE_VERIFICATION_API_CREDENTIALS = [
+    'response_code' => 'invalid_face_verification_api_credentials',
+    'message' => 'Invalid AWS credentials or Rekognition permission denied'
+];
+
+const FACE_VERIFICATION_SKIP = [
+    'response_code' => 'face_verification_skip',
+    'message' => 'Face verification skipped successfully'
+];
+
+const FACE_VERIFICATION_FEATURE_NOT_ACTIVE_403 = [
+    'response_code' => 'face_verification_feature_not_active_403',
+    'message' => 'Face verification feature is not active at the moment'
+];
+
+
+const DRIVER_MARK_AS_VERIFIED = [
+    'response_code' => 'driver_mark_as_verified',
+    'message' => 'The driver is marked as verified successfully'
+];
+
+const DRIVER_MARK_AS_SUSPENDED = [
+    'response_code' => 'driver_mark_as_suspended',
+    'message' => 'The driver is marked as suspended successfully'
+];
+
+const DRIVER_MARK_AS_UN_SUSPENDED = [
+    'response_code' => 'driver_mark_as_un_suspended',
+    'message' => 'The driver is marked as un-suspended successfully'
+];
+
+const DRIVER_ALREADY_SUSPENDED = [
+    'response_code' => 'driver_already_suspended',
+    'message' => 'The driver is already marked as suspended'
+];
+
+const DRIVER_SUSPEND_FOR_CASH_IN_HAND_LIMIT_EXCEEDS = [
+    'response_code' => 'driver_suspend_for_cash_in_hand_limit_exceeds',
+    'message' => 'You cannot un-suspend this driver as his cash in hand limit exceeds'
+];
+
+const DRIVER_SUSPEND_FOR_FACE_VERIFICATION = [
+    'response_code' => 'driver_suspend_for_face_verification',
+    'message' => 'You cannot un-suspend this driver as face verification was not successful'
+];
+
+const AI_SETUP_UPDATE = [
+    'response_code' => 'ai_setup_update',
+    'message' => 'AI Setup is successfully updated'
 ];

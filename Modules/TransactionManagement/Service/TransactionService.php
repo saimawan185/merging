@@ -7,9 +7,9 @@ use App\Service\BaseService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\TransactionManagement\Repository\TransactionRepositoryInterface;
-use Modules\TransactionManagement\Service\Interface\TransactionServiceInterface;
+use Modules\TransactionManagement\Service\Interfaces\TransactionServiceInterface;
 
-class TransactionService extends BaseService implements Interface\TransactionServiceInterface
+class TransactionService extends BaseService implements Interfaces\TransactionServiceInterface
 {
     protected $transactionRepository;
 
@@ -19,7 +19,7 @@ class TransactionService extends BaseService implements Interface\TransactionSer
         $this->transactionRepository = $transactionRepository;
     }
 
-    public function customerWalletTransaction(array $data, array $relations = [], array $orderBy = [], int $limit = null, int $offset = null): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function customerWalletTransaction(array $data, array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
 
         $whereBetweenCriteria = [];
@@ -38,11 +38,13 @@ class TransactionService extends BaseService implements Interface\TransactionSer
         }
         $criteria = [
             'account' => 'wallet_balance',
-            'attribute' => 'fund_by_admin'
         ];
         $searchCriteria = [
             'fields' => ['id'],
             'value' => $data['search'] ?? ""
+        ];
+        $whereInCriteria = [
+            'attribute' => ['fund_by_admin', 'fund_added_digitally']
         ];
         if (array_key_exists('user_id', $data) && $data['user_id'] != "all") {
             $criteria = array_merge($criteria, [
@@ -51,10 +53,10 @@ class TransactionService extends BaseService implements Interface\TransactionSer
         }
 
         return $this->transactionRepository
-            ->getBy(criteria: $criteria, searchCriteria: $searchCriteria, whereBetweenCriteria: $whereBetweenCriteria, relations: ['user'], orderBy: $orderBy, limit: $limit, offset: $offset, appends: $data);
+            ->getBy(criteria: $criteria, searchCriteria: $searchCriteria, whereInCriteria: $whereInCriteria, whereBetweenCriteria: $whereBetweenCriteria, relations: ['user'], orderBy: $orderBy, limit: $limit, offset: $offset, appends: $data);
     }
 
-    public function export(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function export(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
         return $this->index(criteria: $criteria,relations: ['user'],orderBy: ['created_at' => 'desc'],limit: $limit,offset: $offset)->map(function ($item) {
             return [
@@ -70,7 +72,7 @@ class TransactionService extends BaseService implements Interface\TransactionSer
         });
     }
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $data = [];
         if (array_key_exists('customer_id', $criteria)){

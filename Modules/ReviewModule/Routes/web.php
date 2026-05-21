@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\ReviewModule\Http\Controllers\Web\New\Admin\ReviewController;
+use Modules\ReviewModule\Http\Controllers\Web\Admin\ReviewController;
 
 Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], function () {
 

@@ -5,7 +5,7 @@ namespace Modules\UserManagement\Service;
 
 use App\Service\BaseService;
 use Modules\UserManagement\Repository\ModuleAccessRepositoryInterface;
-use Modules\UserManagement\Service\Interface\ModuleAccessServiceInterface;
+use Modules\UserManagement\Service\Interfaces\ModuleAccessServiceInterface;
 
 class ModuleAccessService extends BaseService implements ModuleAccessServiceInterface
 {

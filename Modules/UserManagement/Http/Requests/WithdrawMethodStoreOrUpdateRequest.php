@@ -16,11 +16,18 @@ class WithdrawMethodStoreOrUpdateRequest extends FormRequest
         $id = $this->id;
         return [
             'method_name' => 'required|unique:withdraw_methods,method_name,' . $id,
-            'field_type' => 'required|array',
-            'field_name' => 'required|array',
-            'placeholder_text' => 'required|array',
-            'is_required' => 'nullable',
             'is_default' => 'nullable',
+            'field_type' => ['required', 'array', 'min:1'],
+            'field_type.*' => ['required', 'in:string,number,date,password,email,phone'],
+
+            'field_name' => ['required', 'array'],
+            'field_name.*' => ['required', 'string', 'max:255'],
+
+            'placeholder_text' => ['required', 'array'],
+            'placeholder_text.*' => ['required', 'string', 'max:255'],
+
+            'is_required' => ['sometimes', 'array'],
+            'is_required.*' => ['in:1'],
         ];
     }
 

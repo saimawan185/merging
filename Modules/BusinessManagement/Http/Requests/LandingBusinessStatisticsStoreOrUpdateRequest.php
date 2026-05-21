@@ -14,20 +14,19 @@ class LandingBusinessStatisticsStoreOrUpdateRequest extends FormRequest
      */
     public function rules()
     {
-        $id = $this->id;
         return [
-            'total_download_image' => 'sometimes|image|mimes:jpg,png,jpeg,webp|max:5200',
-            'total_download_count' => 'required|string',
-            'total_download_content' => 'required|string',
-            'complete_ride_image' => 'sometimes|image|mimes:jpg,png,jpeg,webp|max:5200',
-            'complete_ride_count' => 'required|string',
-            'complete_ride_content' => 'required|string',
-            'happy_customer_image' => 'sometimes|image|mimes:jpg,png,jpeg,webp|max:5200',
-            'happy_customer_count' => 'required|string',
-            'happy_customer_content' => 'required|string',
-            'support_image' => 'sometimes|image|mimes:jpg,png,jpeg,webp|max:5200',
-            'support_title' => 'required|string',
-            'support_content' => 'required|string',
+            'key_name' => 'required|in:total_download,complete_ride,happy_customer,support',
+            'title' => 'required|string|max:21',
+            'content' => 'required|string|max:41',
+            'image' => 'sometimes|image|mimes:' . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS) . '|max:' . convertBytesToKiloBytes(maxUploadSize('image')),
+            'status' => 'nullable|in:on'
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'image.max' => translate(key: 'The Total Download Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]),
         ];
     }
 
@@ -39,5 +38,10 @@ class LandingBusinessStatisticsStoreOrUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

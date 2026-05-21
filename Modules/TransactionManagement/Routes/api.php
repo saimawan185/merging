@@ -1,8 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\TransactionManagement\Http\Controllers\Api\New\Customer\TransactionController;
-use Modules\TransactionManagement\Http\Controllers\Api\New\Driver\DriverTransactionController;
+use Modules\TransactionManagement\Http\Controllers\Api\Customer\TransactionController;
+use Modules\TransactionManagement\Http\Controllers\Api\Driver\DriverTransactionController;
 
 
 Route::group(['prefix' => 'customer'], function () {

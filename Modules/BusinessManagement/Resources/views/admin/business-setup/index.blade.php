@@ -2,6 +2,12 @@
 
 @section('title', translate('Business_Info'))
 
+@push('css_or_js')
+    @php($map_key = businessConfig(GOOGLE_MAP_API)?->value['map_api_key'] ?? null)
+    <script src="https://maps.googleapis.com/maps/api/js?key={{$map_key}}&libraries=places"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/maps/markerclusterer.js')}}"></script>
+@endpush
+
 @section('content')
     <!-- Main Content -->
     <div class="main-content">
@@ -9,14 +15,14 @@
               enctype="multipart/form-data">
             @csrf
             <div class="container-fluid">
-                <h2 class="fs-22 mb-4 text-capitalize">{{ translate('business_management') }}</h2>
-
-                <div class="row g-3 pb-4">
-                    <div class="col-12">
-                        <div class="">
-                            @include('businessmanagement::admin.business-setup.partials._business-setup-inline')
-                        </div>
+                <h2 class="fs-20 fw-bold mb-3 text-capitalize">{{translate('business_management')}}</h2>
+                <div class="mb-3">
+                    <div class="">
+                        @include('businessmanagement::admin.business-setup.partials._business-setup-inline')
                     </div>
+                </div>
+
+                <div class="row g-3">
                     <div class="col-12">
                         @can('business_edit')
                             <div class="card mb-3">
@@ -30,34 +36,27 @@
                                     }
                                     ?>
                                 <div class="card-body p-0">
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-4">
+                                    <div
+                                            class="d-flex flex-md-nowrap flex-wrap align-items-center justify-content-between gap-3 p-4">
                                         <div class="w-0 flex-grow-1">
-                                            <div class="d-flex align-items-baseline gap-2">
-                                                <h5>
-                                                    <img
-                                                        src="{{ asset('public/assets/admin-module/img/svg/notification.svg') }}"
-                                                        alt="" class="svg">
-                                                </h5>
-                                                <div>
-                                                    <h5 class="fw-semibold text-capitalize mb-2">
-
-                                                        {{ translate('system_maintenance_mode') }}
-                                                    </h5>
-                                                    <div class="fs-12">
-                                                        {{ translate('Use the System Maintenance feature to work on the system and disable user access.') }}
-                                                    </div>
-                                                </div>
+                                            <h4 class="text-capitalize mb-2">{{ translate('System Maintenance Mode') }}</h4>
+                                            <div class="fs-14">
+                                                {{ translate('Use the System Maintenance feature to work on the system and disable user access .') }}
                                             </div>
-
                                         </div>
-                                        <label class="switcher switcher-lg">
-                                            <input data-url="{{ route('admin.business.setup.info.maintenance') }}"
-                                                   type="checkbox" id="maintenance-mode-input"
-                                                   class="switcher_input toggle-switch-input collapsible-card-switcher {{ $config == 0 ? 'maintenance-mode-show' : 'maintenance-off' }}"
-                                                {{ $config ? 'checked' : '' }}
-                                                {{ env('APP_MODE') == 'demo' ? 'disabled' : '' }}>
-                                            <span id="switcher-text" data-state="off"
-                                                  class="switcher_control fs-12 fw-semibold text-capitalize"></span>
+                                        <label
+                                                class="max-w300 w-100 form-control rounded d-flex align-items-center justify-content-between">
+                                            <label for="maintenance-mode-input"
+                                                   class="fs-14 lh-1 d-block cursor-pointer text-dark">{{ translate('Maintenance mode') }}</label>
+                                            <label class="switcher cmn_focus rounded-pill">
+                                                <input data-url="{{ route('admin.business.setup.info.maintenance') }}"
+                                                       type="checkbox" id="maintenance-mode-input"
+                                                       class="switcher_input toggle-switch-input collapsible-card-switcher {{ $config == 0 ? 'maintenance-mode-show' : 'maintenance-off' }}"
+                                                       tabindex="1"
+                                                        {{ $config ? 'checked' : '' }}
+                                                        {{ env('APP_MODE') == 'demo' ? 'disabled' : '' }}>
+                                                <span class="switcher_control"></span>
+                                            </label>
                                         </label>
                                     </div>
                                     <div class="collapsible-card-content pt-0">
@@ -70,16 +69,16 @@
                                                     @else
                                                         {{ translate('Your maintenance mode is activated from') }}
                                                         <span
-                                                            class="text-body fw-semibold">{{ $startDate->format('m/d/Y, h:i A') }}</span>
+                                                                class="text-body fw-semibold">{{ $startDate->format('m/d/Y, h:i A') }}</span>
                                                         {{ translate('to') }}
                                                         <span
-                                                            class="text-body fw-semibold">{{ $endDate->format('m/d/Y, h:i A') }}</span>
+                                                                class="text-body fw-semibold">{{ $endDate->format('m/d/Y, h:i A') }}</span>
                                                         .
                                                     @endif
 
                                                 </p>
                                                 <a class="c1 edit maintenance-mode-show" href="#"><i
-                                                        class="tio-edit"></i></a>
+                                                            class="tio-edit"></i></a>
                                             </div>
                                         @else
                                             {{-- <p>
@@ -106,318 +105,151 @@
                                 </div>
                             </div>
                         @endcan
-                        <div class="card mb-3">
-                            <div class="card-header b-dark">
-                                <div class="d-flex align-items-baseline gap-2">
-                                    <h5>
-                                        <img src="{{ asset('public/assets/admin-module/img/svg/briefcase.svg') }}"
-                                             alt="" class="svg">
-                                    </h5>
-                                    <div>
-                                        <h5 class="fw-semibold text-capitalize mb-2">
-
-                                            {{ translate('company_information') }}
-                                        </h5>
-                                        <div class="fs-12">
-                                            {{ translate('Configure Essential Company Details') }}
-                                        </div>
-                                    </div>
-                                </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h4 class="mb-2">
+                                    {{translate('Basic_Information')}}
+                                </h4>
+                                <p class="mb-0">{{ translate('here_you_setup_your_all_business_information.') }}</p>
                             </div>
                             <div class="card-body">
-                                <div class="row">
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30">
-                                            <label for="business_name"
-                                                   class="mb-2 form-label">{{ translate('business_name') }}</label>
-                                            <input type="text" name="business_name"
-                                                   value="{{ $settings->firstWhere('key_name', 'business_name')?->value ?? old('business_name') }}"
-                                                   id="business_name"
-                                                   class="form-control {{ $settings->firstWhere('key_name', 'business_name')?->value ?? old('business_name') ? 'dark-border' : '' }}"
-                                                   placeholder="{{ translate('Ex: ABC Company') }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30">
-                                            <label for="business_contact_num"
-                                                   class="mb-2 form-label">{{ translate('business_contact_number') }}</label>
-                                            <input type="text" name="business_contact_phone"
-                                                   value="{{ $settings->firstWhere('key_name', 'business_contact_phone')?->value ?? old('business_contact_phone') }}"
-                                                   id="business_contact_num"
-                                                   class="form-control {{ $settings->firstWhere('key_name', 'business_contact_phone')?->value ?? old('business_contact_phone') ? 'dark-border' : '' }}"
-                                                   placeholder="{{ translate('Ex: +9XXX-XXX-XXXX') }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30">
-                                            <label for="business_email"
-                                                   class="mb-2 form-label">{{ translate('business_contact_email') }}</label>
-                                            <input type="email" name="business_contact_email"
-                                                   value="{{ $settings->firstWhere('key_name', 'business_contact_email')->value ?? old('business_contact_email') }}"
-                                                   id="business_email"
-                                                   class="form-control {{ $settings->firstWhere('key_name', 'business_contact_email')?->value ?? old('business_contact_email') ? 'dark-border' : '' }}"
-                                                   placeholder="{{ translate('Ex: company@email.com') }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30 character-count">
-                                            <label for="business_address"
-                                                   class="mb-2 form-label">{{ translate('business_address') }}</label>
-                                            <textarea name="business_address" id="business_address" cols="30" rows="5"
-                                                      class="form-control character-count-field {{ $settings->firstWhere('key_name', 'business_address')?->value ?? old('business_address') ? 'dark-border' : '' }}"
-                                                      placeholder="{{ translate('Type Here ...') }}" maxlength="100" data-max-character="100">{{ $settings->firstWhere('key_name', 'business_address')?->value ?? old('business_address') }}</textarea>
-                                            <span
-                                                class="d-flex justify-content-end">{{ translate('0/100') }}</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-8">
-                                        <div class="row">
-                                            <div class="col-sm-6">
-                                                <div class="mb-30">
-                                                    <label for="business_support_number"
-                                                           class="mb-2 form-label">{{ translate('business_support_number') }}</label>
-                                                    <input type="text" name="business_support_phone"
-                                                           value="{{ $settings->firstWhere('key_name', 'business_support_phone')?->value ?? old('business_support_phone') }}"
-                                                           id="business_support_number"
-                                                           class="form-control {{ $settings->firstWhere('key_name', 'business_contact_phone')?->value ?? old('business_contact_phone') ? 'dark-border' : '' }}"
-                                                           placeholder="{{ translate('Ex: 9XXX-XXX-XXXX') }}">
+                                <div class="row g-4">
+                                    <div class="col-xl-8">
+                                        <div class="p-lg-4 p-3 rounded bg-F6F6F6">
+                                            <div class="row g-4">
+                                                <div class="col-lg-6">
+                                                    <div>
+                                                        <label for="business_name" class="mb-2">
+                                                            {{ translate('business_name') }} <span
+                                                                    class="text-danger">*</span>
+                                                        </label>
+                                                        <input type="text" name="business_name"
+                                                               value="{{ $settings->firstWhere('key_name', 'business_name')?->value ?? old('business_name') }}"
+                                                               id="business_name"
+                                                               class="form-control {{ $settings->firstWhere('key_name', 'business_name')?->value ?? old('business_name') ? 'dark-border' : '' }}"
+                                                               placeholder="{{ translate('Ex: ABC Company') }}"
+                                                               tabindex="2"
+                                                               required
+                                                        >
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-30">
-                                                    <label for="business_support_email"
-                                                           class="mb-2 form-label">{{ translate('business_support_email') }}</label>
-                                                    <input type="text" name="business_support_email"
-                                                           value="{{ $settings->firstWhere('key_name', 'business_support_email')?->value ?? old('business_support_email') }}"
-                                                           id="business_support_email"
-                                                           class="form-control {{ $settings->firstWhere('key_name', 'business_support_email')?->value ?? old('business_support_email') ? 'dark-border' : '' }}"
-                                                           placeholder="{{ translate('Ex: support@email.com') }}">
+                                                <div class="col-lg-6">
+                                                    <div>
+                                                        <label for="business_contact_num" class="mb-2">
+                                                            {{ translate('contact_Phone') }} <span
+                                                                    class="text-danger">*</span>
+                                                        </label>
+                                                        <input type="tel" pattern="[0-9]{1,14}" name=""
+                                                               value="{{ $settings->firstWhere('key_name', 'business_contact_phone')?->value ?? old('business_contact_phone') }}"
+                                                               id="business_contact_num"
+                                                               class="form-control w-100 text-dir-start {{ $settings->firstWhere('key_name', 'business_contact_phone')?->value ?? old('business_contact_phone') ? 'dark-border' : '' }}"
+                                                               placeholder="{{ translate('Ex: +9XXX-XXX-XXXX') }}"
+                                                               tabindex="3"
+                                                               oninvalid="this.setCustomValidity('Please enter a valid phone number (only digits, max 14)')"
+                                                               oninput="this.setCustomValidity('')"
+                                                        >
+                                                        <input type="hidden" id="business_contact_num-hidden-element"
+                                                               name="business_contact_phone" tabindex="4">
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-30">
-                                                    <label for="trade_licence_number"
-                                                           class="mb-2 form-label">{{ translate('trade_licence_number') }}</label>
-                                                    <input type="text" name="trade_licence_number"
-                                                           value="{{ $settings->firstWhere('key_name', 'trade_licence_number')?->value ?? old('trade_licence_number') }}"
-                                                           id="trade_licence_number"
-                                                           class="form-control {{ $settings->firstWhere('key_name', 'trade_licence_number')?->value ?? old('trade_licence_number') ? 'dark-border' : '' }}"
-                                                           placeholder="{{ translate('Ex: 9.43896534') }}">
+                                                <div class="col-lg-6">
+                                                    <div>
+                                                        <label for="business_email" class="mb-2">
+                                                            {{ translate('contact_email') }} <span
+                                                                    class="text-danger">*</span>
+                                                        </label>
+                                                        <input type="email" name="business_contact_email"
+                                                               value="{{ $settings->firstWhere('key_name', 'business_contact_email')->value ?? old('business_contact_email') }}"
+                                                               id="business_email"
+                                                               class="form-control {{ $settings->firstWhere('key_name', 'business_contact_email')?->value ?? old('business_contact_email') ? 'dark-border' : '' }}"
+                                                               placeholder="{{ translate('Ex: company@email.com') }}"
+                                                               tabindex="5"
+                                                               required>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <div class="mb-30">
-                                                    <label for="copyright_text"
-                                                           class="mb-2 form-label">{{ translate('company_copyright_text') }}</label>
-                                                    <input type="text" name="copyright_text"
-                                                           value="{{ $settings->firstWhere('key_name', 'copyright_text')?->value ?? old('copyright_text') }}"
-                                                           id="copyright_text"
-                                                           class="form-control {{ $settings->firstWhere('key_name', 'copyright_text')?->value ?? old('copyright_text') ? 'dark-border' : '' }}"
-                                                           placeholder="{{ translate('Copyright@email.com') }}">
+                                                <div class="col-lg-6">
+                                                    <div>
+                                                        <label for="business_support_number" class="mb-2">
+                                                            {{ translate('Support_Phone') }} <span
+                                                                    class="text-danger">*</span>
+                                                        </label>
+                                                        <input type="tel" pattern="[0-9]{1,14}" name=""
+                                                               value="{{ $settings->firstWhere('key_name', 'business_support_phone')?->value ?? old('business_support_phone') }}"
+                                                               id="business_support_number"
+                                                               class="form-control w-100 text-dir-start {{ $settings->firstWhere('key_name', 'business_contact_phone')?->value ?? old('business_contact_phone') ? 'dark-border' : '' }}"
+                                                               placeholder="{{ translate('Ex: 9XXX-XXX-XXXX') }}"
+                                                               tabindex="6"
+                                                               oninvalid="this.setCustomValidity('Please enter a valid phone number (only digits, max 14)')"
+                                                               oninput="this.setCustomValidity('')"
+                                                        >
+                                                        <input type="hidden" id="business_support_number-hidden-element"
+                                                               name="business_support_phone" tabindex="7">
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card">
-                            <div class="card-header b-dark">
-                                <div class="d-flex align-items-baseline gap-2">
-                                    <h5>
-                                        <img src="{{ asset('public/assets/admin-module/img/svg/briefcase.svg') }}"
-                                             alt="" class="svg">
-                                    </h5>
-                                    <div>
-                                        <h5 class="fw-semibold text-capitalize mb-2">
-
-                                            {{ translate('business_information') }}
-                                        </h5>
-                                        <div class="fs-12">
-                                            {{ translate('Configure Essential Business Details') }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card-body">
-                                <div class="row align-items-end">
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30">
-                                            <label for="country" class="form-label">{{ translate('country') }}
-                                                <i class="bi bi-info-circle-fill text-primary cursor-pointer"
-                                                   data-bs-toggle="tooltip"
-                                                   data-bs-title="{{ translate('choose_your_business_location') }}"></i>
-                                            </label>
-                                            <select name="country_code" id="country" class="js-select" required>
-                                                <option value="" disabled selected>
-                                                    {{ translate('select_country') }}</option>
-                                                @foreach (COUNTRIES as $country)
-                                                    <option value="{{ $country['code'] }}"
-                                                        {{ ($settings->where('key_name', 'country_code')->first()->value ?? '') == $country['code'] ? 'selected' : '' }}>
-                                                        {{ $country['name'] }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30">
-                                            @php($cc = $settings->where('key_name', 'currency_code')->first()?->value)
-                                            <label for="currency" class="form-label">{{ translate('currency') }}
-                                                <i class="bi bi-info-circle-fill text-primary cursor-pointer"
-                                                   data-bs-toggle="tooltip"
-                                                   data-bs-title="{{ translate('choose_the_currency_of_your_business') }}"></i>
-                                            </label>
-                                            <select name="currency_code" id="currency" class="js-select">
-                                                <option disabled selected>{{ translate('select_currency') }}</option>
-                                                @foreach (CURRENCIES as $currency)
-                                                    <option value="{{ $currency['code'] }}"
-                                                        {{ $cc == $currency['code'] ? 'selected' : '' }}>
-                                                        {{ $currency['name'] }}
-                                                        ({{ $currency['symbol'] }})
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30">
-                                            <label class="form-label">{{ translate('currency_position') }}
-                                                <i class="bi bi-info-circle-fill text-primary cursor-pointer"
-                                                   data-bs-toggle="tooltip"
-                                                   data-bs-title="{{ translate('Left: $99; Right: 99$') }}"></i>
-                                            </label>
-                                            <div class="d-flex align-items-center form-control">
-                                                <div class="flex-grow-1">
-                                                    <input type="radio" name="currency_symbol_position" value="left"
-                                                           id="currency_position_left"
-                                                        {{ ($settings->firstWhere('key_name', 'currency_symbol_position')?->value ?? '') == 'left' ? 'checked' : '' }}>
-                                                    <label for="currency_position_left"
-                                                           class="media gap-2 align-items-center">
-                                                        <i class="tio-agenda-view-outlined text-muted"></i>
-                                                        <span class="media-body">
-                                                            ($) {{ translate('left') }}
-                                                        </span>
-                                                    </label>
+                                                <div class="col-lg-6">
+                                                    <div>
+                                                        <label for="business_support_email" class="mb-2">
+                                                            {{ translate('Support_email') }} <span
+                                                                    class="text-danger">*</span>
+                                                        </label>
+                                                        <input type="text" name="business_support_email"
+                                                               value="{{ $settings->firstWhere('key_name', 'business_support_email')?->value ?? old('business_support_email') }}"
+                                                               id="business_support_email"
+                                                               class="form-control {{ $settings->firstWhere('key_name', 'business_support_email')?->value ?? old('business_support_email') ? 'dark-border' : '' }}"
+                                                               placeholder="{{ translate('Ex: support@email.com') }}"
+                                                               tabindex="8" required>
+                                                    </div>
                                                 </div>
-
-                                                <div class="flex-grow-1">
-                                                    <input type="radio" name="currency_symbol_position" value="right"
-                                                           id="currency_position_right"
-                                                        {{ ($settings->where('key_name', 'currency_symbol_position')->first()->value ?? '') == 'right' ? 'checked' : '' }}>
-                                                    <label for="currency_position_right"
-                                                           class="media gap-2 align-items-center">
-                                                        <i class="tio-table text-muted"></i>
-                                                        <span class="media-body">{{ translate('right') }} ($)</span>
-                                                    </label>
+                                                <div class="col-lg-6">
+                                                    <div>
+                                                        <label for="country" class="mb-2">
+                                                            {{ translate('Country') }} <span
+                                                                    class="text-danger">*</span>
+                                                            <i class="bi bi-info-circle-fill text-primary cursor-pointer"
+                                                               data-bs-toggle="tooltip"
+                                                               data-bs-title="{{ translate('select_your_business_country_location.') }}"></i>
+                                                        </label>
+                                                        <select name="country_code" id="country"
+                                                                class="form-control js-select cmn_focus" required
+                                                                tabindex="9">
+                                                            <option value="" disabled selected>
+                                                                {{ translate('Select_your_country') }}</option>
+                                                            @foreach (COUNTRIES as $country)
+                                                                <option value="{{ $country['code'] }}"
+                                                                        {{ ($settings->where('key_name', 'country_code')->first()->value ?? '') == $country['code'] ? 'selected' : '' }}>
+                                                                    {{ $country['name'] }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label for="business_address"
+                                                           class="mb-2">{{ translate('business_address') }} <span
+                                                                class="text-danger">*</span></label>
+                                                    <div class="character-count">
+                                                        <textarea name="business_address" id="business_address"
+                                                                  cols="30" rows="4"
+                                                                  class="form-control character-count-field {{ $settings->firstWhere('key_name', 'business_address')?->value ?? old('business_address') ? 'dark-border' : '' }}"
+                                                                  placeholder="{{ translate('Type Here ...') }}"
+                                                                  maxlength="100" data-max-character="100"
+                                                                  tabindex="10"
+                                                                  required>{{ $settings->firstWhere('key_name', 'business_address')?->value ?? old('business_address') }}</textarea>
+                                                        <span
+                                                                class="d-flex justify-content-end">{{ translate('0/100') }}</span>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30">
-                                            <label for="time_zone"
-                                                   class="form-label">{{ translate('time_zone') }}</label>
-                                            <select name="time_zone" id="time_zone" class="js-select">
-                                                <option value="" disabled selected>
-                                                    {{ translate('select_time_zone') }}</option>
-                                                @foreach (TIME_ZONES as $zone)
-                                                    <option value="{{ $zone['tzCode'] }}"
-                                                        {{ ($settings->where('key_name', 'time_zone')->first()->value ?? '') == $zone['tzCode'] ? 'selected' : '' }}>
-                                                        (GMT{{ $zone['utc'] }})
-                                                        {{ $zone['tzCode'] }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30">
-                                            <label for="time_format" class="form-label">Time
-                                                Format</label>
-                                            <select name="time_format" id="time_format" class="js-select">
-                                                <option value="" disabled selected>Select Time Format</option>
-                                                <option value="h:i:s A"
-                                                    {{ ($settings->where('key_name', 'time_format')->first()->value ?? '') == 'h:i:s A' ? 'selected' : '' }}>
-                                                    {{ translate('12_hour') }}</option>
-                                                <option value="H:i:s"
-                                                    {{ ($settings->where('key_name', 'time_format')->first()->value ?? '') == 'H:i:s' ? 'selected' : '' }}>
-                                                    {{ translate('24_hour') }}</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30">
-                                            <label for="currency_decimal"
-                                                   class="form-label">{{ translate('decimal_after_point') }}</label>
-                                            <input type="number" name="currency_decimal_point"
-                                                   value="{{ $settings->firstWhere('key_name', 'currency_decimal_point')?->value ?? old('currency_decimal_point') }}"
-                                                   id="currency_decimal" class="form-control"
-                                                   placeholder="{{ translate('Ex: 2') }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30">
-                                            <div
-                                                class="form-control gap-2 align-items-center d-flex justify-content-between">
-                                                <div class="d-flex align-items-center fw-medium gap-2 text-capitalize">
-                                                    {{ translate('driver_self_registration') }}
-                                                    <i class="bi bi-info-circle-fill text-primary cursor-pointer"
-                                                       data-bs-toggle="tooltip"
-                                                       data-bs-title="{{ translate('if_enabled,_drivers_can_register_themselves_from_the_driver_app') }}">
-                                                    </i>
-                                                </div>
-                                                <div class="position-relative">
-                                                    <label class="switcher">
-                                                        <input type="checkbox" name="driver_self_registration"
-                                                               class="switcher_input"
-                                                            {{ $settings->where('key_name', 'driver_self_registration')->first()->value ?? 0 == 1 ? 'checked' : '' }}>
-                                                        <span class="switcher_control"></span>
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30">
-                                            <div
-                                                class="form-control gap-2 align-items-center d-flex justify-content-between">
-                                                <div class="d-flex align-items-center fw-medium gap-2 text-capitalize">
-                                                    {{ translate('customer_verification') }}
-                                                    <i class="bi bi-info-circle-fill text-primary cursor-pointer"
-                                                       data-bs-toggle="tooltip"
-                                                       data-bs-title="{{ translate('if_enabled,_customers_need_to_verify_their_registration') }}">
-                                                    </i>
-                                                </div>
-                                                <div class="position-relative">
-                                                    <label class="switcher">
-                                                        <input type="checkbox" name="customer_verification"
-                                                               class="switcher_input"
-                                                            {{ $settings->firstWhere('key_name', 'customer_verification')->value ?? 0 == 1 ? 'checked' : '' }}>
-                                                        <span class="switcher_control"></span>
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="mb-30">
-                                            <div
-                                                class="form-control gap-2 align-items-center d-flex justify-content-between">
-                                                <div class="d-flex align-items-center fw-medium gap-2 text-capitalize">
-                                                    {{ translate('driver_verification') }}
-                                                    <i class="bi bi-info-circle-fill text-primary cursor-pointer"
-                                                       data-bs-toggle="tooltip"
-                                                       data-bs-title="{{ translate('if_enabled,_drivers_need_to_verify_their_registration') }}">
-                                                    </i>
-                                                </div>
-                                                <div class="position-relative">
-                                                    <label class="switcher">
-                                                        <input type="checkbox" name="driver_verification"
-                                                               class="switcher_input"
-                                                            {{ $settings->where('key_name', 'driver_verification')->first()->value ?? 0 == 1 ? 'checked' : '' }}>
-                                                        <span class="switcher_control"></span>
-                                                    </label>
-                                                </div>
+                                    <div class="col-xl-4">
+                                        <div class="map--container h-100">
+                                            <input class="form-control map-search-input" type="text"
+                                                   placeholder="{{ translate('Search_here') }}" tabindex="11">
+                                            <div id="map-bind-with-address" class="rounded map h-100"
+                                                 data-title="{{ $settings->firstWhere('key_name', 'business_address')?->value }}"
+                                            >
                                             </div>
                                         </div>
                                     </div>
@@ -427,342 +259,626 @@
                     </div>
                     <div class="col-12">
                         <div class="card h-100">
-                            <div class="card-header b-dark">
-                                <div class="d-flex align-items-baseline gap-2">
-                                    <h5>
-                                        <img src="{{ asset('public/assets/admin-module/img/svg/palette.svg') }}"
-                                             alt="" class="svg">
-                                    </h5>
-                                    <div>
-                                        <h5 class="fw-semibold text-capitalize mb-2">
-
-                                            {{ translate('website_color') }}
-                                        </h5>
-                                        <div class="fs-12">
-                                            {{ translate('Use the System Maintenance feature to work on the system and disable user access.') }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-4">
-                                <div class="form-group">
-                                    <label
-                                        class="title-color text-capitalize mb-2 fw-medium">{{ translate('primary_color') }}</label>
-                                    <input type="color" name="website_color[primary]"
-                                           class="form-control form-control_color"
-                                           value="{{ $settings->firstWhere('key_name', 'website_color')->value['primary'] ?? null }}">
-                                    <div class="">
-                                        <div class="fs-12 fw-semibold text-dark color_code mt-2 mb-1 text-uppercase">
-                                            {{ $settings->firstWhere('key_name', 'website_color')->value['primary'] ?? null }}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label class="title-color text-capitalize mb-2 fw-medium">
-                                        {{ translate('secondary_color') }}
-                                    </label>
-                                    <input type="color" name="website_color[secondary]"
-                                           class="form-control form-control_color"
-                                           value="{{ $settings->firstWhere('key_name', 'website_color')->value['secondary'] ?? null }}">
-                                    <div class="">
-                                        <div class="fs-12 fw-semibold text-dark color_code mt-2 mb-1 text-uppercase">
-                                            {{ $settings->firstWhere('key_name', 'website_color')->value['secondary'] ?? null }}
-                                        </div>
-
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label class="title-color text-capitalize mb-2 fw-medium">
-                                        {{ translate('background') }}
-                                    </label>
-                                    <input type="color" name="website_color[background]"
-                                           class="form-control form-control_color"
-                                           value="{{ $settings->firstWhere('key_name', 'website_color')->value['background'] ?? null }}">
-                                    <div class="">
-                                        <div class="fs-12 fw-semibold text-dark color_code mt-2 mb-1 text-uppercase">
-                                            {{ $settings->firstWhere('key_name', 'website_color')->value['background'] ?? null }}
-                                        </div>
-
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label class="title-color text-capitalize mb-2 fw-medium">
-                                        {{ translate('secondary_text') }}
-                                    </label>
-                                    <input type="color" name="text_color[secondary]"
-                                           class="form-control form-control_color"
-                                           value="{{ $settings->firstWhere('key_name', 'text_color')->value['secondary'] ?? null }}">
-                                    <div class="">
-                                        <div class="fs-12 fw-semibold text-dark color_code mt-2 mb-1 text-uppercase">
-                                            {{ $settings->firstWhere('key_name', 'text_color')->value['secondary'] ?? null }}
-                                        </div>
-
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label class="title-color text-capitalize mb-2 fw-medium">
-                                        {{ translate('light_text') }}
-                                    </label>
-                                    <input type="color" name="text_color[light]"
-                                           value="{{ $settings->firstWhere('key_name', 'text_color')->value['light'] ?? null }}"
-                                           class="form-control form-control_color">
-                                    <div class="">
-                                        <div class="fs-12 fw-semibold text-dark color_code mt-2 mb-1 text-uppercase">
-                                            {{ $settings->firstWhere('key_name', 'text_color')->value['light'] ?? null }}
-                                        </div>
-
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label class="title-color text-capitalize mb-2 fw-medium">
-                                        {{ translate('primary_text') }}
-                                    </label>
-                                    <input type="color" name="text_color[primary]"
-                                           value="{{ $settings->firstWhere('key_name', 'text_color')->value['primary'] ?? null }}"
-                                           class="form-control form-control_color">
-                                    <div class="">
-                                        <div class="fs-12 fw-semibold text-dark color_code mt-2 mb-1 text-uppercase">
-                                            {{ $settings->firstWhere('key_name', 'text_color')->value['primary'] ?? null }}
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header b-dark">
-                                <div class="d-flex align-items-baseline gap-2">
-                                    <h5>
-                                        <img src="{{ asset('public/assets/admin-module/img/svg/grid.svg') }}"
-                                             alt="" class="svg">
-                                    </h5>
-                                    <div>
-                                        <h5 class="fw-semibold text-capitalize mb-2">
-
-                                            {{ translate('Logos_&_icons') }}
-                                        </h5>
-                                        <div class="fs-12">
-                                            {{ translate('Use the System Maintenance feature to work on the system and disable user access.') }}
-                                        </div>
-                                    </div>
-                                </div>
+                            <div class="card-header">
+                                <h4 class="mb-2">
+                                    {{translate('General_Setup')}}
+                                </h4>
+                                <p class="mb-0">{{ translate('Configure_Essential_Business_Details.') }}</p>
                             </div>
                             <div class="card-body">
-                                <div class="row gy-4">
-                                    <div class="col-md-6">
-                                        <div class="image-upload-card card h-100" id="header-logo-card">
-                                            <div class="card-body d-flex flex-column justify-content-around">
-                                                <div class="d-flex flex-column justify-content-around gap-4">
-                                                    <h5
-                                                        class="mb-0 text-capitalize d-flex align-items-center justify-content-center gap-2">
-                                                        {{ translate('website_header_logo') }}
-                                                        <i class="bi bi-info-circle-fill text-primary cursor-pointer"
-                                                           data-bs-toggle="tooltip"
-                                                           data-bs-title="{{ translate('website_header_logo') }}"></i>
-                                                    </h5>
-                                                    <div class="d-flex justify-content-center">
-                                                        <div class="upload-file auto">
-                                                            <input type="file" name="header_logo"
-                                                                   class="upload-file__input"
-                                                                   accept=".jpg, .jpeg, .png, .webp">
-                                                            <span
-                                                                class="edit-btn {{ $settings?->firstWhere('key_name', 'header_logo')?->value ? 'show' : '' }}">
-                                                                <img
-                                                                    src="{{ asset('public/assets/admin-module/img/svg/edit-circle.svg') }}"
-                                                                    alt="" class="svg">
-                                                            </span>
-                                                            <div
-                                                                class="upload-file__img lg d-flex justify-content-center align-items-center">
-                                                                <div class="upload-file__textbox text-center">
-                                                                    <img width="34" height="34"
-                                                                         src="{{ onErrorImage(
-                                                        $settings?->firstWhere('key_name', 'header_logo')?->value,
-                                                        asset('storage/app/public/business') . '/' . $settings?->firstWhere('key_name', 'header_logo')?->value,
-                                                        asset('public/assets/admin-module/img/svg/document-upload.svg'),
-                                                        'business/',
-                                                    ) }}"
-                                                                         alt="" class="svg">
-                                                                    <h6 class="mt-2 fw-semibold {{ $settings?->firstWhere('key_name', 'header_logo')?->value ? 'd-none' : '' }}">
-                                                                        <span
-                                                                            class="text-info">{{ translate('Click to upload') }}</span>
-                                                                        {{ translate('or drag and drop') }}
-                                                                    </h6>
-                                                                </div>
-                                                                <img class="upload-file__img__img" loading="lazy"
-                                                                     style="display: none;" alt="">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <p class="mx-auto">{{ translate('JPG, JPEG, PNG, WEBP Less Than 1MB') }}
-                                                        <strong>({{ translate('Ratio 3:1') }})</strong>
-                                                    </p>
-                                                </div>
-                                            </div>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <div class="mb-20">
+                                            <h5 class="d-flex align-items-center gap-2 text-capitalize mb-2">
+                                                {{translate('Time_Setup')}}
+                                            </h5>
+                                            <p class="mb-0">{{ translate('setup_your_business_time_zone_and_format_from_here') }}</p>
                                         </div>
+                                        <div class="p-lg-4 p-3 rounded bg-F6F6F6">
+                                            <div class="row g-4">
+                                                <div class="col-lg-4">
+                                                    <div>
+                                                        <label for="time_zone" class="mb-2">
+                                                            {{ translate('Time_Zone') }} <span
+                                                                    class="text-danger">*</span>
+                                                        </label>
+                                                        <select name="time_zone" id="time_zone"
+                                                                class="form-control js-select cmn_focus" tabindex="12"
+                                                                required>
+                                                            <option value="" disabled selected>
+                                                                {{ translate('select_your_time_zone') }}</option>
+                                                            @foreach (TIME_ZONES as $zone)
+                                                                <option value="{{ $zone['tzCode'] }}"
+                                                                        {{ ($settings->where('key_name', 'time_zone')->first()->value ?? '') == $zone['tzCode'] ? 'selected' : '' }}>
+                                                                    (GMT{{ $zone['utc'] }})
+                                                                    {{ $zone['tzCode'] }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4">
+                                                    <div>
+                                                        <label for="time_format" class="mb-2">
+                                                            {{ translate('Time_Format') }} <span
+                                                                    class="text-danger">*</span>
+                                                        </label>
+                                                        <div
+                                                                class="d-flex align-items-center form-control cmn_focus rounded">
+                                                            <div class="flex-grow-1">
+                                                                <input type="radio" name="time_format" value="h:i:s A"
+                                                                       id="time_format_left" tabindex="13"
+                                                                       {{ ($settings->firstWhere('key_name', 'time_format')?->value ?? '') == 'h:i:s A' ? 'checked' : '' }}
+                                                                       required
+                                                                >
+                                                                <label for="time_format_left"
+                                                                       class="media gap-2 align-items-center">
+                                                                    <span
+                                                                            class="media-body">{{ translate('12_hours') }}</span>
+                                                                </label>
+                                                            </div>
 
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="image-upload-card card h-100" id="footer-logo-card">
-                                            <div class="card-body d-flex flex-column justify-content-around">
-                                                <div class="d-flex flex-column justify-content-around gap-4">
-                                                    <h5
-                                                        class="mb-0 text-capitalize d-flex align-items-center justify-content-center gap-2">
-                                                        {{ translate('website_footer_logo') }}
-                                                        <i class="bi bi-info-circle-fill text-primary cursor-pointer"
-                                                           data-bs-toggle="tooltip"
-                                                           data-bs-title="{{ translate('website_footer_logo') }}"></i>
-                                                    </h5>
-
-                                                    <div class="d-flex justify-content-center">
-                                                        <div class="upload-file auto">
-                                                            <input type="file" name="footer_logo"
-                                                                   class="upload-file__input"
-                                                                   accept=".jpg, .jpeg, .png, .webp">
-                                                            <span
-                                                                class="edit-btn {{ $settings?->firstWhere('key_name', 'footer_logo')?->value ? 'show' : '' }}">
-                                                                <img
-                                                                    src="{{ asset('public/assets/admin-module/img/svg/edit-circle.svg') }}"
-                                                                    alt="" class="svg">
-                                                            </span>
-
-                                                            <div
-                                                                class="upload-file__img lg d-flex justify-content-center align-items-center">
-                                                                <div class="upload-file__textbox text-center">
-                                                                    <img width="34" height="34"
-                                                                         src="{{ onErrorImage(
-                                                        $settings?->firstWhere('key_name', 'footer_logo')?->value,
-                                                        asset('storage/app/public/business') . '/' . $settings?->firstWhere('key_name', 'footer_logo')?->value,
-                                                        asset('public/assets/admin-module/img/svg/document-upload.svg'),
-                                                        'business/',
-                                                    ) }}"
-                                                                         alt="" class="svg">
-                                                                    <h6 class="mt-2 fw-semibold {{ $settings?->firstWhere('key_name', 'footer_logo')?->value ? 'd-none' : '' }}">
-                                                                        <span
-                                                                            class="text-info">{{ translate('Click to upload') }}</span>
-                                                                        {{ translate('or drag and drop') }}
-                                                                    </h6>
-                                                                </div>
-
-                                                                <img class="upload-file__img__img" loading="lazy"
-                                                                     style="display: none;" alt="">
+                                                            <div class="flex-grow-1">
+                                                                <input type="radio" name="time_format" value="H:i:s"
+                                                                       id="time_format_right" tabindex="14"
+                                                                        {{ ($settings->where('key_name', 'time_format')->first()->value ?? '') == 'H:i:s' ? 'checked' : '' }}>
+                                                                <label for="time_format_right"
+                                                                       class="media gap-2 align-items-center">
+                                                                    <span
+                                                                            class="media-body">{{ translate('24_hours') }}</span>
+                                                                </label>
                                                             </div>
                                                         </div>
                                                     </div>
-
-                                                    <p class="mx-auto">
-                                                        {{ translate('JPG, JPEG, PNG, WEBP. Less Than 1MB') }}
-                                                        <strong>({{ translate('Ratio 3:1') }})</strong>
-                                                    </p>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="image-upload-card card h-100" id="favicon-card">
-                                            <div class="card-body d-flex flex-column justify-content-around">
-                                                <div class="d-flex flex-column justify-content-around gap-4">
-                                                    <h5
-                                                        class="mb-0 text-capitalize d-flex align-items-center justify-content-center gap-2">
-                                                        {{ translate('website_favicon') }}
-                                                        <i class="bi bi-info-circle-fill text-primary cursor-pointer"
-                                                           data-bs-toggle="tooltip"
-                                                           data-bs-title="{{ translate('website_favicon') }}"></i>
-                                                    </h5>
-                                                    <div class="d-flex justify-content-center">
-                                                        <div class="upload-file auto">
-                                                            <input type="file" name="favicon"
-                                                                   class="upload-file__input"
-                                                                   accept=".jpg, .jpeg, .png, .webp">
-                                                            <span
-                                                                class="edit-btn {{ $settings?->firstWhere('key_name', 'favicon')?->value ? 'show' : '' }}">
-                                                                <img
-                                                                    src="{{ asset('public/assets/admin-module/img/svg/edit-circle.svg') }}"
-                                                                    alt="" class="svg">
-                                                            </span>
-                                                            <div
-                                                                class="upload-file__img d-flex justify-content-center align-items-center">
-                                                                <div class="upload-file__textbox text-center">
-                                                                    <img width="34" height="34"
-                                                                         src="{{ onErrorImage(
-                                                        $settings?->firstWhere('key_name', 'favicon')?->value,
-                                                        asset('storage/app/public/business') . '/' . $settings?->firstWhere('key_name', 'favicon')?->value,
-                                                        asset('public/assets/admin-module/img/svg/document-upload.svg'),
-                                                        'business/',
-                                                    ) }}"
-                                                                         alt="" class="svg">
-                                                                    <h6 class="mt-2 fw-semibold {{ $settings?->firstWhere('key_name', 'favicon')?->value ? 'd-none' : '' }}">
-                                                                        <span
-                                                                            class="text-info">{{ translate('Click to upload') }}</span>
-                                                                        <br>
-                                                                        {{ translate('or drag and drop') }}
-                                                                    </h6>
-                                                                </div>
-                                                                <img class="upload-file__img__img" loading="lazy"
-                                                                     style="display: none;" alt="">
-                                                            </div>
-                                                        </div>
+                                    <div class="col-12">
+                                        <div class="border-top"></div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="mb-20">
+                                            <h5 class="d-flex align-items-center gap-2 text-capitalize mb-2">
+                                                {{translate('Currency_Setup')}}
+                                            </h5>
+                                            <p class="mb-0">{{ translate('Set the default currency used across your platform for pricing and transactions.') }}</p>
+                                        </div>
+                                        <div class="p-lg-4 p-3 rounded bg-F6F6F6">
+                                            <div class="row g-4">
+                                                <div class="col-lg-4">
+                                                    @php($cc = $settings->where('key_name', 'currency_code')->first()?->value)
+                                                    <div>
+                                                        <label for="time_zone" class="mb-2">
+                                                            {{ translate('Currency') }} ($) <span
+                                                                    class="text-danger">*</span>
+                                                            <i class="bi bi-info-circle-fill text-primary cursor-pointer"
+                                                               data-bs-toggle="tooltip"
+                                                               title="{{translate('select_the_currency_of_your_business.')}}"></i>
+                                                        </label>
+                                                        <select name="currency_code" id="currency"
+                                                                class="form-control js-select cmn_focus" tabindex="15"
+                                                                required>
+                                                            <option disabled
+                                                                    selected>{{ translate('select_currency') }}</option>
+                                                            @foreach (CURRENCIES as $currency)
+                                                                <option value="{{ $currency['code'] }}"
+                                                                        {{ $cc == $currency['code'] ? 'selected' : '' }}>
+                                                                    {{ $currency['name'] }}
+                                                                    ({{ $currency['symbol'] }})
+                                                                </option>
+                                                            @endforeach
+                                                        </select>
                                                     </div>
-
-                                                    <p class="mx-auto">
-                                                        {{ translate('JPG, JPEG, PNG, WEBP Less Than 1MB') }}
-                                                        <strong>({{ translate('Ratio 1:1') }})</strong>
-                                                    </p>
+                                                </div>
+                                                <div class="col-lg-4">
+                                                    <div>
+                                                        <label for="currency_position" class="mb-2">
+                                                            {{ translate('Currency_symbol_position') }} <span
+                                                                    class="text-danger">*</span>
+                                                            <i class="bi bi-info-circle-fill text-primary cursor-pointer"
+                                                               data-bs-toggle="tooltip"
+                                                               title="{{translate('select_the_currency_symbol_position_(left:_$99,_right:_99$).')}}"></i>
+                                                        </label>
+                                                        <select name="currency_symbol_position" id="currency_position"
+                                                                class="form-control js-select cmn_focus" tabindex="16"
+                                                                required>
+                                                            <option disabled
+                                                                    selected>{{ translate('select_currency_symbol_position') }}</option>
+                                                            <option
+                                                                    value="left" {{ ($settings->firstWhere('key_name', 'currency_symbol_position')?->value ?? '') == 'left' ? 'selected' : '' }}>
+                                                                ($) {{ translate('left') }}
+                                                            </option>
+                                                            <option
+                                                                    value="right" {{ ($settings->where('key_name', 'currency_symbol_position')->first()->value ?? '') == 'right' ? 'selected' : '' }}>
+                                                                {{ translate('right') }} ($)
+                                                            </option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4">
+                                                    <div>
+                                                        <label for="time_format" class="mb-2">
+                                                            {{ translate('Digit_after_decimal_point') }} <span
+                                                                    class="text-danger">*</span>
+                                                        </label>
+                                                        <input type="number" name="currency_decimal_point"
+                                                               value="{{ $settings->firstWhere('key_name', 'currency_decimal_point')?->value ?? old('currency_decimal_point') }}"
+                                                               id="currency_decimal" class="form-control"
+                                                               placeholder="{{ translate('Ex: 2') }}" tabindex="17"
+                                                               required>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="image-upload-card card h-100" id="preloader-card">
-                                            <div class="card-body d-flex flex-column justify-content-around">
-                                                <div class="d-flex flex-column justify-content-around gap-4">
-                                                    <h5
-                                                        class="mb-0 text-capitalize d-flex align-items-center justify-content-center gap-2">
-                                                        {{ translate('loading_gif') }}
-                                                        <i class="bi bi-info-circle-fill text-primary cursor-pointer"
-                                                           data-bs-toggle="tooltip"
-                                                           data-bs-title="{{ translate('loading_gif') }}"></i>
-                                                    </h5>
-                                                    <div class="d-flex justify-content-center">
-                                                        <div class="upload-file auto">
-                                                            <input type="file" name="preloader"
-                                                                   class="upload-file__input" accept=".gif, .json">
-                                                            <span
-                                                                class="edit-btn {{ $settings?->firstWhere('key_name', 'preloader')?->value ? 'show' : '' }}">
-                                                                <img
-                                                                    src="{{ asset('public/assets/admin-module/img/svg/edit-circle.svg') }}"
-                                                                    alt="" class="svg">
-                                                            </span>
-                                                            <div
-                                                                class="upload-file__img d-flex justify-content-center align-items-center">
-                                                                <div class="upload-file__textbox text-center">
-                                                                    <img width="34" height="34"
-                                                                         src="{{ onErrorImage(
-                                                        $settings?->firstWhere('key_name', 'preloader')?->value,
-                                                        asset('storage/app/public/business') . '/' . $settings?->firstWhere('key_name', 'preloader')?->value,
-                                                        asset('public/assets/admin-module/img/svg/document-upload.svg'),
-                                                        'business/',
-                                                    ) }}"
-                                                                         alt="" class="svg">
-                                                                    <h6 class="mt-2 fw-semibold {{ $settings?->firstWhere('key_name', 'preloader')?->value ? 'd-none' : '' }}" >
-                                                                        <span
-                                                                            class="text-info">{{ translate('Click to upload') }}</span>
-                                                                        <br>
-                                                                        {{ translate('or drag and drop') }}
-                                                                    </h6>
+                                    <div class="col-12">
+                                        <div class="border-top"></div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div class="d-flex flex-column h-100">
+                                            <div class="mb-20">
+                                                <h5 class="mb-2">
+                                                    {{ translate('Trade_License_Setup') }}
+                                                </h5>
+                                                <p class="mb-0">
+                                                    {{ translate('setup_your_shop_trade_license_setup__from_here') }}
+                                                </p>
+                                            </div>
+                                            <div class="p-lg-4 p-3 rounded bg-F6F6F6 flex-grow-1">
+                                                <label for="trade_licence_number" class="mb-2">
+                                                    {{ translate('Trade_license_Number') }}
+                                                    <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="text" name="trade_licence_number"
+                                                       value="{{ $settings->firstWhere('key_name', 'trade_licence_number')?->value ?? old('trade_licence_number') }}"
+                                                       id="trade_licence_number"
+                                                       class="form-control {{ $settings->firstWhere('key_name', 'trade_licence_number')?->value ?? old('trade_licence_number') ? 'dark-border' : '' }}"
+                                                       placeholder="{{ translate('Ex: 9.43896534') }}" tabindex="18"
+                                                       required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div class="d-flex flex-column h-100">
+                                            <div class="mb-20">
+                                                <h5 class="mb-2">
+                                                    {{ translate('Company_Copyright') }}
+                                                </h5>
+                                                <p class="mb-0">
+                                                    {{ translate('setup_your_company_copyright_content_from_here') }}
+                                                </p>
+                                            </div>
+                                            <div class="p-lg-4 p-3 rounded bg-F6F6F6 flex-grow-1">
+                                                <label for="copyright_text" class="mb-2">
+                                                    {{ translate('Copyright_Content') }}
+                                                    <span class="text-danger">*</span>
+                                                </label>
+                                                <div class="character-count">
+                                                    <textarea name="copyright_text" id="copyright_text" cols="30"
+                                                              rows="1"
+                                                              class="form-control character-count-field {{ $settings->firstWhere('key_name', 'copyright_text')?->value ?? old('copyright_text') ? 'dark-border' : '' }}"
+                                                              placeholder="{{ translate('Copyright@email.com') }}"
+                                                              maxlength="100" data-max-character="100"
+                                                              tabindex="19"
+                                                              required>{{ $settings->firstWhere('key_name', 'copyright_text')?->value ?? old('copyright_text') }}</textarea>
+                                                    <span
+                                                            class="d-flex justify-content-end">{{ translate('0/100') }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="border-top"></div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="mb-20">
+                                            <h5 class="d-flex align-items-center gap-2 text-capitalize mb-2">
+                                                {{translate('Admin_Panel_Color')}}
+                                            </h5>
+                                            <p class="mb-0">{{ translate('setup_your_admin_panel_color_from_here') }}</p>
+                                        </div>
+                                        <div class="p-lg-4 p-3 rounded bg-F6F6F6">
+                                            <div class="row g-3">
+                                                <div class="col-sm-6 col-md-4 col-xxl-2">
+                                                    <div
+                                                            class="bg-white border rounded p-2 d-flex justify-content-between align-items-center gap-2 h-100 form-group mb-0">
+                                                        <div class="fs-12 text-dark">
+                                                            <div class="mb-1">{{ translate('Primary') }}</div>
+                                                            <div class="color_code text-uppercase">
+                                                                {{ $settings->firstWhere('key_name', 'website_color')->value['primary'] ?? null }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="color-code-wrapper border rounded">
+                                                            <input type="color" name="website_color[primary]"
+                                                                   class="form-control form-control_color" tabindex="20"
+                                                                   value="{{ $settings->firstWhere('key_name', 'website_color')->value['primary'] ?? null }}">
+                                                            <div class="hover-div text-white">
+                                                                <div
+                                                                        class="d-flex justify-content-center align-items-center h-100">
+                                                                    <i class="bi bi-pencil"></i>
                                                                 </div>
-                                                                <img class="upload-file__img__img" loading="lazy"
-                                                                     style="display: none;" alt="">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6 col-md-4 col-xxl-2">
+                                                    <div
+                                                            class="bg-white border rounded p-2 d-flex justify-content-between align-items-center gap-2 h-100 form-group mb-0">
+                                                        <div class="fs-12 text-dark">
+                                                            <div class="mb-1">{{ translate('secondary') }}</div>
+                                                            <div class="color_code text-uppercase">
+                                                                {{ $settings->firstWhere('key_name', 'website_color')->value['secondary'] ?? null }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="color-code-wrapper border rounded">
+                                                            <input type="color" name="website_color[secondary]"
+                                                                   class="form-control form-control_color" tabindex="21"
+                                                                   value="{{ $settings->firstWhere('key_name', 'website_color')->value['secondary'] ?? null }}">
+                                                            <div class="hover-div text-white">
+                                                                <div
+                                                                        class="d-flex justify-content-center align-items-center h-100">
+                                                                    <i class="bi bi-pencil"></i>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6 col-md-4 col-xxl-2">
+                                                    <div
+                                                            class="bg-white border rounded p-2 d-flex justify-content-between align-items-center gap-2 h-100 form-group mb-0">
+                                                        <div class="fs-12 text-dark">
+                                                            <div class="mb-1">{{ translate('Background') }}</div>
+                                                            <div class="color_code text-uppercase">
+                                                                {{ $settings->firstWhere('key_name', 'website_color')->value['background'] ?? null }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="color-code-wrapper border rounded">
+                                                            <input type="color" name="website_color[background]"
+                                                                   class="form-control form-control_color" tabindex="22"
+                                                                   value="{{ $settings->firstWhere('key_name', 'website_color')->value['background'] ?? null }}">
+                                                            <div class="hover-div text-white">
+                                                                <div
+                                                                        class="d-flex justify-content-center align-items-center h-100">
+                                                                    <i class="bi bi-pencil"></i>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6 col-md-4 col-xxl-2">
+                                                    <div
+                                                            class="bg-white border rounded p-2 d-flex justify-content-between align-items-center gap-2 h-100 form-group mb-0">
+                                                        <div class="fs-12 text-dark">
+                                                            <div class="mb-1">{{ translate('Text_Dark') }}</div>
+                                                            <div class="color_code text-uppercase">
+                                                                {{ $settings->firstWhere('key_name', 'text_color')->value['primary'] ?? null }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="color-code-wrapper border rounded">
+                                                            <input type="color" name="text_color[primary]"
+                                                                   class="form-control form-control_color" tabindex="23"
+                                                                   value="{{ $settings->firstWhere('key_name', 'text_color')->value['primary'] ?? null }}">
+                                                            <div class="hover-div text-white">
+                                                                <div
+                                                                        class="d-flex justify-content-center align-items-center h-100">
+                                                                    <i class="bi bi-pencil"></i>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6 col-md-4 col-xxl-2">
+                                                    <div
+                                                            class="bg-white border rounded p-2 d-flex justify-content-between align-items-center gap-2 h-100 form-group mb-0">
+                                                        <div class="fs-12 text-dark">
+                                                            <div class="mb-1">{{ translate('Text_Medium') }}</div>
+                                                            <div class="color_code text-uppercase">
+                                                                {{ $settings->firstWhere('key_name', 'text_color')->value['secondary'] ?? null }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="color-code-wrapper border rounded">
+                                                            <input type="color" name="text_color[secondary]"
+                                                                   class="form-control form-control_color" tabindex="24"
+                                                                   value="{{ $settings->firstWhere('key_name', 'text_color')->value['secondary'] ?? null }}">
+                                                            <div class="hover-div text-white">
+                                                                <div
+                                                                        class="d-flex justify-content-center align-items-center h-100">
+                                                                    <i class="bi bi-pencil"></i>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6 col-md-4 col-xxl-2">
+                                                    <div
+                                                            class="bg-white border rounded p-2 d-flex justify-content-between align-items-center gap-2 h-100 form-group mb-0">
+                                                        <div class="fs-12 text-dark">
+                                                            <div class="mb-1">{{ translate('Text_Light') }}</div>
+                                                            <div class="color_code text-uppercase">
+                                                                {{ $settings->firstWhere('key_name', 'text_color')->value['light'] ?? null }}
+                                                            </div>
+                                                        </div>
+                                                        <div class="color-code-wrapper border rounded">
+                                                            <input type="color" name="text_color[light]"
+                                                                   class="form-control form-control_color" tabindex="25"
+                                                                   value="{{ $settings->firstWhere('key_name', 'text_color')->value['light'] ?? null }}">
+                                                            <div class="hover-div text-white">
+                                                                <div
+                                                                        class="d-flex justify-content-center align-items-center h-100">
+                                                                    <i class="bi bi-pencil"></i>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="border-top"></div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="mb-20">
+                                            <h5 class="d-flex align-items-center gap-2 text-capitalize mb-2">
+                                                {{translate('Logos_&_icons')}}
+                                            </h5>
+                                            <p class="mb-0">{{ translate('Supported Formats: .png') }}
+                                                ({{ translate('for loading .gif only') }}
+                                                ). {{ translate(key: 'Max_Size: {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]) }}</p>
+                                        </div>
+                                        <div class="p-lg-4 p-3 rounded bg-F6F6F6">
+                                            <div class="row gy-4">
+                                                <div class="col-lg-6 col-xl-3">
+                                                    <div
+                                                            class="image-upload-card bg-white card card-body px-4 py-3 h-100"
+                                                            id="header-logo-card">
+                                                        <div class="text-center">
+                                                            <div class="mb-4">
+                                                                <label for="" class="fw-medium mb-2">
+                                                                    {{ translate('Business_Logo') }}
+                                                                    <span class="text-danger">*</span>
+                                                                    <i class="bi bi-info-circle-fill text-primary cursor-pointer"
+                                                                       data-bs-toggle="tooltip"
+                                                                       title="{{translate('upload_your_main_brand_logo._this_will_appear_in_the_website_header,_dashboard,_and_key_brand_areas_across_the_platform.')}}"></i>
+                                                                </label>
+                                                                <p class="fs-12 mb-0">
+                                                                    {{ translate('Upload_your_main_brand_logo.') }}
+                                                                </p>
+                                                            </div>
+                                                            <div class="d-flex justify-content-center">
+                                                                <div
+                                                                        class="upload-file auto cmn_focus rounded-10 max-w-100">
+                                                                    <input type="file" name="header_logo"
+                                                                           class="upload-file__input"
+                                                                           accept=".png" tabindex="26"
+                                                                           data-max-upload-size="{{ readableUploadMaxFileSize('image') }}"
+                                                                            {{ $settings?->firstWhere('key_name', 'header_logo')?->value ? '' : 'required' }}
+                                                                    >
+                                                                    <span
+                                                                            class="edit-btn {{ $settings?->firstWhere('key_name', 'header_logo')?->value ? 'show' : '' }}">
+                                                                        <img
+                                                                                src="{{ dynamicAsset('public/assets/admin-module/img/svg/edit-circle.svg') }}"
+                                                                                alt="" class="svg">
+                                                                    </span>
+                                                                    <div
+                                                                            class="upload-file__img d-flex justify-content-center align-items-center ratio-3-1">
+                                                                        <div class="upload-file__textbox text-center">
+                                                                            <img width="34" height="34"
+                                                                                 src="{{ onErrorImage(
+                                                                                    $settings?->firstWhere('key_name', 'header_logo')?->value,
+                                                                                    dynamicStorage('storage/app/public/business') . '/' . $settings?->firstWhere('key_name', 'header_logo')?->value,
+                                                                                    dynamicAsset('public/assets/admin-module/img/svg/document-upload.svg'),
+                                                                                    'business/',
+                                                                                ) }}"
+                                                                                 alt="" class="svg">
+                                                                            <div
+                                                                                    class="mt-2 fw-medium fs-10 text-info {{ $settings?->firstWhere('key_name', 'header_logo')?->value ? 'd-none' : '' }}">
+                                                                                {{ translate('Add_Image') }}
+                                                                            </div>
+                                                                        </div>
+                                                                        <img class="upload-file__img__img"
+                                                                             loading="lazy"
+                                                                             style="display: none;" alt="">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="fs-12 mt-3">
+                                                                <span>{{ translate('Ratio') }} : <strong>3:1</strong></span>
                                                             </div>
                                                         </div>
                                                     </div>
 
-                                                    <p class="mx-auto">
-                                                        {{ translate('GIF, Jason Less Than 1MB') }}
-                                                        <strong>({{ translate('Ratio 1:1') }})</strong>
-                                                    </p>
+                                                </div>
+                                                <div class="col-lg-6 col-xl-3">
+                                                    <div
+                                                            class="image-upload-card bg-white card card-body px-4 py-3 h-100"
+                                                            id="favicon-card">
+                                                        <div class="text-center">
+                                                            <div class="mb-4">
+                                                                <label for="" class="fw-medium mb-2">
+                                                                    {{ translate('Website_Favicon') }}
+                                                                    <span class="text-danger">*</span>
+                                                                    <i class="bi bi-info-circle-fill text-primary cursor-pointer"
+                                                                       data-bs-toggle="tooltip"
+                                                                       title="{{translate('upload_a_small_icon_(usually_16×16_or_32×32_px)_that_appears_on_browser_tabs_and_bookmarks_for_brand_recognition.')}}"></i>
+                                                                </label>
+                                                                <p class="fs-12 mb-0">
+                                                                    {{ translate('displayed_in_the_browser_tab.') }}
+                                                                </p>
+                                                            </div>
+
+                                                            <div class="d-flex justify-content-center">
+                                                                <div
+                                                                        class="upload-file auto cmn_focus rounded-10 max-w-100">
+                                                                    <input type="file" name="favicon"
+                                                                           class="upload-file__input"
+                                                                           accept=".png" tabindex="27"
+                                                                           data-max-upload-size="{{ readableUploadMaxFileSize('image') }}"
+                                                                            {{ $settings?->firstWhere('key_name', 'favicon')?->value ? '' : 'required' }}>
+                                                                    <span
+                                                                            class="edit-btn {{ $settings?->firstWhere('key_name', 'favicon')?->value ? 'show' : '' }}">
+                                                                        <img
+                                                                                src="{{ dynamicAsset('public/assets/admin-module/img/svg/edit-circle.svg') }}"
+                                                                                alt="" class="svg">
+                                                                    </span>
+                                                                    <div
+                                                                            class="upload-file__img d-flex justify-content-center align-items-center">
+                                                                        <div class="upload-file__textbox text-center">
+                                                                            <img width="34" height="34"
+                                                                                 src="{{ onErrorImage(
+                                                                                    $settings?->firstWhere('key_name', 'favicon')?->value,
+                                                                                    dynamicStorage('storage/app/public/business') . '/' . $settings?->firstWhere('key_name', 'favicon')?->value,
+                                                                                    dynamicAsset('public/assets/admin-module/img/svg/document-upload.svg'),
+                                                                                    'business/',
+                                                                                ) }}"
+                                                                                 alt="" class="svg">
+                                                                            <div
+                                                                                    class="mt-2 fw-medium fs-10 text-info {{ $settings?->firstWhere('key_name', 'favicon')?->value ? 'd-none' : '' }}">
+                                                                                {{ translate('Add_Image') }}
+                                                                            </div>
+                                                                        </div>
+                                                                        <img class="upload-file__img__img"
+                                                                             loading="lazy"
+                                                                             style="display: none;" alt="">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="fs-12 mt-3">
+                                                                <span>{{ translate('Ratio') }} : <strong>1:1</strong></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                                <div class="col-lg-6 col-xl-3">
+                                                    <div
+                                                            class="image-upload-card bg-white card card-body px-4 py-3 h-100"
+                                                            id="footer-logo-card">
+                                                        <div class="text-center">
+                                                            <div class="mb-4">
+                                                                <label for="" class="fw-medium mb-2">
+                                                                    {{ translate('Website_Footer_logo') }}
+                                                                    <span class="text-danger">*</span>
+                                                                    <i class="bi bi-info-circle-fill text-primary cursor-pointer"
+                                                                       data-bs-toggle="tooltip"
+                                                                       title="{{translate('upload_the_logo_displayed_in_the_footer_area_of_your_website._usually_a_simplified_or_monochrome_version_of_your_main_logo.')}}"></i>
+                                                                </label>
+                                                                <p class="fs-12 mb-0">
+                                                                    {{ translate('Shown_at_website_bottom.') }}
+                                                                </p>
+                                                            </div>
+
+                                                            <div class="d-flex justify-content-center">
+                                                                <div
+                                                                        class="upload-file auto cmn_focus rounded-10 max-w-100">
+                                                                    <input type="file" name="footer_logo"
+                                                                           class="upload-file__input"
+                                                                           accept=".png" tabindex="28"
+                                                                           data-max-upload-size="{{ readableUploadMaxFileSize('image') }}"
+                                                                            {{ $settings?->firstWhere('key_name', 'footer_logo')?->value ? '' : 'required' }}
+                                                                    >
+                                                                    <span
+                                                                            class="edit-btn {{ $settings?->firstWhere('key_name', 'footer_logo')?->value ? 'show' : '' }}">
+                                                                        <img
+                                                                                src="{{ dynamicAsset('public/assets/admin-module/img/svg/edit-circle.svg') }}"
+                                                                                alt="" class="svg">
+                                                                    </span>
+
+                                                                    <div
+                                                                            class="upload-file__img d-flex justify-content-center align-items-center ratio-3-1">
+                                                                        <div class="upload-file__textbox text-center">
+                                                                            <img width="34" height="34"
+                                                                                 src="{{ onErrorImage(
+                                                                                    $settings?->firstWhere('key_name', 'footer_logo')?->value,
+                                                                                    dynamicStorage('storage/app/public/business') . '/' . $settings?->firstWhere('key_name', 'footer_logo')?->value,
+                                                                                    dynamicAsset('public/assets/admin-module/img/svg/document-upload.svg'),
+                                                                                    'business/',
+                                                                                ) }}"
+                                                                                 alt="" class="svg">
+                                                                            <div
+                                                                                    class="mt-2 fw-medium fs-10 text-info {{ $settings?->firstWhere('key_name', 'footer_logo')?->value ? 'd-none' : '' }}">
+                                                                                {{ translate('Add_Image') }}
+                                                                            </div>
+                                                                        </div>
+
+                                                                        <img class="upload-file__img__img"
+                                                                             loading="lazy"
+                                                                             style="display: none;" alt="">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="fs-12 mt-3">
+                                                                <span>{{ translate('Ratio') }} : <strong>3:1</strong></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                                <div class="col-lg-6 col-xl-3">
+                                                    <div
+                                                            class="image-upload-card bg-white card card-body px-4 py-3 h-100"
+                                                            id="preloader-card">
+                                                        <div class="text-center">
+                                                            <div class="mb-4">
+                                                                <label for="" class="fw-medium mb-2">
+                                                                    {{ translate('Loading_gif') }}
+                                                                    <span class="text-danger">*</span>
+                                                                    <i class="bi bi-info-circle-fill text-primary cursor-pointer"
+                                                                       data-bs-toggle="tooltip"
+                                                                       title="{{translate('upload_a_loading_animation_(gif_format)_that_will_appear_while_pages_or_ride_details_are_loading,_enhancing_user_experience.')}}"></i>
+                                                                </label>
+                                                                <p class="fs-12 mb-0">
+                                                                    {{ translate('During_loading_or_transitions.') }}
+                                                                </p>
+                                                            </div>
+
+                                                            <div class="d-flex justify-content-center">
+                                                                <div
+                                                                        class="upload-file auto cmn_focus rounded-10 max-w-100">
+                                                                    <input type="file" name="preloader"
+                                                                           class="upload-file__input" accept=".gif"
+                                                                           tabindex="29"
+                                                                           data-max-upload-size="{{ readableUploadMaxFileSize('image') }}"
+                                                                            {{ $settings?->firstWhere('key_name', 'preloader')?->value ? '' : 'required' }}
+                                                                    >
+                                                                    <span
+                                                                            class="edit-btn {{ $settings?->firstWhere('key_name', 'preloader')?->value ? 'show' : '' }}">
+                                                                        <img
+                                                                                src="{{ dynamicAsset('public/assets/admin-module/img/svg/edit-circle.svg') }}"
+                                                                                alt="" class="svg">
+                                                                    </span>
+                                                                    <div
+                                                                            class="upload-file__img d-flex justify-content-center align-items-center">
+                                                                        <div class="upload-file__textbox text-center">
+                                                                            <img width="34" height="34"
+                                                                                 src="{{ onErrorImage(
+                                                                                    $settings?->firstWhere('key_name', 'preloader')?->value,
+                                                                                    dynamicStorage('storage/app/public/business') . '/' . $settings?->firstWhere('key_name', 'preloader')?->value,
+                                                                                    dynamicAsset('public/assets/admin-module/img/svg/document-upload.svg'),
+                                                                                    'business/',
+                                                                                ) }}"
+                                                                                 alt="" class="svg">
+                                                                            <div
+                                                                                    class="mt-2 fw-medium fs-10 text-info {{ $settings?->firstWhere('key_name', 'preloader')?->value ? 'd-none' : '' }}">
+                                                                                {{ translate('Add_Image') }}
+                                                                            </div>
+                                                                        </div>
+                                                                        <img class="upload-file__img__img"
+                                                                             loading="lazy"
+                                                                             style="display: none;" alt="">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="fs-12 mt-3">
+                                                                <span>{{ translate('Ratio') }} : <strong>1:1</strong></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
                                                 </div>
                                             </div>
                                         </div>
@@ -771,136 +887,14 @@
                             </div>
                         </div>
                     </div>
-                    {{-- old image upload cards --}}
-                    {{-- <div class="col-md-6 col-xl-6">
-                        <div class="card h-100">
-                            <div class="card-header d-flex flex-wrap justify-content-between gap-2">
-                                <h5 class="mb-0 text-capitalize d-flex align-items-center gap-2">
-                                    <i class="bi bi-image"></i>
-                                    {{ translate('website_header_logo') }}
-                                    <i class="bi bi-info-circle-fill text-primary cursor-pointer" data-bs-toggle="tooltip"
-                                        data-bs-title="{{ translate('website_header_logo') }}"></i>
-                                </h5>
-                                <span class="badge badge-primary">{{ translate('3:1') }}</span>
-                            </div>
-                            <div class="card-body d-flex flex-column justify-content-around">
-                                <div class="d-flex flex-column justify-content-around gap-4">
-                                    <div class="d-flex justify-content-center">
-                                        <div class="upload-file auto">
-                                            <input type="file" name="footer_logo" class="upload-file__input"
-                                                accept=".png">
-                                            <span class="edit-btn">
-                                                <i class="bi bi-pencil-square text-primary"></i>
-                                            </span>
-                                            <div class="upload-file__img">
-                                                <img width="250" height="60" loading="lazy"
-                                                    src="{{ onErrorImage(
-                                                        $settings?->firstWhere('key_name', 'footer_logo')?->value,
-                                                        asset('storage/app/public/business') . '/' . $settings?->firstWhere('key_name', 'footer_logo')?->value,
-                                                        asset('public/assets/admin-module/img/media/banner-upload-file.png'),
-                                                        'business/',
-                                                    ) }}"
-                                                    alt="">
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <p class="opacity-75 mx-auto max-w220">
-                                        {{ translate('File Format - png Image Size - Maximum Size 5 MB.') }}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-xl-6">
-                        <div class="card h-100">
-                            <div class="card-header flex-wrap d-flex justify-content-between gap-2">
-                                <h5 class="mb-0 text-capitalize d-flex align-items-center gap-2">
-                                    <i class="bi bi-image"></i>
-                                    {{ translate('website_favicon') }}
-                                    <i class="bi bi-info-circle-fill text-primary cursor-pointer" data-bs-toggle="tooltip"
-                                        data-bs-title="{{ translate('website_favicon') }}"></i>
-                                </h5>
-                                <span class="badge badge-primary">1:1</span>
-                            </div>
-                            <div class="card-body d-flex flex-column justify-content-around">
-                                <div class="d-flex flex-column justify-content-around gap-4">
-                                    <div class="d-flex justify-content-center">
-                                        <div class="upload-file auto">
-                                            <input type="file" name="favicon" class="upload-file__input"
-                                                accept=".png">
-                                            <span class="edit-btn">
-                                                <i class="bi bi-pencil-square text-primary"></i>
-                                            </span>
-                                            <div class="upload-file__img">
-                                                <img width="64" height="64" loading="lazy"
-                                                    src="{{ onErrorImage(
-                                                        $settings?->firstWhere('key_name', 'favicon')?->value,
-                                                        asset('storage/app/public/business') . '/' . $settings?->firstWhere('key_name', 'favicon')?->value,
-                                                        asset('public/assets/admin-module/img/media/upload-file.png'),
-                                                        'business/',
-                                                    ) }}"
-                                                    alt="">
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <p class="opacity-75 mx-auto max-w220">
-                                        {{ translate('File Format - png Image Size - Maximum Size 5 MB.') }}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-xl-6">
-                        <div class="card h-100">
-                            <div class="card-header flex-wrap d-flex justify-content-between gap-2">
-                                <h5 class="mb-0 text-capitalize d-flex align-items-center gap-2">
-                                    <i class="bi bi-image"></i>
-                                    {{ translate('loading_gif') }}
-                                    <i class="bi bi-info-circle-fill text-primary cursor-pointer" data-bs-toggle="tooltip"
-                                        data-bs-title="{{ translate('loading_gif') }}"></i>
-                                </h5>
-                                <span class="badge badge-primary">1:1</span>
-                            </div>
-                            <div class="card-body d-flex flex-column justify-content-around">
-                                <div class="d-flex flex-column justify-content-around gap-4">
-                                    <div class="d-flex justify-content-center">
-                                        <div class="upload-file auto">
-                                            <input type="file" name="preloader" class="upload-file__input"
-                                                accept=".gif">
-                                            <span class="edit-btn">
-                                                <i class="bi bi-pencil-square text-primary"></i>
-                                            </span>
-                                            <div class="upload-file__img">
-                                                <img width="180" height="180" loading="lazy"
-                                                    src="{{ onErrorImage(
-                                                        $settings?->firstWhere('key_name', 'preloader')?->value,
-                                                        asset('storage/app/public/business') . '/' . $settings?->firstWhere('key_name', 'preloader')?->value,
-                                                        asset('public/assets/admin-module/img/media/upload-file.png'),
-                                                        'business/',
-                                                    ) }}"
-                                                    alt="">
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <p class="opacity-75 mx-auto max-w220">
-                                        {{ translate('File Format - gif Image Size - Maximum Size 5 MB.') }}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div> --}}
-                    {{-- old image upload cards end --}}
                 </div>
 
             </div>
             <div class="footer-sticky">
                 <div class="container-fluid">
-                    <div class="d-flex justify-content-end py-4">
-                        <button type="submit"
-                                class="btn btn-primary text-capitalize">{{ translate('save_information') }}</button>
+                    <div class="btn--container justify-content-end py-4">
+                        <button type="submit" class="btn btn-primary text-capitalize cmn_focus"
+                                tabindex="30">{{ translate('save_information') }}</button>
                     </div>
                 </div>
             </div>
@@ -938,12 +932,12 @@
                                     </div>
                                     <div class="col-sm-6 col-md-4">
                                         <div
-                                            class="d-flex justify-content-between align-items-center border rounded px-3 py-2">
+                                                class="d-flex justify-content-between align-items-center border rounded px-3 py-2">
                                             <div class="text-body">{{ translate('Maintenance Mode') }}</div>
                                             <label class="switcher ml-auto mb-0">
                                                 <input type="checkbox" class="switcher_input" name="maintenance_mode"
                                                        id="maintenance-mode-checkbox"
-                                                    {{ $maintenanceMode ? 'checked' : '' }}>
+                                                        {{ $maintenanceMode ? 'checked' : '' }}>
                                                 <span class="switcher_control"></span>
                                             </label>
                                         </div>
@@ -1136,7 +1130,7 @@
                         </div>
                         <div class="px-4">
                             <div class="btn--container justify-content-end">
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                                <button type="button" class="btn btn-secondary cmn_reset" data-dismiss="modal"
                                         id="cancelButton">{{ translate('Cancel') }}</button>
                                 <button type="{{ env('APP_MODE') != 'demo' ? 'submit' : 'button' }}"
                                         class="btn btn-primary call-demo">{{ translate('Save') }}</button>
@@ -1152,7 +1146,7 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/business-management/business-setup/index.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/map-bind-with-address.js') }}"></script>
 
     <script>
         "use strict";
@@ -1352,5 +1346,11 @@
                 }
             });
         });
+    </script>
+
+    <script>
+        "use strict";
+        initializePhoneInput("#business_contact_num", "#business_contact_num-hidden-element");
+        initializePhoneInput("#business_support_number", "#business_support_number-hidden-element");
     </script>
 @endpush

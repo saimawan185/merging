@@ -8,10 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\ChattingManagement\Repository\ChannelListRepositoryInterface;
-use Modules\ChattingManagement\Service\Interface\ChannelListServiceInterface;
+use Modules\ChattingManagement\Service\Interfaces\ChannelListServiceInterface;
 use Modules\TripManagement\Repository\Eloquent\TripRequestRepository;
 
-class ChannelListService extends BaseService implements Interface\ChannelListServiceInterface
+class ChannelListService extends BaseService implements Interfaces\ChannelListServiceInterface
 {
     protected $channelListRepository;
     protected $tripRequestRepository;

@@ -32,7 +32,7 @@
                                     </div>
                                 <div class="col-2 h-100">
                                     @if (is_null($request->is_approved))
-                                        <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                                        <button type="button" class="btn btn-primary cmn_focus" data-bs-toggle="modal"
                                                 data-bs-target="#exampleModal">
                                             {{translate('proceed')}}
                                         </button>
@@ -126,9 +126,9 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary"
+                        <button type="button" class="btn btn-secondary cmn_reset"
                                 data-bs-dismiss="modal">{{translate('close')}}</button>
-                        <button type="submit" class="btn btn-primary">{{translate('submit')}}</button>
+                        <button type="submit" class="btn btn-primary cmn_focus">{{translate('submit')}}</button>
                     </div>
                 </form>
             </div>

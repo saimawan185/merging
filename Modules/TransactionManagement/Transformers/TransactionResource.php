@@ -22,6 +22,7 @@ class TransactionResource extends JsonResource
             'debit' => $this->debit,
             'credit' => $this->credit,
             'balance' => $this->balance,
+            'added_bonus' => $this->added_bonus,
             'wallet_balance' => $this->wallet_balance,
             'pending_balance' => $this->pending_balance,
             'user_id' => $this->user_id,

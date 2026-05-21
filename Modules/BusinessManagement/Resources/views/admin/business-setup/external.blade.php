@@ -116,7 +116,7 @@
                                 <button type="reset"
                                         class="btn btn-secondary  text-capitalize">{{translate("Reset")}}</button>
                                 <button type="submit"
-                                        class="btn btn-primary text-capitalize">{{ translate('save_information') }}</button>
+                                        class="btn btn-primary text-capitalize cmn_focus">{{ translate('save_information') }}</button>
                             </div>
                         </form>
                     </div>
@@ -134,7 +134,7 @@
                             <div class="row g-3">
                                 <div class="col-md-4">
                                     <div class="">
-                                        <img src="{{asset('/public/assets/admin-module/img/how-it-works/Step-1.svg')}}"
+                                        <img src="{{dynamicAsset('public/assets/admin-module/img/how-it-works/Step-1.svg')}}"
                                              alt=""
                                              class="mb-20">
                                         <div class="how-it-count">
@@ -148,7 +148,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <div class="">
-                                        <img src="{{asset('/public/assets/admin-module/img/how-it-works/step-2.svg')}}"
+                                        <img src="{{dynamicAsset('public/assets/admin-module/img/how-it-works/step-2.svg')}}"
                                              alt=""
                                              class="mb-20">
                                         <div class="how-it-count">
@@ -170,7 +170,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <div class="">
-                                        <img src="{{asset('/public/assets/admin-module/img/how-it-works/step-2.svg')}}"
+                                        <img src="{{dynamicAsset('public/assets/admin-module/img/how-it-works/step-2.svg')}}"
                                              alt=""
                                              class="mb-20">
                                         <div class="how-it-count">

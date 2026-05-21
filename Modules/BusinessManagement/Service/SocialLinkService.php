@@ -4,7 +4,7 @@ namespace Modules\BusinessManagement\Service;
 
 use App\Service\BaseService;
 use Modules\BusinessManagement\Repository\SocialLinkRepositoryInterface;
-use Modules\BusinessManagement\Service\Interface\SocialLinkServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\SocialLinkServiceInterface;
 
 class SocialLinkService extends BaseService implements SocialLinkServiceInterface
 {

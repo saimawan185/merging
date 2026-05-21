@@ -6,10 +6,10 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Modules\UserManagement\Entities\User;
 use Modules\UserManagement\Entities\UserAccount;
 use Modules\TransactionManagement\Entities\Transaction;
-use Modules\UserManagement\Lib\LevelHistoryManagerTrait;
 use Modules\UserManagement\Lib\LevelUpdateCheckerTrait;
 
 trait TransactionTrait
@@ -40,6 +40,7 @@ trait TransactionTrait
         $adminTransaction1->balance = $adminAccount->payable_balance;
         $adminTransaction1->user_id = $adminUserId;
         $adminTransaction1->account = 'payable_balance';
+        $adminTransaction1->trx_type = 'Driver earnings added to admin payable balance';
         $adminTransaction1->save();
 
         //Admin transaction 2 ( + received balance)
@@ -50,6 +51,7 @@ trait TransactionTrait
         $adminTransaction2->balance = $adminAccount->received_balance;
         $adminTransaction2->user_id = $adminUserId;
         $adminTransaction2->account = 'received_balance';
+        $adminTransaction2->trx_type = 'Ride commission added to admin received balance';
         $adminTransaction2->save();
 
         //Admin account update for coupon amount
@@ -75,6 +77,7 @@ trait TransactionTrait
         $riderTransaction->balance = $riderAccount->receivable_balance;
         $riderTransaction->user_id = $trip->driver->id;
         $riderTransaction->account = 'receivable_balance';
+        $riderTransaction->trx_type = 'Ride earnings added to driver receivable balance';
         $riderTransaction->save();
 
         //Rider account update for coupon
@@ -118,6 +121,7 @@ trait TransactionTrait
         $riderTransaction1->balance = $riderAccount->received_balance;
         $riderTransaction1->user_id = $trip->driver->id;
         $riderTransaction1->account = 'received_balance';
+        $riderTransaction1->trx_type = 'Ride earnings added to the driver received balance';
         $riderTransaction1->save();
 
         //Rider account update transaction 2
@@ -129,6 +133,7 @@ trait TransactionTrait
         $riderTransaction2->user_id = $trip->driver->id;
         $riderTransaction2->account = 'payable_balance';
         $riderTransaction2->trx_ref_id = $riderTransaction1->id;
+        $riderTransaction2->trx_type = 'Ride commission added to the driver payable balance';
         $riderTransaction2->save();
 
         //Rider account update for coupon
@@ -155,6 +160,7 @@ trait TransactionTrait
         $adminTransaction->user_id = $adminUserId;
         $adminTransaction->account = 'receivable_balance';
         $adminTransaction->trx_ref_id = $riderTransaction2->id;
+        $adminTransaction->trx_type = 'Ride commission added to admin receivable balance';
         $adminTransaction->save();
 
         //Admin account update for coupon amount
@@ -189,6 +195,7 @@ trait TransactionTrait
         $riderTransaction1->balance = $riderAccount->received_balance;
         $riderTransaction1->user_id = $trip->driver->id;
         $riderTransaction1->account = 'received_balance';
+        $riderTransaction1->trx_type = 'Parcel return fee added to driver received balance';
         $riderTransaction1->save();
 
         $this->driverLevelUpdateChecker($trip->driver);
@@ -196,46 +203,46 @@ trait TransactionTrait
         DB::commit();
     }
 
-    public function driverParcelCancellationTransaction($trip): void
-    {
-
-        $adminUserId = User::where('user_type', ADMIN_USER_TYPES[0])->first()->id;
-        DB::beginTransaction();
-        $amount = $trip->cancellation_fee;
-
-        //Rider account update for reverse
-        $riderAccount = UserAccount::where('user_id', $trip->driver->id)->first();
-        $riderAccount->payable_balance += $amount;
-        $riderAccount->save();
-
-        //Rider account  update transaction 1 for reverse
-        $riderTransaction1 = new Transaction();
-        $riderTransaction1->attribute = 'driver_parcel_cancellation_fee';
-        $riderTransaction1->attribute_id = $trip->id;
-        $riderTransaction1->credit = $amount;
-        $riderTransaction1->balance = $riderAccount->payable_balance;
-        $riderTransaction1->user_id = $trip->driver->id;
-        $riderTransaction1->account = 'payable_balance';
-        $riderTransaction1->save();
-
-        //Admin account update for reverse
-        $adminAccount = UserAccount::where('user_id', $adminUserId)->first();
-        $adminAccount->receivable_balance += $amount;
-        $adminAccount->save();
-
-        //Admin transaction 1 for reverse
-        $adminTransaction = new Transaction();
-        $adminTransaction->attribute = 'driver_earning_reverse';
-        $adminTransaction->attribute_id = $trip->id;
-        $adminTransaction->credit = $amount;
-        $adminTransaction->balance = $adminAccount->receivable_balance;
-        $adminTransaction->user_id = $adminUserId;
-        $adminTransaction->account = 'receivable_balance';
-        $adminTransaction->trx_ref_id = $riderTransaction1->id;
-        $adminTransaction->save();
-        DB::commit();
-
-    }
+//    public function driverParcelCancellationTransaction($trip): void
+//    {
+//
+//        $adminUserId = User::where('user_type', ADMIN_USER_TYPES[0])->first()->id;
+//        DB::beginTransaction();
+//        $amount = $trip->cancellation_fee;
+//
+//        //Rider account update for reverse
+//        $riderAccount = UserAccount::where('user_id', $trip->driver->id)->first();
+//        $riderAccount->payable_balance += $amount;
+//        $riderAccount->save();
+//
+//        //Rider account  update transaction 1 for reverse
+//        $riderTransaction1 = new Transaction();
+//        $riderTransaction1->attribute = 'driver_parcel_cancellation_fee';
+//        $riderTransaction1->attribute_id = $trip->id;
+//        $riderTransaction1->credit = $amount;
+//        $riderTransaction1->balance = $riderAccount->payable_balance;
+//        $riderTransaction1->user_id = $trip->driver->id;
+//        $riderTransaction1->account = 'payable_balance';
+//        $riderTransaction1->save();
+//
+//        //Admin account update for reverse
+//        $adminAccount = UserAccount::where('user_id', $adminUserId)->first();
+//        $adminAccount->receivable_balance += $amount;
+//        $adminAccount->save();
+//
+//        //Admin transaction 1 for reverse
+//        $adminTransaction = new Transaction();
+//        $adminTransaction->attribute = 'driver_earning_reverse';
+//        $adminTransaction->attribute_id = $trip->id;
+//        $adminTransaction->credit = $amount;
+//        $adminTransaction->balance = $adminAccount->receivable_balance;
+//        $adminTransaction->user_id = $adminUserId;
+//        $adminTransaction->account = 'receivable_balance';
+//        $adminTransaction->trx_ref_id = $riderTransaction1->id;
+//        $adminTransaction->save();
+//        DB::commit();
+//
+//    }
 
     public function senderCashPaymentDriverParcelCancelReverseTransaction($trip): void
     {
@@ -257,6 +264,7 @@ trait TransactionTrait
         $riderTransaction1->balance = $riderAccount->received_balance;
         $riderTransaction1->user_id = $trip->driver->id;
         $riderTransaction1->account = 'received_balance';
+        $riderTransaction1->trx_type = 'Parcel delivery earnings deducted from driver received balance for cancellation';
         $riderTransaction1->save();
 
         //Rider account update transaction 2 for reverse
@@ -268,6 +276,7 @@ trait TransactionTrait
         $riderTransaction2->user_id = $trip->driver->id;
         $riderTransaction2->account = 'payable_balance';
         $riderTransaction2->trx_ref_id = $riderTransaction1->id;
+        $riderTransaction2->trx_type = 'Parcel delivery earnings added to driver payable balance';
         $riderTransaction2->save();
 
         //Rider account update for coupon reverse
@@ -294,6 +303,7 @@ trait TransactionTrait
         $adminTransaction->user_id = $adminUserId;
         $adminTransaction->account = 'receivable_balance';
         $adminTransaction->trx_ref_id = $riderTransaction2->id;
+        $adminTransaction->trx_type = 'Ride earnings added to admin receivable balance';
         $adminTransaction->save();
 
         //Admin account update for coupon amount reverse
@@ -319,6 +329,7 @@ trait TransactionTrait
         $customerTransaction->balance = $customerAccount->wallet_balance;
         $customerTransaction->user_id = $trip->customer->id;
         $customerTransaction->account = 'wallet_balance';
+        $customerTransaction->trx_type = 'Delivery charge refunded to customer wallet due to parcel cancellation';
         $customerTransaction->save();
         DB::commit();
 
@@ -343,6 +354,7 @@ trait TransactionTrait
         $customerTransaction->balance = $customerAccount->wallet_balance;
         $customerTransaction->user_id = $trip->customer->id;
         $customerTransaction->account = 'wallet_balance';
+        $customerTransaction->trx_type = 'Delivery charge refunded to customer wallet due to parcel cancellation';
         $customerTransaction->save();
 
         //Admin account update (payable and wallet balance +)
@@ -358,6 +370,7 @@ trait TransactionTrait
         $adminTransaction1->balance = $adminAccount->payable_balance;
         $adminTransaction1->user_id = $adminUserId;
         $adminTransaction1->account = 'payable_balance';
+        $adminTransaction1->trx_type = 'Parcel delivery earnings deducted from admin payable balance for cancellation';
         $adminTransaction1->save();
 
         //Admin account update for coupon amount
@@ -383,6 +396,7 @@ trait TransactionTrait
         $riderTransaction->balance = $riderAccount->receivable_balance;
         $riderTransaction->user_id = $trip->driver->id;
         $riderTransaction->account = 'receivable_balance';
+        $riderTransaction->trx_type = 'Parcel delivery earnings deducted from driver receivable balance for cancellation';
         $riderTransaction->save();
 
         //Rider account update for coupon
@@ -417,6 +431,7 @@ trait TransactionTrait
         $customerTransaction->balance = $customerAccount->wallet_balance;
         $customerTransaction->user_id = $trip->customer->id;
         $customerTransaction->account = 'wallet_balance';
+        $customerTransaction->trx_type = 'Delivery charge refunded to customer wallet for parcel cancellation';
         $customerTransaction->save();
 
         //Admin account update (payable and wallet balance +)
@@ -433,6 +448,7 @@ trait TransactionTrait
         $adminTransaction1->user_id = $adminUserId;
         $adminTransaction1->account = 'payable_balance';
         $adminTransaction1->trx_ref_id = $customerTransaction->id;
+        $adminTransaction1->trx_type = 'Parcel delivery earnings deducted from admin payable balance';
         $adminTransaction1->save();
 
         //Admin account update for coupon amount
@@ -458,6 +474,7 @@ trait TransactionTrait
         $riderTransaction->balance = $riderAccount->receivable_balance;
         $riderTransaction->user_id = $trip->driver->id;
         $riderTransaction->account = 'receivable_balance';
+        $riderTransaction->trx_type = 'Parcel delivery earnings deducted from driver receivable balance';
         $riderTransaction->save();
 
         //Rider account update for coupon
@@ -494,6 +511,7 @@ trait TransactionTrait
         $customerTransaction->balance = $customerAccount->wallet_balance;
         $customerTransaction->user_id = $trip->customer->id;
         $customerTransaction->account = 'wallet_balance';
+        $customerTransaction->trx_type = 'Trip amount deducted from customer wallet';
         $customerTransaction->save();
 
         //Admin account update (payable and wallet balance +)
@@ -511,6 +529,7 @@ trait TransactionTrait
         $adminTransaction1->user_id = $adminUserId;
         $adminTransaction1->account = 'payable_balance';
         $adminTransaction1->trx_ref_id = $customerTransaction->id;
+        $adminTransaction1->trx_type = 'Trip earnings deducted from admin payable balance';
         $adminTransaction1->save();
 
         //Admin transaction 2 ( + received balance)
@@ -522,6 +541,7 @@ trait TransactionTrait
         $adminTransaction2->user_id = $adminUserId;
         $adminTransaction2->account = 'received_balance';
         $adminTransaction2->trx_ref_id = $customerTransaction->id;
+        $adminTransaction2->trx_type = 'Trip commission added to admin received balance';
         $adminTransaction2->save();
 
         //Admin account update for coupon amount
@@ -547,6 +567,7 @@ trait TransactionTrait
         $riderTransaction->balance = $riderAccount->receivable_balance;
         $riderTransaction->user_id = $trip->driver->id;
         $riderTransaction->account = 'receivable_balance';
+        $riderTransaction->trx_type = 'Trip earnings added to driver receivable balance';
         $riderTransaction->save();
 
         //Rider account update for coupon
@@ -580,6 +601,7 @@ trait TransactionTrait
         $adminTransactionForCoupon->user_id = $adminUserId;
         $adminTransactionForCoupon->transaction_type = COUPON;
         $adminTransactionForCoupon->account = 'payable_balance';
+        $adminTransactionForCoupon->trx_type = 'Coupon discount added to admin payable balance';
         $adminTransactionForCoupon->save();
     }
 
@@ -598,6 +620,7 @@ trait TransactionTrait
         $adminTransactionForDiscount->user_id = $adminUserId;
         $adminTransactionForDiscount->transaction_type = DISCOUNT;
         $adminTransactionForDiscount->account = 'payable_balance';
+        $adminTransactionForDiscount->trx_type = 'Trip discount added to admin payable balance';
         $adminTransactionForDiscount->save();
     }
 
@@ -616,6 +639,7 @@ trait TransactionTrait
         $riderTransactionForCoupon->user_id = $trip->driver->id;
         $riderTransactionForCoupon->transaction_type = COUPON;
         $riderTransactionForCoupon->account = 'receivable_balance';
+        $riderTransactionForCoupon->trx_type = 'Coupon discount added to driver receivable balance';
         $riderTransactionForCoupon->save();
     }
 
@@ -634,6 +658,7 @@ trait TransactionTrait
         $riderTransactionForDiscount->user_id = $trip->driver->id;
         $riderTransactionForDiscount->transaction_type = DISCOUNT;
         $riderTransactionForDiscount->account = 'receivable_balance';
+        $riderTransactionForDiscount->trx_type = 'Trip discount added to driver receivable balance.';
         $riderTransactionForDiscount->save();
     }
 
@@ -652,6 +677,7 @@ trait TransactionTrait
         $adminTransactionForCoupon->user_id = $adminUserId;
         $adminTransactionForCoupon->transaction_type = COUPON;
         $adminTransactionForCoupon->account = 'payable_balance';
+        $adminTransactionForCoupon->trx_type = 'Coupon discount deducted from admin payable balance for cancellation';
         $adminTransactionForCoupon->save();
     }
 
@@ -670,6 +696,7 @@ trait TransactionTrait
         $adminTransactionForDiscount->user_id = $adminUserId;
         $adminTransactionForDiscount->transaction_type = DISCOUNT;
         $adminTransactionForDiscount->account = 'payable_balance';
+        $adminTransactionForDiscount->trx_type = 'Discount deducted from admin payable balance for cancellation';
         $adminTransactionForDiscount->save();
     }
 
@@ -688,6 +715,7 @@ trait TransactionTrait
         $riderTransactionForCoupon->user_id = $trip->driver->id;
         $riderTransactionForCoupon->transaction_type = COUPON;
         $riderTransactionForCoupon->account = 'receivable_balance';
+        $riderTransactionForCoupon->trx_type = 'Coupon discount deducted from driver receivable balance for cancellation';
         $riderTransactionForCoupon->save();
     }
 
@@ -706,6 +734,7 @@ trait TransactionTrait
         $riderTransactionForDiscount->user_id = $trip->driver->id;
         $riderTransactionForDiscount->transaction_type = DISCOUNT;
         $riderTransactionForDiscount->account = 'receivable_balance';
+        $riderTransactionForDiscount->trx_type = 'Trip discount deducted from driver receivable balance for cancellation';
         $riderTransactionForDiscount->save();
     }
 
@@ -725,6 +754,7 @@ trait TransactionTrait
 //        $primary_transaction->wallet_balance = $customer->wallet_balance;
         $primary_transaction->user_id = $user->id;
         $primary_transaction->account = 'wallet_balance';
+        $primary_transaction->trx_type = 'Points converted to wallet balance added to customer account';
         $primary_transaction->save();
 
         DB::commit();
@@ -748,6 +778,7 @@ trait TransactionTrait
 //        $primary_transaction->wallet_balance = $customer->wallet_balance;
         $primary_transaction->user_id = $user->id;
         $primary_transaction->account = 'receivable_balance';
+        $primary_transaction->trx_type = 'Points converted to driver receivable balance';
         $primary_transaction->save();
 
         DB::commit();
@@ -783,6 +814,7 @@ trait TransactionTrait
         $first_trx->balance = $driver->pending_balance;
         $first_trx->user_id = $user->id;
         $first_trx->account = 'pending_withdraw_balance';
+        $first_trx->trx_type = 'Requested withdrawal added to driver pending balance';
         $first_trx->save();
 
 
@@ -796,6 +828,7 @@ trait TransactionTrait
         $driver_transaction->user_id = $user->id;
         $driver_transaction->account = 'payable_balance';
         $driver_transaction->trx_ref_id = $first_trx->id;
+        $driver_transaction->trx_type = 'Amount deducted from payable balance after withdrawal';
         $driver_transaction->save();
         //Admin transaction (credit)
         $admin_transaction = new Transaction();
@@ -805,6 +838,7 @@ trait TransactionTrait
         $admin_transaction->user_id = $adminUserId;
         $admin_transaction->account = 'received_balance';
         $admin_transaction->trx_ref_id = $driver_transaction->id;
+        $admin_transaction->trx_type = 'Amount added to admin received balance';
         $admin_transaction->save();
         //Admin transaction 2 (debit)
         $admin_transaction_2 = new Transaction();
@@ -814,6 +848,7 @@ trait TransactionTrait
         $admin_transaction_2->user_id = $adminUserId;
         $admin_transaction_2->account = 'receivable_balance';
         $admin_transaction_2->trx_ref_id = $driver_transaction->id;
+        $admin_transaction_2->trx_type = 'Payable amount deducted from driver receivable balance';
         $admin_transaction_2->save();
 
         DB::commit();
@@ -838,6 +873,7 @@ trait TransactionTrait
         $second_trx->balance = $driver->pending_balance;
         $second_trx->user_id = $user->id;
         $second_trx->account = 'pending_withdraw_balance';
+        $second_trx->trx_type = 'Requested withdrawal added to driver pending withdraw balance account';
         $second_trx->save();
         DB::commit();
 
@@ -861,6 +897,7 @@ trait TransactionTrait
             $second_trx->balance = $driver->pending_balance;
             $second_trx->user_id = $user->id;
             $second_trx->account = 'withdraw_balance_reverse';
+            $second_trx->trx_type = 'Requested withdrawal deducted from driver withdraw balance reverse account';
             $second_trx->save();
         } elseif ($attribute->status == SETTLED) {
             $driver->total_withdrawn -= $amount;
@@ -875,6 +912,7 @@ trait TransactionTrait
             $second_trx->balance = $driver->pending_balance;
             $second_trx->user_id = $user->id;
             $second_trx->account = 'withdraw_balance_reverse';
+            $second_trx->trx_type = 'Requested withdrawal deducted from driver withdraw balance reverse account';
             $second_trx->save();
 
 
@@ -893,6 +931,7 @@ trait TransactionTrait
             $third_trx->user_id = $admin->id;
             $third_trx->account = 'withdraw_balance_reverse';
             $third_trx->trx_ref_id = $second_trx->id;
+            $third_trx->trx_type = 'Requested withdrawal added to admin withdraw balance reverse account';
             $third_trx->save();
         }
 
@@ -916,6 +955,7 @@ trait TransactionTrait
         $second_trx->balance = $driver->pending_balance;
         $second_trx->user_id = $user->id;
         $second_trx->account = 'withdraw_balance_rejected';
+        $second_trx->trx_type = 'Withdrawal deducted from driver withdraw balance rejected account';
         $second_trx->save();
 
         DB::commit();
@@ -939,6 +979,7 @@ trait TransactionTrait
         $second_trx->balance = $customer->total_withdrawn;
         $second_trx->user_id = $user->id;
         $second_trx->account = 'received_withdraw_balance';
+        $second_trx->trx_type = 'Withdrawal added to driver received withdraw balance account';
         $second_trx->save();
 
 
@@ -957,6 +998,7 @@ trait TransactionTrait
         $third_trx->user_id = $admin->id;
         $third_trx->account = 'withdraw_balance_paid';
         $third_trx->trx_ref_id = $second_trx->id;
+        $third_trx->trx_type = 'Requested withdrawal deducted from admin withdraw balance paid account';
         $third_trx->save();
 
         DB::commit();
@@ -980,6 +1022,7 @@ trait TransactionTrait
         $primary_transaction->balance = $customer->wallet_balance;
         $primary_transaction->user_id = $user->id;
         $primary_transaction->account = 'wallet_balance';
+        $primary_transaction->trx_type = 'Level-up reward added to customer wallet';
         $primary_transaction->save();
 
         DB::commit();
@@ -1000,6 +1043,7 @@ trait TransactionTrait
         $primary_transaction->balance = $driver->receivable_balance;
         $primary_transaction->user_id = $user->id;
         $primary_transaction->account = 'receivable_balance';
+        $primary_transaction->trx_type = 'Level-up reward added to driver receivable balance';
         $primary_transaction->save();
 
         DB::commit();
@@ -1022,6 +1066,7 @@ trait TransactionTrait
         $primary_transaction->balance = $customer->wallet_balance;
         $primary_transaction->user_id = $user->id;
         $primary_transaction->account = 'wallet_balance';
+        $primary_transaction->trx_type = 'Referral earnings added to customer wallet';
         $primary_transaction->save();
 
         DB::commit();
@@ -1042,13 +1087,14 @@ trait TransactionTrait
         $primary_transaction->balance = $driver->receivable_balance;
         $primary_transaction->user_id = $user->id;
         $primary_transaction->account = 'receivable_balance';
+        $primary_transaction->trx_type = 'Referral earnings added to driver receivable account';
         $primary_transaction->save();
         DB::commit();
     }
 
     #end referral earning transaction
 
-    public function collectCashWithoutAdjustTransaction($user, $amount)
+    public function collectCashWithoutAdjustTransaction($user, $amount, $platform = null)
     {
         DB::beginTransaction();
 
@@ -1063,6 +1109,7 @@ trait TransactionTrait
         $driverAccount_transaction->balance = $driverAccount->payable_balance;
         $driverAccount_transaction->user_id = $user->id;
         $driverAccount_transaction->account = 'payable_balance';
+        $driverAccount_transaction->trx_type = 'Cash collected by admin deducted from driver payable balance';
         $driverAccount_transaction->save();
 
         //Admin account update
@@ -1076,23 +1123,25 @@ trait TransactionTrait
         $admin_transaction = new Transaction();
         $admin_transaction->attribute = 'admin_cash_collect';
         $admin_transaction->credit = $amount;
-        $admin_transaction->balance = $driverAccount->received_balance;
+        $admin_transaction->balance = $account->received_balance;
         $admin_transaction->user_id = $adminUserId;
         $admin_transaction->account = 'received_balance';
         $admin_transaction->trx_ref_id = $driverAccount_transaction->id;
+        $admin_transaction->trx_type = 'Collected cash added to admin received balance';
         $admin_transaction->save();
-        $push = getNotification('admin_collected_cash');
+        $push = ($platform == 'api') ? getNotification('digital_payment_successful') : getNotification('admin_collected_cash');
         sendDeviceNotification(fcm_token: $user->fcm_token,
-            title: translate($push['title']),
-            description: translate($push['description']),
+            title: translate(key: $push['title'], locale: $user?->current_language_key),
+            description: textVariableDataFormat(value: $push['description'], paidAmount: getCurrencyFormat($amount), locale: $user?->current_language_key),
             status: $push['status'],
+            notification_type: 'fund',
             action: $push['action'],
             user_id: $user->id,
         );
         DB::commit();
     }
 
-    public function collectCashWithAdjustTransaction($user, $amount)
+    public function collectCashWithAdjustTransaction($user, $amount, $platform = null)
     {
         DB::beginTransaction();
         //Driver account update
@@ -1120,6 +1169,7 @@ trait TransactionTrait
         $driverAccount_transaction->balance = $driverAccount->payable_balance;
         $driverAccount_transaction->user_id = $user->id;
         $driverAccount_transaction->account = 'payable_balance';
+        $driverAccount_transaction->trx_type = 'Collected cash by admin deducted from driver payable balance';
         $driverAccount_transaction->save();
 
         //Admin transaction (credit)
@@ -1130,6 +1180,7 @@ trait TransactionTrait
         $admin_transaction->user_id = $adminUserId;
         $admin_transaction->account = 'received_balance';
         $admin_transaction->trx_ref_id = $driverAccount_transaction->id;
+        $admin_transaction->trx_type = 'Collected cash by admin added to admin received balance';
         $admin_transaction->save();
 
         //Admin transaction 2 (debit)
@@ -1140,6 +1191,7 @@ trait TransactionTrait
         $admin_transaction_2->user_id = $adminUserId;
         $admin_transaction_2->account = 'receivable_balance';
         $admin_transaction_2->trx_ref_id = $driverAccount_transaction->id;
+        $admin_transaction_2->trx_type = 'Collected cash deducted from admin receivable balance';
         $admin_transaction_2->save();
 
         #Adjustment transaction
@@ -1152,6 +1204,7 @@ trait TransactionTrait
         $third_trx->user_id = $user->id;
         $third_trx->account = 'payable_balance';
         $third_trx->trx_ref_id = $driverAccount_transaction->id;
+        $third_trx->trx_type = 'Receivable amount deducted from admin payable balance';
         $third_trx->save();
 
         //Driver transaction (debit)
@@ -1162,6 +1215,7 @@ trait TransactionTrait
         $driverAccount_transaction2->user_id = $user->id;
         $driverAccount_transaction2->account = 'receivable_balance';
         $driverAccount_transaction2->trx_ref_id = $third_trx->id;
+        $driverAccount_transaction2->trx_type = 'Receivable amount deducted from driver receivable balance';
         $driverAccount_transaction2->save();
 
         $driverAccount_transaction3 = new Transaction();
@@ -1171,13 +1225,15 @@ trait TransactionTrait
         $driverAccount_transaction3->user_id = $user->id;
         $driverAccount_transaction3->account = 'received_balance';
         $driverAccount_transaction3->trx_ref_id = $third_trx->id;
+        $driverAccount_transaction3->trx_type = 'Receivable amount added to driver received balance';
         $driverAccount_transaction3->save();
 
-        $push = getNotification('admin_collected_cash');
+        $push = ($platform == 'api') ? getNotification('digital_payment_successful') : getNotification('admin_collected_cash');
         sendDeviceNotification(fcm_token: $user->fcm_token,
-            title: translate($push['title']),
-            description: translate($push['description']),
+            title: translate(key: $push['title'], locale: $user?->current_language_key),
+            description: textVariableDataFormat(value: $push['description'], paidAmount: getCurrencyFormat($receivableAmount), locale: $user?->current_language_key),
             status: $push['status'],
+            notification_type: 'fund',
             action: $push['action'],
             user_id: $user->id,
         );
@@ -1187,16 +1243,9 @@ trait TransactionTrait
     public function returnTimeExceedFeeTransaction($trip)
     {
         $parcelReturnTimeFeeStatus = businessConfig('parcel_return_time_fee_status', PARCEL_SETTINGS)?->value ?? false;
-        $time = (int)businessConfig('return_time_for_driver', PARCEL_SETTINGS)?->value;
-        $timeType = businessConfig('return_time_type_for_driver', PARCEL_SETTINGS)?->value;
         if ($parcelReturnTimeFeeStatus) {
-            if ($timeType === 'hour') {
-                $cancelledTime = Carbon::parse($trip?->tripStatus?->cancelled)->addHours($time);
-            } else {
-                $cancelledTime = Carbon::parse($trip?->tripStatus?->cancelled)->addDays($time);
-            }
             $returnTimeExceedFee = (double)businessConfig('return_fee_for_driver_time_exceed', PARCEL_SETTINGS)?->value ?? 0;
-            if ($cancelledTime->lessThan(Carbon::now()) && $returnTimeExceedFee > 0) {
+            if ((Carbon::parse($trip->return_time))->lessThan(Carbon::now()) && $returnTimeExceedFee > 0) {
                 $adminUserId = User::where('user_type', ADMIN_USER_TYPES[0])->first()->id;
                 DB::beginTransaction();
 
@@ -1213,6 +1262,7 @@ trait TransactionTrait
                 $riderTransaction1->balance = $riderAccount->payable_balance;
                 $riderTransaction1->user_id = $trip->driver->id;
                 $riderTransaction1->account = 'payable_balance';
+                $riderTransaction1->trx_type = 'Return time exceed fee deducted from driver receivable balance';
                 $riderTransaction1->save();
 
                 //Admin account update
@@ -1229,6 +1279,7 @@ trait TransactionTrait
                 $adminTransaction->user_id = $adminUserId;
                 $adminTransaction->account = 'receivable_balance';
                 $adminTransaction->trx_ref_id = $riderTransaction1->id;
+                $adminTransaction->trx_type= 'Return time exceed fee added to admin receivable balance';
                 $adminTransaction->save();
                 DB::commit();
             }
@@ -1251,6 +1302,7 @@ trait TransactionTrait
         $riderTransaction->balance = $riderAccount->payable_balance;
         $riderTransaction->user_id = $trip->driver->id;
         $riderTransaction->account = 'payable_balance';
+        $riderTransaction->trx_type = 'Refunded amount added to driver payable balance';
         $riderTransaction->save();
 
         //Admin account update (receivable_balance +)
@@ -1269,6 +1321,7 @@ trait TransactionTrait
         $adminTransaction1->user_id = $adminUserId;
         $adminTransaction1->account = 'received_balance';
         $adminTransaction1->trx_ref_id = $riderTransaction->id;
+        $adminTransaction1->trx_type = 'Refund amount added to admin receivable balance';
         $adminTransaction1->save();
 
 //        //Admin transaction 2 ( + receiveable balance)
@@ -1301,6 +1354,7 @@ trait TransactionTrait
         $customerTransaction->balance = $customerAccount->wallet_balance;
         $customerTransaction->user_id = $trip->customer->id;
         $customerTransaction->account = 'wallet_balance';
+        $customerTransaction->trx_type = 'Refund amount added to customer wallet balance';
         $customerTransaction->save();
 
         //Admin account update (payable and wallet balance +)
@@ -1317,7 +1371,61 @@ trait TransactionTrait
         $adminTransaction1->user_id = $adminUserId;
         $adminTransaction1->account = 'payable_balance';
         $adminTransaction1->trx_ref_id = $customerTransaction->id;
+        $adminTransaction1->trx_type = 'Refund amount deducted from admin payable balance';
         $adminTransaction1->save();
         DB::commit();
     }
+
+    public function addWalletFundDigitally($customer, array $data, $attribute)
+    {
+        $addedBonus = $data['added_bonus'] ?? 0;
+
+        $baseTransaction = [
+            'id' => Str::uuid(),
+            'balance' => $customer->wallet_balance - $addedBonus,
+            'attribute' => $attribute,
+            'account' => 'wallet_balance',
+            'credit' => $data['amount'],
+            'added_bonus' => $addedBonus,
+            'user_id' => $customer->user_id,
+            'reference' => $data['reference'] ?? null,
+            'trx_type' => 'Amount added to customer wallet balance',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+
+        DB::transaction(function () use ($baseTransaction, $customer, $addedBonus, $data) {
+            $mainTransaction = Transaction::create($baseTransaction);
+
+            if ($addedBonus > 0) {
+                Transaction::create([
+                    'id' => Str::uuid(),
+                    'balance' => $customer->wallet_balance,
+                    'attribute' => 'wallet_bonus',
+                    'account' => 'wallet_balance',
+                    'credit' => $addedBonus,
+                    'added_bonus' => 0,
+                    'user_id' => $customer->user_id,
+                    'reference' => $data['reference'] ?? null,
+                    'trx_ref_id' => $mainTransaction->id,
+                    'trx_type' => 'Bonus for transaction: ' . $mainTransaction->id . ' added to wallet balance',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        });
+
+        $push = getNotification('fund_added_digitally');
+        sendDeviceNotification(fcm_token: $customer->user->fcm_token,
+            title: translate(key: $push['title'], locale: $customer->user?->current_language_key),
+            description: textVariableDataFormat(value: $push['description'], paidAmount: set_currency_symbol($data['amount']), bonusAmount: set_currency_symbol($addedBonus), totalAmount: set_currency_symbol($data['amount'] + $addedBonus), locale: $customer->user?->current_language_key),
+            status: $push['status'],
+            notification_type: 'fund',
+            action: $push['action'],
+            user_id: $customer->user->id,
+        );
+
+        return true;
+    }
+
 }

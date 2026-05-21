@@ -9,11 +9,12 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 use Modules\BusinessManagement\Http\Requests\EmailSettingSetupStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\GoogleMapSetupStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\RecaptchaSetupStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
 
 class ThirdPartyController extends BaseController
 {
@@ -37,7 +38,6 @@ class ThirdPartyController extends BaseController
         $this->authorize('business_view');
         $attributes = ['key_name' => EMAIL_CONFIG,
             'settings_type' => EMAIL_CONFIG];
-
         $setting = $this->businessSettingService->findOneBy(criteria: $attributes)?->value;
 
         return view('businessmanagement::admin.configuration.email-config', compact('setting'));
@@ -91,4 +91,5 @@ class ThirdPartyController extends BaseController
         Toastr::success(CONFIGURATION_UPDATE_200['message']);
         return back();
     }
+
 }

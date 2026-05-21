@@ -5,7 +5,7 @@ namespace Modules\UserManagement\Service;
 
 use App\Service\BaseService;
 use Modules\UserManagement\Repository\UserLastLocationRepositoryInterface;
-use Modules\UserManagement\Service\Interface\UserLastLocationServiceInterface;
+use Modules\UserManagement\Service\Interfaces\UserLastLocationServiceInterface;
 
 class UserLastLocationService extends BaseService implements UserLastLocationServiceInterface
 {

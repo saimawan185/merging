@@ -14,7 +14,7 @@ class FirebasePushNotificationsPlaceholders implements Rule
         $this->requiredPlaceholders = $requiredPlaceholders;
     }
 
-    public function passes($attribute, $value)
+    public function passes($attribute, $value): bool
     {
         $this->attribute = $attribute;
         foreach ($this->requiredPlaceholders as $placeholder) {
@@ -25,9 +25,17 @@ class FirebasePushNotificationsPlaceholders implements Rule
         return true;
     }
 
-    public function message()
+    public function message(): array
     {
-        $notificationKey = explode('.', $this->attribute)[1];
-        return 'The value of ' .translate($notificationKey) .' must contain the placeholders: ' . implode(', ', array_map(fn($p): string => "{{$p}}", $this->requiredPlaceholders)) . '.';
+        $notificationKey = ucwords(str_replace('_', ' ', explode('.', $this->attribute)[1]));
+        $words = explode(' ', $notificationKey);
+        if (count($words) > 1) {
+            $notificationKey = $words[0] . ' - ' . implode(' ', array_slice($words, 1));
+        }
+
+        return [
+            'notificationKey' => $notificationKey,
+            'placeHolders' => implode(', ', array_map(fn($p): string => "{{$p}}", $this->requiredPlaceholders))
+        ];
     }
 }

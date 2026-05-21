@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Http\Request;
-use Modules\TripManagement\Service\Interface\TripRequestServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestServiceInterface;
 
 class ParcelTrackingController extends BaseController
 {

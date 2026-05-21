@@ -3,7 +3,7 @@
 @section('title', translate($type ?? 'about_us'))
 
 @push('css_or_js')
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/plugins/summernote/summernote-lite.min.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/plugins/summernote/summernote-lite.min.css') }}"/>
 @endpush
 
 @section('content')
@@ -16,6 +16,9 @@
             <form action="{{ route('admin.business.pages-media.business-page.update') }}" id="business_pages_form"
                   method="post" enctype="multipart/form-data">
                 @csrf
+                @php
+                    $maxSize = readableUploadMaxFileSize('image');
+                @endphp
                 <div class="mb-3">
                     <ul class="nav d-inline-flex nav--tabs p-1 rounded bg-white">
                         <li class="nav-item">
@@ -75,23 +78,22 @@
                                     <div class="d-flex flex-column align-items-center gap-3">
                                         <div class="upload-file">
 
-                                            <input type="file" name="image" class="upload-file__input {{$data?->value['image'] ? "d-none":""}}" accept=".png">
+                                            <input type="file" name="image" class="upload-file__input {{$data?->value['image'] ? "d-none":""}}" accept="{{ IMAGE_ACCEPTED_EXTENSIONS }}" data-max-upload-size="{{ $maxSize }}">
                                             <span class="edit-btn {{$data?->value['image'] ? "":"d-none"}}">
                                                 <i class="bi bi-pencil-square text-primary"></i>
                                             </span>
-                                            <div class="upload-file__img upload-file__img_banner">
+                                            <div class="upload-file__img border-light-mode rounded-10 upload-file__img_banner">
                                                 <img src="{{ onErrorImage(
                                                     $data?->value['image'],
-                                                    asset('storage/app/public/business/pages') . '/' . $data?->value['image'],
-                                                    asset('public/assets/admin-module/img/media/banner-upload-file.png'),
+                                                    dynamicStorage('storage/app/public/business/pages') . '/' . $data?->value['image'],
+                                                    dynamicAsset('public/assets/admin-module/img/media/banner-upload-file.png'),
                                                     'business/pages/',
                                                 ) }}"
                                                      alt="">
                                             </div>
                                         </div>
                                         <p class="opacity-75 max-w220 mx-auto">
-                                            {{ translate('Image format - png | Image
-                                                                                        Size - maximum size 2 MB Image Ratio - 3:1') }}
+                                            {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}, Image Ratio - {ratio}', replace: ['format' => IMAGE_ACCEPTED_EXTENSIONS, 'imageSize' => $maxSize, 'ratio' => '3:1']) }}
                                         </p>
                                     </div>
                                 </div>
@@ -103,7 +105,7 @@
                                   name="long_description">{{ $data?->value['long_description'] }}</textarea>
                         <div class="col-12 d-flex justify-content-end mt-5">
                             <button type="submit"
-                                    class="btn btn-primary text-capitalize">{{ translate('submit') }}</button>
+                                    class="btn btn-primary text-capitalize cmn_focus">{{ translate('submit') }}</button>
                         </div>
                     </div>
                 </div>
@@ -115,7 +117,7 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/plugins/summernote/summernote-lite.min.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/plugins/summernote/summernote-lite.min.js') }}"></script>
 
     <script>
         "use strict";

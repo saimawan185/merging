@@ -23,6 +23,7 @@ class FirebasePushNotification extends Model
      */
     protected $casts = [
         'status' => 'boolean',
+        'dynamic_values' => 'array',
     ];
 
     protected static function newFactory()

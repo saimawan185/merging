@@ -86,6 +86,13 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('business_edit', fn () => $this->checkAccess('business_management', 'update'));
         Gate::define('business_delete', fn () => $this->checkAccess('business_management', 'delete'));
 
+        Gate::define('blog_view', fn () => $this->checkAccess('blog_management', 'view'));
+        Gate::define('blog_add', fn () => $this->checkAccess('blog_management', 'add'));
+        Gate::define('blog_edit', fn () => $this->checkAccess('blog_management', 'update'));
+        Gate::define('blog_delete', fn () => $this->checkAccess('blog_management', 'delete'));
+        Gate::define('blog_log', fn () => $this->checkAccess('blog_management', 'log'));
+        Gate::define('blog_export', fn () => $this->checkAccess('blog_management', 'export'));
+
     }
 
     private function checkAccess($module_name, $action){

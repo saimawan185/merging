@@ -6,9 +6,9 @@ use App\Service\BaseService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Session;
 use Modules\BusinessManagement\Repository\ExternalConfigurationRepositoryInterface;
-use Modules\BusinessManagement\Service\Interface\ExternalConfigurationServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\ExternalConfigurationServiceInterface;
 
-class ExternalConfigurationService extends BaseService implements Interface\ExternalConfigurationServiceInterface
+class ExternalConfigurationService extends BaseService implements Interfaces\ExternalConfigurationServiceInterface
 {
     protected $externalConfigurationRepository;
 

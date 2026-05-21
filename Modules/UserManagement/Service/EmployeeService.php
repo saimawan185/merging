@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\UserManagement\Repository\UserAddressRepositoryInterface;
 use Modules\UserManagement\Repository\UserRepositoryInterface;
 
-class EmployeeService extends BaseService implements Interface\EmployeeServiceInterface
+class EmployeeService extends BaseService implements Interfaces\EmployeeServiceInterface
 {
     protected $userRepository;
     protected $userAddressRepository;
@@ -29,7 +29,7 @@ class EmployeeService extends BaseService implements Interface\EmployeeServiceIn
         $identityImages = [];
         if (array_key_exists('identity_images', $data)) {
             foreach ($data['identity_images'] as $image) {
-                $identityImages[] = fileUploader('employee/identity/', 'png', $image);
+                $identityImages[] = fileUploader('employee/identity/', APPLICATION_IMAGE_FORMAT, $image);
             }
         }
         $employeeData = array_merge($employeeData, [
@@ -39,7 +39,7 @@ class EmployeeService extends BaseService implements Interface\EmployeeServiceIn
             'password' => bcrypt($data['password']),
         ]);
         if (array_key_exists('profile_image', $data)) {
-            $profileImage = fileUploader('employee/profile/', 'png', $data['profile_image']);
+            $profileImage = fileUploader('employee/profile/', APPLICATION_IMAGE_FORMAT, $data['profile_image']);
             $employeeData = array_merge($employeeData, [
                 'profile_image' => $profileImage
             ]);
@@ -73,7 +73,7 @@ class EmployeeService extends BaseService implements Interface\EmployeeServiceIn
 
         if (array_key_exists('identity_images', $data)) {
             foreach ($data['identity_images'] as $image) {
-                $newIdentityImages[] = fileUploader('employee/identity/', 'png', $image);
+                $newIdentityImages[] = fileUploader('employee/identity/', APPLICATION_IMAGE_FORMAT, $image);
             }
         }
         $identityImages = array_merge($oldIdentityImages ?? [], $newIdentityImages ?? []);
@@ -95,7 +95,7 @@ class EmployeeService extends BaseService implements Interface\EmployeeServiceIn
             $otherDocuments = $employee?->other_documents;
         }
         if (array_key_exists('profile_image', $data)) {
-            $profileImage = fileUploader('employee/profile/', 'png', $data['profile_image'], $employee?->profile_image);
+            $profileImage = fileUploader('employee/profile/', APPLICATION_IMAGE_FORMAT, $data['profile_image'], $employee?->profile_image);
             $employeeData = array_merge($employeeData, [
                 'profile_image' => $profileImage
             ]);
@@ -150,7 +150,7 @@ class EmployeeService extends BaseService implements Interface\EmployeeServiceIn
         return true;
     }
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $data = [];
         $data['user_type'] = 'admin-employee';
@@ -165,7 +165,7 @@ class EmployeeService extends BaseService implements Interface\EmployeeServiceIn
         return $this->baseRepository->getBy(criteria: $data, searchCriteria: $searchData, relations: $relations, orderBy: $orderBy, limit: $limit, offset: $offset, withCountQuery: $withCountQuery);
     }
 
-    public function export(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function export(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
         return $this->index(criteria: $criteria, relations: $relations, orderBy: $orderBy)->map(function ($item) {
             return [

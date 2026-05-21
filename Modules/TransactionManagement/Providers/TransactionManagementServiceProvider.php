@@ -4,6 +4,8 @@ namespace Modules\TransactionManagement\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Database\Eloquent\Factory;
+use Modules\TransactionManagement\Entities\Transaction;
+use Modules\TransactionManagement\Observers\TransactionObserver;
 
 class TransactionManagementServiceProvider extends ServiceProvider
 {
@@ -28,6 +30,7 @@ class TransactionManagementServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->moduleName, 'Database/Migrations'));
+        Transaction::observe(TransactionObserver::class);
     }
 
     /**

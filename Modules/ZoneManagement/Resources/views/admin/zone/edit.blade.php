@@ -25,7 +25,7 @@
 
                                             <div class="media mb-2 gap-3 align-items-center">
                                                 <img
-                                                    src="{{asset('public/assets/admin-module/img/map-drag.png') }}"
+                                                    src="{{dynamicAsset('public/assets/admin-module/img/map-drag.png') }}"
                                                     alt="">
                                                 <div class="media-body ">
                                                     <p>{{ translate('use_this_to_drag_map_to_find_proper_area') }}</p>
@@ -34,7 +34,7 @@
 
                                             <div class="media gap-3 align-items-center">
                                                 <img
-                                                    src="{{asset('public/assets/admin-module/img/map-draw.png') }}"
+                                                    src="{{dynamicAsset('public/assets/admin-module/img/map-draw.png') }}"
                                                     alt="">
                                                 <div class="media-body ">
                                                     <p>{{ translate('click_this_icon_to_start_pin_points_in_the_map_and_connect_them_
@@ -44,7 +44,7 @@
                                             </div>
                                             <div class="map-img mt-4">
                                                 <img
-                                                    src="{{ asset('public/assets/admin-module/img/instructions.gif') }}"
+                                                    src="{{ dynamicAsset('public/assets/admin-module/img/instructions.gif') }}"
                                                     alt="">
                                             </div>
                                         </div>
@@ -67,7 +67,7 @@
                                         </div>
 
                                         <!-- Start Map -->
-                                        <div class="map-warper overflow-hidden rounded-5">
+                                        <div class="map-warper position-relative map-pac-controller overflow-hidden rounded">
                                             <input id="pac-input" class="controls rounded map-search-box"
                                                    title="{{ translate('search_your_location_here') }}" type="text"
                                                    placeholder="{{ translate('search_here') }}"/>
@@ -77,10 +77,10 @@
                                     </div>
 
                                     <div class="d-flex justify-content-end gap-3 mt-3">
-                                        <button class="btn btn-secondary" type="reset" id="reset_btn">
+                                        <button class="btn btn-secondary cmn_reset" type="reset" id="reset_btn">
                                             {{ translate('reset') }}
                                         </button>
-                                        <button class="btn btn-primary" type="submit">
+                                        <button class="btn btn-primary cmn_focus" type="submit">
                                             {{ translate('update') }}
                                         </button>
                                     </div>
@@ -280,8 +280,6 @@
                 url: '{{route('admin.zone.get-zones',[$zone->id])}}',
                 dataType: 'json',
                 success: function (data) {
-
-                    console.log(data);
                     for (let i = 0; i < data.length; i++) {
                         polygons.push(new google.maps.Polygon({
                             paths: data[i],

@@ -15,6 +15,9 @@
                   enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
+                @php
+                    $maxSize = readableUploadMaxFileSize('image');
+                @endphp
                 <div class="card">
                     <div class="card-body">
                         <div class="row gy-4">
@@ -28,7 +31,7 @@
                                                    class="mb-2 text-capitalize">{{ translate('first_name') }}</label>
                                             <input type="text" value="{{ $customer?->first_name }}" name="first_name"
                                                    id="f_name" class="form-control"
-                                                   placeholder="{{ translate('Ex: Maximilian') }}" required>
+                                                   placeholder="{{ translate('Ex: Maximilian') }}" required tabindex="1">
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
@@ -36,7 +39,7 @@
                                             <label for="l_name" class="mb-2">{{ translate('last_name') }}</label>
                                             <input type="text" value="{{ $customer?->last_name }}" name="last_name"
                                                    id="l_name" class="form-control"
-                                                   placeholder="{{ translate('Ex: Schwarzmüller') }}" required>
+                                                   placeholder="{{ translate('Ex: Schwarzmüller') }}" required tabindex="2">
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
@@ -44,15 +47,15 @@
                                             <label for="p_email" class="mb-2">{{ translate('email') }}</label>
                                             <input type="email" value="{{ $customer->email }}" name="email"
                                                    id="p_email" class="form-control"
-                                                   placeholder="{{ translate('Ex: company@company.com') }}" required>
+                                                   placeholder="{{ translate('Ex: company@company.com') }}" required tabindex="3">
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="mb-4">
                                             <label for="identity_type"
                                                    class="mb-2">{{ translate('identity_type') }}</label>
-                                            <select name="identification_type" class="js-select text-capitalize"
-                                                    id="identity_type">
+                                            <select name="identification_type" class="js-select cmn_focus text-capitalize"
+                                                    id="identity_type" tabindex="4">
                                                 <option value="passport"
                                                     {{ $customer->identification_type == 'passport' ? 'selected' : '' }}>
                                                     {{ translate('passport') }}</option>
@@ -72,7 +75,7 @@
                                             <input type="text" value="{{ $customer->identification_number }}"
                                                    name="identification_number" id="identity_card_num"
                                                    class="form-control"
-                                                   placeholder="{{ translate('Ex: 3032') }}">
+                                                   placeholder="{{ translate('Ex: 3032') }}" tabindex="5">
                                         </div>
                                     </div>
                                 </div>
@@ -82,12 +85,13 @@
                                     <h5 class="text-center text-capitalize">{{ translate('customer_image') }}</h5>
 
                                     <div class="d-flex justify-content-center">
-                                        <div class="upload-file auto">
-                                            <input type="file" name="profile_image" class="upload-file__input"
-                                                   accept=".jpg, .jpeg, .png, .webp">
+                                        <div class="upload-file auto cmn_focus rounded-10">
+                                            <input type="file" name="profile_image" class="upload-file__input" tabindex="6"
+                                                   accept="{{ IMAGE_ACCEPTED_EXTENSIONS }}" data-max-upload-size="{{ $maxSize }}"
+                                            >
                                             <span class="edit-btn show">
                                                 <img
-                                                    src="{{ asset('public/assets/admin-module/img/svg/edit-circle.svg') }}"
+                                                    src="{{ dynamicAsset('public/assets/admin-module/img/svg/edit-circle.svg') }}"
                                                     alt="" class="svg">
                                             </span>
                                             <div
@@ -96,8 +100,8 @@
                                                      loading="lazy"
                                                      src="{{ onErrorImage(
                                                         $customer?->profile_image,
-                                                        asset('storage/app/public/customer/profile') . '/' . $customer?->profile_image,
-                                                        asset('public/assets/admin-module/img/avatar/avatar.png'),
+                                                        dynamicStorage('storage/app/public/customer/profile') . '/' . $customer?->profile_image,
+                                                        dynamicAsset('public/assets/admin-module/img/avatar/avatar.png'),
                                                         'customer/profile/',
                                                     ) }}"
                                                      alt="">
@@ -105,28 +109,33 @@
                                         </div>
                                     </div>
                                     <p class="opacity-75 mx-auto max-w220">
-                                        {{ translate('JPG, JPEG, PNG, WEBP. Less Than 1MB') }}
+                                        {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => IMAGE_ACCEPTED_EXTENSIONS, 'imageSize' => $maxSize]) }}
                                     </p>
                                 </div>
                             </div>
                             <div class="col-12">
                                 <div class="d-flex flex-column justify-content-around gap-3">
-                                    <h5 class="text-capitalize">{{ translate('identity_card_image') }}</h5>
+                                    <div>
+                                        <h5 class="">{{ translate('identity_card_image') }}</h5>
+                                        <p class="opacity-75 mb-0">
+                                            {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => IMAGE_ACCEPTED_EXTENSIONS, 'imageSize' => $maxSize]) }}
+                                        </p>
+                                    </div>
                                     <div class="d-flex gap-3 flex-wrap">
                                         @foreach ($customer->identification_image as $index => $img)
                                             <div
-                                                class="remove-upload-file upload-file__img_banner mb-20 position-relative">
+                                                class="remove-upload-file cmn_focus upload-file__img_banner mb-20 position-relative">
                                                 <!-- Close button -->
                                                 <button class="spartan_remove_row border-0 remove-old-image"
-                                                        type="button">
+                                                        type="button" tabindex="7">
                                                     <i class="tio-clear"></i>
                                                 </button>
                                                 <!-- Existing image -->
                                                 <img
                                                     src="{{ onErrorImage(
                                                                                 $img,
-                                                                                asset('storage/app/public/customer/identity') . '/' . $img,
-                                                                                asset('public/assets/admin-module/img/media/banner-upload-file.png'),
+                                                                                dynamicStorage('storage/app/public/customer/identity') . '/' . $img,
+                                                                                dynamicAsset('public/assets/admin-module/img/media/banner-upload-file.png'),
                                                                                 'customer/identity/',
                                                                             )  }}"
                                                     class="existing_image"
@@ -160,14 +169,14 @@
                                     <input type="tel" pattern="[0-9]{1,14}" value="{{ $customer->phone }}"
                                            name="phone" id="phone_number" class="form-control w-100 text-dir-start"
                                            placeholder="{{ translate('Ex: xxxxx xxxxxx') }}" required>
-                                    <input type="hidden" id="phone_number-hidden-element" name="phone">
+                                    <input type="hidden" id="phone_number-hidden-element" name="phone" tabindex="8">
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-4 input-group_tooltip">
                                     <label for="password" class="mb-2">{{ translate('password') }}</label>
                                     <input type="password" name="password" id="password" class="form-control"
-                                           placeholder="{{ translate('Ex: ********') }}">
+                                           placeholder="{{ translate('Ex: ********') }}" tabindex="9">
                                     <i id="password-eye" class="mt-3 bi bi-eye-slash-fill text-primary tooltip-icon"
                                        data-bs-toggle="tooltip" data-bs-title=""></i>
                                 </div>
@@ -177,7 +186,7 @@
                                     <label for="confirm_password"
                                            class="mb-2">{{ translate('confirm_password') }}</label>
                                     <input type="password" name="confirm_password" id="confirm_password"
-                                           class="form-control" placeholder="{{ translate('Ex: ********') }}">
+                                           class="form-control" placeholder="{{ translate('Ex: ********') }}" tabindex="10">
                                     <i id="conf-password-eye"
                                        class="mt-3 bi bi-eye-slash-fill text-primary tooltip-icon"
                                        data-bs-toggle="tooltip" data-bs-title=""></i>
@@ -193,7 +202,7 @@
                         <div class="d-flex flex-wrap gap-3">
                             @if ($customer->other_documents != null)
                                 @foreach ($customer->other_documents as $document)
-                                    <div class="show-image">
+                                    <div class="show-image cmn_focus rounded-10">
                                         <div class="file__value bg-transparent border border-C5D2D2 remove_outside"
                                              data-document="{{ $document }}">
                                             <img class="file__value--icon"
@@ -203,11 +212,11 @@
                                             <div class="file__value--remove fw-bold"
                                                  data-id="{{$document}}">
                                                 <img
-                                                    src="{{ asset('public/assets/admin-module/img/icons/close-circle.svg') }}"
+                                                    src="{{ dynamicAsset('public/assets/admin-module/img/icons/close-circle.svg') }}"
                                                     alt="">
                                             </div>
                                             <input type="hidden" name="existing_documents[]"
-                                                   value="{{ $document }}">
+                                                   value="{{ $document }}" tabindex="11">
                                         </div>
                                     </div>
                                 @endforeach
@@ -215,9 +224,10 @@
                             <div class="d-flex flex-wrap gap-3" id="selected-files-container1"></div>
                             <div id="input-data"></div>
                             <!-- Upload New Documents -->
-                            <div class="upload-file file__input" id="file__input">
+                            <div class="upload-file cmn_focus rounded-10 file__input" id="file__input">
                                 <input type="file" class="upload-file__input2" multiple="multiple"
-                                >
+                                       accept="{{ IMAGE_ACCEPTED_EXTENSIONS }}, {{ FILE_ACCEPTED_EXTENSIONS }}"
+                                 tabindex="12">
                                 <div class="upload-file__img2">
                                     <div class="upload-box rounded media gap-4 align-items-center p-4 px-lg-5">
                                         <i class="bi bi-cloud-arrow-up-fill fs-20"></i>
@@ -233,7 +243,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-3 mt-3">
-                    <button class="btn btn-primary" type="submit">{{ translate('save') }}</button>
+                    <button class="btn btn-primary cmn_focus" type="submit" tabindex="13">{{ translate('save') }}</button>
                 </div>
             </form>
         </div>
@@ -244,11 +254,11 @@
 @endsection
 
 @push('script')
-    <link href="{{ asset('public/assets/admin-module/css/intlTelInput.min.css') }}" rel="stylesheet"/>
-    <script src="{{ asset('public/assets/admin-module/js/intlTelInput.min.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/spartan-multi-image-picker.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/password.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/upload-files-edit.js') }}"></script>
+    <link href="{{ dynamicAsset('public/assets/admin-module/css/intlTelInput.min.css') }}" rel="stylesheet"/>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/intlTelInput.min.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/spartan-multi-image-picker.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/password.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/upload-files-edit.js') }}"></script>
 
     <script>
         "use strict";

@@ -5,7 +5,7 @@ namespace Modules\TripManagement\Service;
 
 use App\Service\BaseService;
 use Modules\TripManagement\Repository\TripRouteRepositoryInterface;
-use Modules\TripManagement\Service\Interface\TripRouteServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRouteServiceInterface;
 
 class TripRouteService extends BaseService implements TripRouteServiceInterface
 {

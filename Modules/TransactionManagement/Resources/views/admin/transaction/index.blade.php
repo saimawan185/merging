@@ -63,6 +63,7 @@
                                         <th class="text-center">{{translate('credit')}}</th>
                                         <th class="text-center">{{translate('debit')}}</th>
                                         <th class="text-center">{{translate('balance')}}</th>
+                                        <th class="text-center">{{translate('explanation')}}</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -81,12 +82,13 @@
                                             <td class="text-center">{{getCurrencyFormat($transaction->credit)}}</td>
                                             <td class="text-center">{{getCurrencyFormat($transaction->debit)}}</td>
                                             <td class="text-center">{{getCurrencyFormat($transaction->balance)}}</td>
+                                            <td class="text-center">{{ $transaction->trx_type ?? 'N/A' }}</td>
                                         </tr>
                                     @empty
                                         <tr>
                                             <td colspan="8">
                                                 <div class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
-                                                    <img src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
+                                                    <img src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
                                                     <p class="text-center">{{translate('no_data_available')}}</p>
                                                 </div>
                                             </td>

@@ -2,16 +2,20 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\BusinessSetup\BusinessInfoController;
+use Modules\BusinessManagement\Http\Controllers\Web\Admin\BusinessSetup\ChattingSetupController;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\BusinessSetup\CustomerSettingController;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\BusinessSetup\DriverSettingController;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\BusinessSetup\ExternalConfigurationController;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\BusinessSetup\ParcelSettingController;
-use Modules\BusinessManagement\Http\Controllers\Web\Admin\BusinessSetup\ChattingSetupController;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\BusinessSetup\ReferralEarningSettingController;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\BusinessSetup\RefundSettingController;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\BusinessSetup\SafetyAndPrecautionController;
+use Modules\BusinessManagement\Http\Controllers\Web\Admin\BusinessSetup\ScheduleTripController;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\BusinessSetup\TripFareSettingController;
+use Modules\BusinessManagement\Http\Controllers\Web\Admin\Configuration\AiSetupController;
+use Modules\BusinessManagement\Http\Controllers\Web\Admin\Configuration\FaceVerificationApiSetupController;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\Configuration\FirebaseOtpController;
+use Modules\BusinessManagement\Http\Controllers\Web\Admin\Configuration\LoginSettingsController;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\Configuration\NotificationController;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\Configuration\PaymentConfigController;
 use Modules\BusinessManagement\Http\Controllers\Web\Admin\Configuration\SMSConfigController;
@@ -42,7 +46,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
                     Route::get('/', 'index')->name('index');
                     Route::post('store', 'store')->name('store');
                     Route::post('vehicle-update', 'vehicleUpdate')->name('vehicle-update');
-//                    Route::post('store-max-parcel-request-accept-limit', 'storeMaxParcelRequestAcceptLimit')->name('storeMaxParcelRequestAcceptLimit');
+                    Route::post('update-cash-in-hand-setup', 'updateCashInHandSetup')->name('update-cash-in-hand-setup');
+                    Route::post('update-identity-verification', 'updateIdentityVerification')->name('update-identity-verification');
                 });
             });
             Route::group(['prefix' => 'parcel', 'as' => 'parcel.'], function () {
@@ -121,6 +126,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
             });
             Route::group(['prefix' => 'referral-earning', 'as' => 'referral-earning.'], function () {
                 Route::controller(ReferralEarningSettingController::class)->group(function () {
+                    Route::get('update-referral-setting', 'updateReferralSetting')->name('update-referral-setting');
                     Route::get('/', 'index')->name('index');
                     Route::post('store', 'store')->name('store');
                 });
@@ -147,6 +153,12 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
                     });
                 });
             });
+
+            Route::group(['prefix' => 'schedule-trip', 'as' => 'schedule-trip.'], function () {
+                Route::controller(ScheduleTripController::class)->group(function () {
+                    Route::post('store', 'store')->name('store');
+                });
+            });
         });
         Route::group(['prefix' => 'external', 'as' => 'external.'], function () {
             Route::controller(ExternalConfigurationController::class)->group(function () {
@@ -166,9 +178,10 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
                     Route::post('push/store/{type}', 'pushStore')->name('push-store');
                     Route::get('notification-settings', 'updateNotificationSettings')->name('notification-settings');
                 });
-            });
-            Route::group(['prefix' => 'third-party', 'as' => 'third-party.'], function () {
 
+                });
+
+            Route::group(['prefix' => 'third-party', 'as' => 'third-party.'], function () {
                 Route::group(['prefix' => 'payment-method', 'as' => 'payment-method.'], function () {
                     Route::controller(PaymentConfigController::class)->group(function () {
                         Route::get('/', 'paymentConfigGet')->name('index');
@@ -187,13 +200,11 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
                         Route::put('update', 'firebaseOtpConfigSet')->name('update');
                     });
                 });
-
                 Route::controller(ThirdPartyController::class)->group(function () {
                     Route::group(['prefix' => 'email-config', 'as' => 'email-config.'], function () {
                         Route::get('/', 'emailConfig')->name('index');
                         Route::post('update', 'updateEmailConfig')->name('update');
                     });
-
                     Route::group(['prefix' => 'recaptcha', 'as' => 'recaptcha.'], function () {
                         Route::get('/', 'recaptcha')->name('index');
                         Route::post('update', 'updateRecaptcha')->name('update');
@@ -202,6 +213,29 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
                         Route::get('/', 'map')->name('index');
                         Route::post('update', 'updateMap')->name('update');
                     });
+                });
+            });
+
+            Route::group(['prefix' => 'login-settings', 'as' => 'login-settings.'], function () {
+                Route::controller(LoginSettingsController::class)->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('/store', 'store')->name('store');
+                    Route::get('otp-login-attempts-index', 'otpLoginAttemptsIndex')->name('otp-login-attempts-index');
+                    Route::post('otp-login-attempts-store', 'otpLoginAttemptsStore')->name('otp-login-attempts-store');
+                });
+            });
+
+            Route::controller(FaceVerificationApiSetupController::class)->group(function (){
+                Route::group(['prefix' => 'face-verification-api', 'as' => 'face-verification-api.'], function (){
+                    Route::get('/', 'faceVerificationApi')->name('index');
+                    Route::post('update', 'updateFaceVerificationApi')->name('update');
+                });
+            });
+
+            Route::controller(AiSetupController::class)->group(function (){
+                Route::group(['prefix' => 'ai-setup', 'as' => 'ai-setup.'], function (){
+                    Route::get('/', 'index')->name('index');
+                    Route::post('update', 'update')->name('update');
                 });
             });
         });
@@ -222,18 +256,32 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
 
             Route::group(['prefix' => 'landing-page', 'as' => 'landing-page.'], function () {
                 Route::controller(LandingPageController::class)->group(function () {
+                    Route::get('update-landing-page-setting', 'updateLandingPageSetting')->name('update-landing-page-setting');
                     Route::group(['prefix' => 'intro-section', 'as' => 'intro-section.'], function () {
                         Route::get('/', 'introSection')->name('index');
                         Route::post('update', 'updateIntroSection')->name('update');
                     });
                     Route::group(['prefix' => 'our-solutions', 'as' => 'our-solutions.'], function () {
                         Route::get('/', 'getOurSolutionsSectionView')->name('index');
-                        Route::post('update-intro', 'updateOurSolutions')->name('update-intro');
+                       Route::post('update-intro', 'updateOurSolutions')->name('update-intro');
                         Route::post('update', 'getAddOrUpdateOurSolutions')->name('update');
                         Route::get('status', 'statusOurSolutions')->name('status');
                         Route::get('edit/{id}', 'editOurSolutions')->name('edit');
                         Route::delete('delete/{id}', 'deleteOurSolutions')->name('delete');
                     });
+                    Route::group(['prefix' => 'our-services', 'as' => 'our-services.'], function () {
+                        Route::get('/', 'getOurServicesView')->name('index');
+                        Route::post('update-section', 'updateOurServicesSection')->name('update-section');
+                    });
+                    Route::group(['prefix' => 'gallery', 'as' => 'gallery.'], function () {
+                        Route::get('/', 'gallery')->name('index');
+                        Route::post('update-section', 'updateGallerySection')->name('update-section');
+                    });
+                    Route::group(['prefix' => 'customer-app-download', 'as' => 'customer-app-download.'], function () {
+                        Route::get('/', 'customerAppDownload')->name('index');
+                        Route::post('update-section', 'updateCustomerAppDownloadSection')->name('update-section');
+                    });
+
                     Route::group(['prefix' => 'business-statistics', 'as' => 'business-statistics.'], function () {
                         Route::get('/', 'businessStatistics')->name('index');
                         Route::post('update', 'updateBusinessStatistics')->name('update');
@@ -244,18 +292,23 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
                     });
                     Route::group(['prefix' => 'earn-money', 'as' => 'earn-money.'], function () {
                         Route::get('/', 'earnMoney')->name('index');
-                        Route::post('update', 'updateEarnMoney')->name('update');
+                        Route::post('update-section', 'updateEarnMoneySection')->name('update-section');
                     });
                     Route::group(['prefix' => 'testimonial', 'as' => 'testimonial.'], function () {
                         Route::get('/', 'testimonial')->name('index');
+                        Route::post('update-intro', 'updateTestimonialIntro')->name('update-intro');
                         Route::post('update', 'updateTestimonial')->name('update');
                         Route::get('status', 'statusTestimonial')->name('status');
                         Route::get('edit/{id}', 'editTestimonial')->name('edit');
                         Route::delete('delete/{id}', 'deleteTestimonial')->name('delete');
                     });
-                    Route::group(['prefix' => 'cta', 'as' => 'cta.'], function () {
-                        Route::get('/', 'cta')->name('index');
-                        Route::post('update', 'updateCta')->name('update');
+                    Route::group(['prefix' => 'newsletter', 'as' => 'newsletter.'], function () {
+                        Route::get('/', 'newsletter')->name('index');
+                        Route::post('update-section', 'updateNewsletterSection')->name('update-section');
+                    });
+                    Route::group(['prefix' => 'footer', 'as' => 'footer.'], function () {
+                        Route::get('/', 'footer')->name('index');
+                        Route::post('update-section', 'updateFooterSection')->name('update-section');
                     });
                 });
             });
@@ -274,6 +327,11 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
             Route::group(['prefix' => 'clean-database', 'as' => 'clean-database.'], function () {
                 Route::get('/', 'dbIndex')->name('index');
                 Route::post('update', 'cleanDb')->name('clean');
+            });
+
+            Route::group(['prefix' => 'deep-linking-setup', 'as' => 'deep-linking.'], function () {
+                Route::get('/', 'deepLinkingIndex')->name('index');
+                Route::post('update', 'updateDeepLinking')->name('update');
             });
         });
 

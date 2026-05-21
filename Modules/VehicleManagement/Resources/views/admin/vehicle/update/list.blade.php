@@ -78,6 +78,45 @@
                                     </td>
                                     <td class="p-0">
                                         <table class="table table-borderless d-flex align-items-center m-0">
+                                            @if(array_key_exists('category_id', $vehicle?->draft))
+                                                <tr>
+                                                    <td class="py-1">{{ translate('Category') }}</td>
+                                                    <td class="py-1">: {{ $vehicle?->category?->name }}</td>
+                                                </tr>
+                                            @endif
+
+                                            @if(array_key_exists('brand_id', $vehicle?->draft))
+                                                <tr>
+                                                    <td class="py-1">{{ translate('Brand') }}</td>
+                                                    <td class="py-1">: {{ $vehicle?->brand?->name }}</td>
+                                                </tr>
+                                            @endif
+
+                                            @if(array_key_exists('model_id', $vehicle?->draft))
+                                                <tr>
+                                                    <td class="py-1">{{ translate('Model') }}</td>
+                                                    <td class="py-1">: {{ $vehicle?->model?->name }}</td>
+                                                </tr>
+                                            @endif
+
+                                            @if(array_key_exists('licence_plate_number', $vehicle?->draft))
+                                                <tr>
+                                                    <td class="py-1">{{ translate('License Plate Number') }}</td>
+                                                    <td class="py-1">: {{ $vehicle?->licence_plate_number }}</td>
+                                                </tr>
+                                            @endif
+
+                                            @if(array_key_exists('licence_expire_date', $vehicle?->draft))
+                                                <tr>
+                                                    <td class="py-1">{{ translate('License Expiry Date') }}</td>
+                                                    <td class="py-1">
+                                                        : {{ date('Y-m-d', strtotime($vehicle?->licence_expire_date)) }}</td>
+                                                </tr>
+                                            @endif
+                                        </table>
+                                    </td>
+                                    <td class="p-0">
+                                        <table class="table table-borderless d-flex align-items-center m-0">
                                             @if(array_key_exists('category_id', $vehicle?->draft) && $vehicle?->category_id !== $vehicle?->draft['category_id'])
                                                 <tr>
                                                     <td class="py-1">{{ translate('Category') }}</td>
@@ -116,46 +155,6 @@
                                             @endif
                                         </table>
                                     </td>
-                                    <td class="p-0">
-
-                                        <table class="table table-borderless d-flex align-items-center m-0">
-                                            @if(array_key_exists('category_id', $vehicle?->draft))
-                                                <tr>
-                                                    <td class="py-1">{{ translate('Category') }}</td>
-                                                    <td class="py-1">: {{ $vehicle?->category?->name }}</td>
-                                                </tr>
-                                            @endif
-
-                                            @if(array_key_exists('brand_id', $vehicle?->draft))
-                                                <tr>
-                                                    <td class="py-1">{{ translate('Brand') }}</td>
-                                                    <td class="py-1">: {{ $vehicle?->brand?->name }}</td>
-                                                </tr>
-                                            @endif
-
-                                            @if(array_key_exists('model_id', $vehicle?->draft))
-                                                <tr>
-                                                    <td class="py-1">{{ translate('Model') }}</td>
-                                                    <td class="py-1">: {{ $vehicle?->model?->name }}</td>
-                                                </tr>
-                                            @endif
-
-                                            @if(array_key_exists('licence_plate_number', $vehicle?->draft))
-                                                <tr>
-                                                    <td class="py-1">{{ translate('License Plate Number') }}</td>
-                                                    <td class="py-1">: {{ $vehicle?->licence_plate_number }}</td>
-                                                </tr>
-                                            @endif
-
-                                            @if(array_key_exists('licence_expire_date', $vehicle?->draft))
-                                                <tr>
-                                                    <td class="py-1">{{ translate('License Expiry Date') }}</td>
-                                                    <td class="py-1">
-                                                        : {{ date('Y-m-d', strtotime($vehicle?->licence_expire_date)) }}</td>
-                                                </tr>
-                                            @endif
-                                        </table>
-                                    </td>
                                     <td class="action">
                                         <div class="d-flex justify-content-center gap-2 align-items-center">
                                             <div class="d-flex justify-content-center gap-2 align-items-center">
@@ -167,7 +166,7 @@
 
                                                 <a
                                                     data-url="{{route('admin.vehicle.update.approved', [$vehicle->id])}}"
-                                                    data-icon="{{ asset('public/assets/admin-module/img/modal/mark.png') }}"
+                                                    data-icon="{{ dynamicAsset('public/assets/admin-module/img/modal/mark.png') }}"
                                                     data-confirm-btn="{{translate("Approve")}}"
                                                     class="btn btn-outline-success btn-action d-flex justify-content-center align-items-center approval-button-vehicle-update"
                                                     data-bs-toggle="tooltip" title="{{translate("Approve")}}">
@@ -177,7 +176,7 @@
 
                                                 <a
                                                     data-url="{{route('admin.vehicle.update.denied', [$vehicle->id])}}"
-                                                    data-icon="{{ asset('public/assets/admin-module/img/modal/mark.png') }}"
+                                                    data-icon="{{ dynamicAsset('public/assets/admin-module/img/modal/mark.png') }}"
                                                     data-confirm-btn="{{translate("Deny")}}"
                                                     class="btn btn-outline-danger btn-action d-flex justify-content-center align-items-center deny-button-vehicle-update"
                                                     data-bs-toggle="tooltip" title="{{translate("Deny")}}">
@@ -191,7 +190,7 @@
 
                                                     <a
                                                         data-url="{{route('admin.vehicle.permanent-delete', [$vehicle->id])}}"
-                                                        data-icon="{{ asset('public/assets/admin-module/img/trash.png') }}"
+                                                        data-icon="{{ dynamicAsset('public/assets/admin-module/img/trash.png') }}"
                                                         data-confirm-btn="{{translate("Yes Delete")}}"
                                                         data-cancel-btn="{{translate("Not Now")}}"
                                                         class="btn btn-outline-danger btn-action d-flex justify-content-center align-items-center delete-button"
@@ -210,7 +209,7 @@
                                         <div
                                             class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
                                             <img
-                                                src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
+                                                src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
                                                 alt="" width="100">
                                             <p class="text-center">{{translate('no_data_available')}}</p>
                                         </div>

@@ -16,21 +16,20 @@ class LandingEarnMoneyStoreOrUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'type' => ['required', Rule::in(EARN_MONEY, EARN_MONEY_IMAGE)],
-            'title' => Rule::requiredIf(function () {
-                return $this->input('type') === EARN_MONEY;
-            }),
-            'sub_title' => Rule::requiredIf(function () {
-                return $this->input('type') === EARN_MONEY;
-            }),
+            'key_name' => ['required', 'string', Rule::in([BUTTON_CONTENTS, INTRO_CONTENTS])],
+            'title' => 'required|string|max:101',
+            'subtitle' => 'required|string|max:201',
             'image' => [
-                Rule::requiredIf(function () {
-                    return $this->input('type') === EARN_MONEY_IMAGE && $this->has('image');
-                }),
                 'image',
-                'mimes:jpg,png,jpeg,webp',
-                'max:5200'
-            ]
+                'mimes:' . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS),
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))],
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'image.max' => translate(key: 'The Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')])
         ];
     }
 
@@ -42,5 +41,10 @@ class LandingEarnMoneyStoreOrUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

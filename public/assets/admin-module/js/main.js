@@ -1,8 +1,8 @@
 /*---------------------------------------------
-	Template name:  DriveMond
-	Version:        1.0
-	Author:         6amtech
-	Author url:     https://6amtech.com/
+    Template name:  DriveMond
+    Version:        1.0
+    Author:         6amtech
+    Author url:     https://6amtech.com/
 
 NOTE:
 ------
@@ -114,14 +114,127 @@ We may release future updates, so it will overwrite this file. it's better and s
         activateMenu($activeItem);
     }
 
+    // --- Tab Menu ---
+    function checkNavOverflowTabs() {
+        try {
+            $(".nav--tab-wrapper .nav--tabs").each(function () {
+                let $nav = $(this);
+                let $btnNext = $nav.closest(".position-relative").find(".nav--tab__next");
+                let $btnPrev = $nav.closest(".position-relative").find(".nav--tab__prev");
+
+                let isRTL = $("html").attr("dir") === "rtl";
+
+                let navScrollWidth = $nav[0].scrollWidth;
+                let navClientWidth = $nav[0].clientWidth;
+                let scrollLeft = Math.abs($nav.scrollLeft());
+
+                let maxScrollLeft = navScrollWidth - navClientWidth;
+
+                if (isRTL) {
+                    let scrollRight = maxScrollLeft - scrollLeft;
+                    $btnNext.toggle(scrollRight > 1);
+                    $btnPrev.toggle(scrollLeft > 1);
+                } else {
+                    $btnNext.toggle(scrollLeft < maxScrollLeft - 1);
+                    $btnPrev.toggle(scrollLeft > 1);
+                }
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    $(".nav--tab-wrapper .nav--tabs").each(function () {
+
+
+        let $nav = $(this);
+        let $activeItem = $nav.find(".nav-link.active");
+
+        if ($activeItem.length) {
+            let isRTL = $("html").attr("dir") === "rtl";
+            let nav = $nav[0];
+            let activeItem = $activeItem[0];
+
+            let navRect = nav.getBoundingClientRect();
+            let itemRect = activeItem.getBoundingClientRect();
+
+            let offset = itemRect.left - navRect.left - 60;
+
+            // nav.scrollLeft += offset;
+            if (isRTL) {
+                nav.scrollLeft -= offset;
+            } else {
+                nav.scrollLeft += offset;
+            }
+
+
+            checkNavOverflowTabs();
+        }
+
+        $nav.off("scroll").on("scroll", function () {
+            checkNavOverflowTabs();
+        });
+
+        $nav.siblings(".nav--tab__next").on("click", function () {
+            let scrollWidth = $nav.find("li").outerWidth(true);
+            let isRTL = $("html").attr("dir") === "rtl";
+
+            if (isRTL) {
+                $nav.animate(
+                    { scrollLeft: $nav.scrollLeft() - scrollWidth },
+                    300,
+                    function () {
+                        checkNavOverflowTabs();
+                    }
+                );
+            } else {
+                $nav.animate(
+                    { scrollLeft: $nav.scrollLeft() + scrollWidth },
+                    300,
+                    function () {
+                        checkNavOverflowTabs();
+                    }
+                );
+            }
+        });
+
+        $nav.siblings(".nav--tab__prev").on("click", function () {
+            let scrollWidth = $nav.find("li").outerWidth(true);
+            let isRTL = $("html").attr("dir") === "rtl";
+
+            if (isRTL) {
+                $nav.animate(
+                    { scrollLeft: $nav.scrollLeft() + scrollWidth },
+                    300,
+                    function () {
+                        checkNavOverflowTabs();
+                    }
+                );
+            } else {
+                $nav.animate(
+                    { scrollLeft: $nav.scrollLeft() - scrollWidth },
+                    300,
+                    function () {
+                        checkNavOverflowTabs();
+                    }
+                );
+            }
+        });
+    });
+
     /* window resize trigger aside function */
     $(window).on("resize", function () {
         aside();
+        checkNavOverflowTabs();
     });
 
     /* Aside function */
     function aside() {
+        $(".aside-toggle").off("click");
+        $(".offcanvas-overlay").off("click");
+
         if ($(window).width() > 1199) {
+
             /* Remove sidebar-open */
             body.removeClass("aside-open");
 
@@ -132,12 +245,14 @@ We may release future updates, so it will overwrite this file. it's better and s
                     "isAsideFolded",
                     body.hasClass("aside-folded") ? "aside-folded" : ""
                 );
-                $("body").addClass(localStorage.getItem("isAsideFolded"));
+                body.removeClass("aside-folded").addClass(localStorage.getItem("isAsideFolded"));
 
                 body.find(".aside-body .has-sub-item a")
                     .siblings("ul")
                     .removeClass("open")
                     .slideUp("fast");
+
+                setTimeout(checkNavOverflowTabs, 300);
             });
         } else {
             /* Remove aside folded */
@@ -146,16 +261,21 @@ We may release future updates, so it will overwrite this file. it's better and s
             $(".aside-toggle").on("click", function () {
                 body.toggleClass("aside-open");
                 $(".offcanvas-overlay").toggleClass("aside-active");
+
+                setTimeout(checkNavOverflowTabs, 300);
             });
             $(".offcanvas-overlay").on("click", function () {
                 body.removeClass("aside-open");
                 $(".offcanvas-overlay").removeClass("aside-active");
+
+                setTimeout(checkNavOverflowTabs, 300);
             });
             $(".offcanvas-overlay").removeClass("aside-active");
         }
     }
 
     aside();
+    checkNavOverflowTabs();
 
     /* Folded Aside Function */
     function asideFoldedShowSubMenu() {
@@ -254,9 +374,9 @@ We may release future updates, so it will overwrite this file. it's better and s
                         $svg.attr(
                             "viewBox",
                             "0 0 " +
-                                $svg.attr("height") +
-                                " " +
-                                $svg.attr("width")
+                            $svg.attr("height") +
+                            " " +
+                            $svg.attr("width")
                         );
                     }
 
@@ -429,9 +549,10 @@ We may release future updates, so it will overwrite this file. it's better and s
     /*============================================
   15: Show Color Code
   ==============================================*/
-    $(".form-control_color").on("change", function (e) {
-        $(this).parents(".form-group").find(".color_code").html($(this).val());
+    $(document).on("change", ".form-control_color", function () {
+        $(this).closest(".form-group").find(".color_code").text($(this).val());
     });
+
 
     // ======= STATUS CHANGE GLOBALLY ======= //
     $(".table-column").click(function () {
@@ -504,5 +625,304 @@ We may release future updates, so it will overwrite this file. it's better and s
     });
     $(".collapsible-card-switcher").each(function () {
         collapsibleCard($(this));
+    });
+
+    //Custom Slider Inside Menu
+    function normalizeScrollLeft(el, isRTL) {
+        // Normalize scrollLeft value for RTL
+        if (!isRTL) return el.scrollLeft;
+        // Handle different browser scroll behaviors
+        const scrollLeft = el.scrollLeft;
+        const scrollWidth = el.scrollWidth;
+        const clientWidth = el.clientWidth;
+
+        // Modern Chrome, Edge: returns negative scrollLeft
+        if (scrollLeft < 0) {
+            return scrollWidth + scrollLeft - clientWidth;
+        }
+
+        // Firefox: returns positive scrollLeft from right edge
+        return scrollWidth - scrollLeft - clientWidth;
+    }
+
+    function scrollTo(el, distance, isRTL) {
+        const current = normalizeScrollLeft(el[0], isRTL);
+        const target = current + distance;
+
+        // Convert to actual scrollLeft based on direction
+        const actualScroll = isRTL ? el[0].scrollWidth - el[0].clientWidth - target : target;
+
+        el.animate({ scrollLeft: actualScroll }, 300);
+    }
+
+    function checkNavOverflow($container = null) {
+        try {
+            const $targets = $container ? $container : $(".ride-progress-custop-wrap");
+
+            $targets.each(function () {
+                const $nav = $(this);
+                const $btnNext = $nav.closest(".position-relative").find(".slide-cus__next");
+                const $btnPrev = $nav.closest(".position-relative").find(".slide-cus__prev");
+
+                const isRTL = $("html").attr("dir") === "rtl";
+                const el = $nav[0];
+
+                const scrollWidth = el.scrollWidth;
+                const clientWidth = el.clientWidth;
+                const currentScroll = normalizeScrollLeft(el, isRTL);
+
+                const atStart = Math.floor(currentScroll) <= 1;
+                const atEnd = Math.ceil(currentScroll + clientWidth) >= scrollWidth - 1;
+
+                $btnPrev.toggle(!atStart);
+                $btnNext.toggle(!atEnd);
+            });
+        } catch (err) {
+            console.error("Scroll overflow check failed", err);
+        }
+    }
+
+    $(window).on("load resize", function () {
+        checkNavOverflow();
+    });
+
+    $(".ride-progress-custop-wrap").each(function () {
+        const $nav = $(this);
+        const isRTL = $("html").attr("dir") === "rtl";
+
+        checkNavOverflow($nav);
+
+        $nav.on("scroll", function () {
+            checkNavOverflow($nav);
+        });
+
+        const scrollAmount = $nav.find(".w-250px").outerWidth(true) || 250;
+
+        $nav.siblings(".slide-cus__next").on("click", function () {
+            scrollTo($nav, scrollAmount, isRTL);
+        });
+
+        $nav.siblings(".slide-cus__prev").on("click", function () {
+            scrollTo($nav, -scrollAmount, isRTL);
+        });
+    });
+
+    //Keyborad tabs
+
+    $(function () {
+        function resetDefault() {
+            // Reset wrappers
+            $(".cmn_focus, .cmn_focus-shadow, .cmn_reset").removeClass("active").css({
+                "outline": "",
+                "box-shadow": "",
+                "color": "",
+                "background-color": ""
+            });
+
+            // Reset buttons
+            $("button[type='reset']").css({
+                "color": "",
+                "outline": "",
+                "box-shadow": ""
+            });
+            $("button[type='submit'], button[type='button']").css({
+                "background-color": "",
+                "outline": "",
+                "box-shadow": ""
+            });
+        }
+
+        function setActive(el) {
+            resetDefault(); // always clean before applying
+
+            let wrapper = el.closest(".cmn_focus, .cmn_focus-shadow, .cmn_reset");
+            if (wrapper.length) {
+                wrapper.addClass("active");
+            }
+
+            // Reset button styles
+            if (el.is("button[type='reset']")) {
+                el.css({
+                    "color": "black",
+                    "outline": "0.09px solid #14b19e",
+                    "box-shadow": "0 0 5px rgba(0,0,0,0.5)"
+                });
+            }
+
+            if (el.is("button[type='submit'], button[type='button']")) {
+                el.css({
+                    // "background-color": "#008a7aff",
+                    "outline": "2px solid #1397d563",
+                    "box-shadow": "0 0 5px rgba(148, 148, 148, 0.7)"
+                });
+            }
+        }
+
+        // On focus (tab or click)
+        $(document).on("focusin", "input, button, textarea, a", function () {
+            setActive($(this));
+        });
+
+        // On blur → reset default
+        $(document).on("focusout", "input, button, textarea, a", function () {
+            // small delay so next focused element has time to trigger
+            setTimeout(function () {
+                if (!$(document.activeElement).is("input, button, textarea, a")) {
+                    resetDefault();
+                }
+            }, 50);
+        });
+
+        // On Tab navigation
+        $(document).on("keydown", function (e) {
+            if (e.key === "Tab" || e.keyCode === 9) {
+                setTimeout(function () {
+                    let el = $(document.activeElement);
+                    if (el.is("input, button, textarea, a")) {
+                        setActive(el);
+                    } else {
+                        resetDefault();
+                    }
+                }, 10);
+            }
+        });
+    });
+
+
+    //Custom PlaceHolder
+    $('.js-select').select2({
+        placeholder: function () {
+            return $(this).data('placeholder');
+        },
+        allowClear: true
+    });
+
+    window.setEndDateFromStartDate = function (startId, endId, todayMin = '{{date("Y-m-d",strtotime(now()))}}') {
+        const startInput = document.getElementById(startId);
+        const endInput = document.getElementById(endId);
+        if (!startInput || !endInput) return;
+
+        startInput.addEventListener('change', function () {
+            const dateVal = this.value;
+            endInput.min = dateVal || todayMin;
+            endInput.value = dateVal && endInput.value < dateVal ? '' : endInput.value;
+        });
+
+        startInput.form?.addEventListener('reset', () => {
+            setTimeout(() => {
+                endInput.min = todayMin;
+                endInput.value = '';
+            });
+        });
+    }
+
+    $(document).ready(function () {
+        //----- sticky footer
+        const $footer = $('.footer-sticky, .footer--sticky');
+
+        function toggleFooterShadow() {
+            const scrollPosition = $(window).scrollTop() + $(window).height();
+            const documentHeight = $(document).height();
+
+            if (scrollPosition >= documentHeight - 100) {
+                $footer.addClass('no-shadow');
+            } else {
+                $footer.removeClass('no-shadow');
+            }
+        }
+
+        toggleFooterShadow();
+
+        $(window).on('scroll', toggleFooterShadow);
+    });
+
+
+    document.querySelectorAll('.outline-wrapper').forEach(wrapper => {
+        const child = wrapper.firstElementChild;
+        if (!child) return;
+
+        wrapper.style.borderRadius = getComputedStyle(child).borderRadius;
+    });
+
+    //Additional dynamic data > Custom Input field
+    $(document).ready(function () {
+        /* == Mian field add ==*/
+        $(document).on('click', '.add-filed-cmnBtn', function () {
+
+            let wrapper = $(this).closest('.custom-input_field_wrap');
+            wrapper.find('.add-field-top').removeClass('d-none');
+            wrapper.find('.empty-estate-addfield').addClass('d-none');
+            let newItem = wrapper.find('.custom-main-filed-item').first().clone();
+
+            newItem.removeClass('d-none');
+            newItem.find('input').val('');
+            newItem.find('select').prop('selectedIndex', 0);
+
+            wrapper.find('.d-flex.flex-column.gap-3').append(newItem);
+        });
+        /* == Remove main field ==*/
+        $(document).on('click', '.cutom_mainItem-RemoveBtn', function () {
+
+            let wrapper = $(this).closest('.custom-input_field_wrap');
+            $(this).closest('.custom-main-filed-item').remove();
+
+            if (wrapper.find('.custom-main-filed-item:not(.d-none)').length === 0) {
+                wrapper.find('.empty-estate-addfield').removeClass('d-none');
+                wrapper.find('.add-field-top').addClass('d-none');
+            }
+        });
+        /* == Select type change ==*/
+        $(document).on('change', '.custom-input-field_select', function () {
+            let mainItem = $(this).closest('.custom-main-filed-item');
+            let value = $(this).val();
+
+            // hide all inside this item only
+            mainItem.find('.flexible-placeholder').hide();
+            mainItem.find('.flexible-file-format').hide();
+            mainItem.find('.flexible-radio').hide();
+            mainItem.find('.checkmark-flexible-wrapper').hide();
+
+            if (value === 'text' || value === 'number' || value === 'date' || value === 'email' || value === 'phone') {
+                mainItem.find('.flexible-placeholder').show();
+            }
+            else if (value === 'file_upload') {
+                mainItem.find('.flexible-file-format').show();
+            }
+            else if (value === 'radio_group') {
+                mainItem.find('.flexible-radio').show();
+            }
+            else if (value === 'check_boxes') {
+                mainItem.find('.checkmark-flexible-wrapper').show();
+            }
+
+        });
+        /* == Checkmark add remove ==*/
+        $(document).on('click', '.add-checkmark-btn', function () {
+
+            let wrapper = $(this).closest('.checkmark-flexible-wrapper');
+            let newItem = wrapper.find('.add-checkmark-item').first().clone();
+
+            newItem.removeClass('d-none');
+            newItem.find('input').val('');
+
+            wrapper.find('.d-flex.flex-column').append(newItem);
+        });
+        $(document).on('click', '.checkmark-item-removeBtn', function () {
+            $(this).closest('.add-checkmark-item').remove();
+        });
+        /* == Radio add remove ==*/
+        $(document).on('click', '.add-radio-btn', function () {
+
+            let wrapper = $(this).closest('.flexible-radio');
+            let newItem = wrapper.find('.add-radio-item').first().clone();
+
+            newItem.removeClass('d-none');
+            newItem.find('input').val('');
+
+            wrapper.find('.d-flex.flex-column').append(newItem);
+        });
+        $(document).on('click', '.radio-item-removeBtn', function () {
+            $(this).closest('.add-radio-item').remove();
+        });
     });
 })(jQuery);

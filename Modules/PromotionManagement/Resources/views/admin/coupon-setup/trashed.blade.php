@@ -32,7 +32,7 @@
                                             value="{{ request()->get('search') }}" name="search" id="search"
                                             placeholder="{{ translate('search_here_by_Cupon_Title') }}">
                                     </div>
-                                    <button type="submit" class="btn btn-primary">{{ translate('search') }}</button>
+                                    <button type="submit" class="btn btn-primary cmn_focus">{{ translate('search') }}</button>
                                 </form>
                             </div>
 
@@ -126,7 +126,7 @@
                                             <tr>
                                                 <td colspan="10">
                                                     <div class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
-                                                        <img src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
+                                                        <img src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
                                                         <p class="text-center">{{translate('no_data_available')}}</p>
                                                     </div>
                                                 </td>

@@ -28,8 +28,8 @@
                                             <div class="avatar avatar-xxl avatar-hover rounded">
                                                 <img src="{{ onErrorImage(
                                                     $trip?->driver?->profile_image,
-                                                    asset('storage/app/public/driver/profile') . '/' . $trip?->driver?->profile_image,
-                                                    asset('public/assets/admin-module/img/avatar/avatar.png'),
+                                                    dynamicStorage('storage/app/public/driver/profile') . '/' . $trip?->driver?->profile_image,
+                                                    dynamicAsset('public/assets/admin-module/img/avatar/avatar.png'),
                                                     'driver/profile/',
                                                 ) }}"
                                                      class="rounded fit-object" alt="">
@@ -57,7 +57,7 @@
                                         <div class="d-flex align-items-center justify-content-center gap-2 h-100">
                                             <div
                                                 class="d-flex flex-column align-items-center justify-content-center gap-2">
-                                                <img src="{{ asset('public/assets/admin-module/img/svg/driver.svg') }}"
+                                                <img src="{{ dynamicAsset('public/assets/admin-module/img/svg/driver.svg') }}"
                                                      class="" alt="" width="50">
                                                 <h6 class="text-muted fs-12">
                                                     {{ translate('trip_was_cancel_before_driver_accepted') }}
@@ -83,8 +83,8 @@
                                         <div class="avatar avatar-xxl avatar-hover rounded">
                                             <img src="{{ onErrorImage(
                                                 $trip?->customer?->profile_image,
-                                                asset('storage/app/public/customer/profile') . '/' . $trip?->customer?->profile_image,
-                                                asset('public/assets/admin-module/img/avatar/avatar.png'),
+                                                dynamicStorage('storage/app/public/customer/profile') . '/' . $trip?->customer?->profile_image,
+                                                dynamicAsset('public/assets/admin-module/img/avatar/avatar.png'),
                                                 'customer/profile/',
                                             ) }}"
                                                  class="rounded fit-object" alt="">
@@ -106,7 +106,7 @@
                             </div>
                         </div>
                         {{-- RIDER NOT FOUND --}}
-                        @if (is_null($trip->driver) && $trip->current_status == PENDING)
+                        @if (is_null($trip->driver) && $trip->current_status == PENDING && $trip->ride_request_type != SCHEDULED)
                             <div class="col-sm-6">
                                 <div class="card border analytical_data h-100">
                                     <div class="card-body position-relative">
@@ -114,13 +114,32 @@
                                             <h6 class="text-muted text-capitalize">{{ translate('rider_not_found') }}
                                             </h6>
                                             <img width="62"
-                                                 src="{{ asset('public/assets/admin-module/img/media/rider-not-found.png') }}"
+                                                 src="{{ dynamicAsset('public/assets/admin-module/img/media/rider-not-found.png') }}"
                                                  loading="lazy" alt="">
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         @endif
+                        @if ($trip->ride_request_type == SCHEDULED && $trip->current_status == PENDING)
+                            <div class="col-sm-6">
+                                <div class="card border analytical_data h-100">
+                                    <div class="card-body position-relative">
+                                        <div class="d-flex flex-column  gap-4">
+                                            <div class="d-flex align-items-start justify-content-start gap-2 mb-2">
+                                                <h6 class="d-flex align-items-center gap-2 text-capitalize">
+                                                    <i class="bi bi-person-fill-gear"></i>
+                                                    {{ translate('driver_details') }}
+                                                </h6>
+                                            </div>
+                                            <p class="bg-F1F7FF text-capitalize text-center p-3 bg-grey w-50 mx-auto mb-0 rounded">{{ translate('No_Rider_Assigned_Yet') }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
                         {{-- END RIDER NOT FOUND --}}
                         @if($trip->trip_cancellation_reason)
                             <div class="col-12">
@@ -129,8 +148,8 @@
                                         <div class="d-flex gap-1">
                                             <div>
                                                 <img
-                                                    src="{{asset('public/assets/admin-module/img/cancellation_reason.png')}}"
-                                                    alt="" width="20" height="20">
+                                                    src="{{dynamicAsset('public/assets/admin-module/img/cancellation_reason.png')}}"
+                                                    alt="" width="30" height="20">
                                             </div>
                                             <div>
                                                 <h6 class="text-capitalize mb-1">
@@ -147,7 +166,7 @@
 
 
                         {{-- TRIP SUMMARY FOR PENDING OR CANCELLED RIDE --}}
-                        @if ($trip->current_status == PENDING || $trip->current_status == ACCEPTED || $trip->current_status == ONGOING || $trip->current_status == RETURNING)
+                        @if (in_array($trip->current_status, [PENDING, ACCEPTED, ONGOING, OUT_FOR_PICKUP]))
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-body">
@@ -157,8 +176,8 @@
                                                     <img width="48"
                                                          src="{{ onErrorImage(
                                                             $trip?->vehicle_category?->image,
-                                                            asset('storage/app/public/vehicle/category') . '/' . $trip?->vehicle_category?->image,
-                                                            asset('public/assets/admin-module/img/media/bike.png'),
+                                                            dynamicStorage('storage/app/public/vehicle/category') . '/' . $trip?->vehicle_category?->image,
+                                                            dynamicAsset('public/assets/admin-module/img/media/bike.png'),
                                                             'vehicle/category/',
                                                         ) }}"
                                                          alt="">
@@ -182,13 +201,17 @@
                                                     </div>
                                                     <h6
                                                         class="fs-12 text-info text-sm-end w-100p {{ $trip->current_status == PENDING ? 'text-warning' : 'text-danger' }}">
-                                                        {{ translate($trip->current_status) }}</h6>
+                                                        {{ translate($trip->current_status == PENDING && $trip->ride_request_type == SCHEDULED ? SCHEDULED : $trip->current_status)  }}</h6>
                                                 </div>
                                                 <div
-                                                    class="d-flex align-items-center justify-content-sm-end gap-3 gap-sm-0">
+                                                    class="d-flex align-items-center justify-content-sm-end gap-3 {{ $trip->ride_request_type == SCHEDULED ? 'gap-sm-2' : 'gap-sm-0' }} ">
                                                     <div class=" text-capitalize">{{ translate('trip_type') }}:</div>
-                                                    <h6 class="fs-12 w-100p text-sm-end text-capitalize">
-                                                        {{ translate($trip->type) }}</h6>
+                                                    <h6 class="fs-12 {{ $trip->ride_request_type == SCHEDULED ? '' : 'w-100p' }} text-sm-end text-capitalize">
+                                                        {{ translate($trip->type) }}
+                                                        @if($trip->ride_request_type == SCHEDULED)
+                                                            ({{ translate('scheduled') }})
+                                                        @endif
+                                                    </h6>
                                                 </div>
                                             </div>
                                         </div>
@@ -305,18 +328,18 @@
                                                 @php($videoExtensions = ['mp4', 'avi', 'mkv', 'mov', 'flv', 'wmv', 'webm'])
                                                 @if(in_array(strtolower($extension), $videoExtensions))
                                                     <a class="proof-file-item video-preview"
-                                                       data-image="{{asset('storage/app/public/parcel/proof/'.$refundProof->attachment)}}">
+                                                       data-image="{{dynamicStorage('storage/app/public/parcel/proof/'.$refundProof->attachment)}}">
                                                         <video class="w-100 rounded" controls
-                                                               src="{{asset('storage/app/public/parcel/proof/'.$refundProof->attachment)}}"></video>
+                                                               src="{{dynamicStorage('storage/app/public/parcel/proof/'.$refundProof->attachment)}}"></video>
                                                     </a>
 
                                                 @else
                                                     <a class="proof-file-item image-preview"
-                                                       data-image="{{asset('storage/app/public/parcel/proof/'.$refundProof->attachment)}}">
+                                                       data-image="{{dynamicStorage('storage/app/public/parcel/proof/'.$refundProof->attachment)}}">
                                                         <img src="{{ onErrorImage(
                                                     $refundProof?->attachment,
-                                                    asset('storage/app/public/parcel/proof/'.$refundProof?->attachment),
-                                                    asset('public/assets/admin-module/img/avatar/avatar.png'),
+                                                    dynamicStorage('storage/app/public/parcel/proof/'.$refundProof?->attachment),
+                                                    dynamicAsset('public/assets/admin-module/img/avatar/avatar.png'),
                                                     'parcel/proof/',
                                                 ) }}"
                                                              class="rounded fit-object" alt="">
@@ -331,7 +354,7 @@
                         @endif
                         {{-- Refund Details --}}
 
-                        @if ($trip->current_status == COMPLETED || $trip->current_status == CANCELLED || $trip->current_status == RETURNED)
+                        @if ($trip->current_status == COMPLETED || $trip->current_status == CANCELLED || $trip->current_status == RETURNED || $trip->current_status == RETURNING)
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-body">
@@ -359,8 +382,8 @@
                                                     <img width="48"
                                                          src="{{ onErrorImage(
                                                             $trip?->vehicleCategory?->image,
-                                                            asset('storage/app/public/vehicle/category') . '/' . $trip?->vehicleCategory?->image,
-                                                            asset('public/assets/admin-module/img/media/bike.png'),
+                                                            dynamicStorage('storage/app/public/vehicle/category') . '/' . $trip?->vehicleCategory?->image,
+                                                            dynamicAsset('public/assets/admin-module/img/media/bike.png'),
                                                             'vehicle/category/',
                                                         ) }}"
                                                          alt="">
@@ -382,7 +405,7 @@
                                                     <div class="text-capitalize">{{ translate('order_status') }}:
                                                     </div>
                                                     <h6 class="fs-12 text-info text-sm-end w-100p {{ $trip->current_status == CANCELLED ? 'text-danger' : '' }}">
-                                                        {{ translate($trip->current_status) }}</h6>
+                                                        {{ translate($trip->current_status == PENDING && $trip->ride_request_type == SCHEDULED ? SCHEDULED : $trip->current_status) }}</h6>
                                                 </div>
                                                 <div
                                                     class="d-flex align-items-center justify-content-sm-end gap-3 gap-sm-0">
@@ -393,10 +416,14 @@
                                                         {{ translate($trip->payment_status) }}</h6>
                                                 </div>
                                                 <div
-                                                    class="d-flex align-items-center justify-content-sm-end gap-3 gap-sm-0">
-                                                    <div class="text-capitalize">{{ translate('trip_type') }}:</div>
-                                                    <h6 class="fs-12 w-100p text-sm-end text-capitalize">
-                                                        {{ translate($trip->type) }}</h6>
+                                                    class="d-flex align-items-center justify-content-sm-end gap-3 {{ $trip->ride_request_type == SCHEDULED ? 'gap-sm-2' : 'gap-sm-0' }} ">
+                                                    <div class=" text-capitalize">{{ translate('trip_type') }}:</div>
+                                                    <h6 class="fs-12 {{ $trip->ride_request_type == SCHEDULED ? '' : 'w-100p' }} text-sm-end text-capitalize">
+                                                        {{ translate($trip->type) }}
+                                                        @if($trip->ride_request_type == SCHEDULED)
+                                                            ({{ translate('scheduled') }})
+                                                        @endif
+                                                    </h6>
                                                 </div>
                                             </div>
                                         </div>
@@ -444,19 +471,6 @@
                                                     </dt>
                                                     <dd class="m-0">
                                                         + {{ set_currency_symbol($trip?->fee?->cancellation_fee) }}</dd>
-                                                @endif
-                                                @if ($trip->type == 'parcel' && $trip->current_status == RETURNED && $trip->fee?->cancelled_by == CUSTOMER)
-
-                                                    <dt class="ps-custom-4">
-                                                        <div class="d-flex align-items-center gap-2 text-capitalize">
-                                                            {{ translate('return_fee') }} <i
-                                                                class="bi bi-info-circle-fill text-primary tooltip-icon"
-                                                                data-bs-toggle="tooltip"
-                                                                data-bs-title="{{ translate('the_Fee(in_percentage)_charged_from_the_customer_to_cancel_the_trip') }}"></i>
-                                                        </div>
-                                                    </dt>
-                                                    <dd class="m-0">
-                                                        + {{ set_currency_symbol($trip?->return_fee) }}</dd>
                                                 @endif
 
                                                 <dt class="text-capitalize">{{ translate('discount_amount') }}
@@ -512,10 +526,25 @@
                                                     <dd class="m-0">+ {{ set_currency_symbol($trip->tips + 0) }}</dd>
                                                 @endif
 
-                                                <dt><strong>{{ translate('total') }}</strong></dt>
+                                                <dt><strong>{{ translate('total') }}</strong> ({{ translate('paid') }})</dt>
                                                 <dd class="m-0">
-                                                    <strong>{{ set_currency_symbol($trip->paid_fare) }}</strong>
+                                                    <strong>{{ set_currency_symbol($trip->paid_fare - ($trip->type == 'parcel' && ($trip->current_status == RETURNED || $trip->current_status == RETURNING) ? $trip?->return_fee : 0)) }}</strong>
                                                 </dd>
+
+                                                @if ($trip->type == 'parcel' && ($trip->current_status == RETURNED || $trip->current_status == RETURNING) && $trip->return_fee > 0)
+
+                                                    <dt class="ps-custom-4">
+                                                        <div class="d-flex align-items-center gap-2 text-capitalize">
+                                                            {{ translate('return_fee') }} ({{ $trip->current_status == RETURNING ? translate('due') : translate('paid') }}) <i
+                                                                class="bi bi-info-circle-fill text-primary tooltip-icon"
+                                                                data-bs-toggle="tooltip"
+                                                                data-bs-title="{{ translate('the_Fee(in_percentage)_charged_from_the_customer_to_cancel_the_trip') }}"></i>
+                                                        </div>
+                                                    </dt>
+                                                    <dd class="m-0">
+                                                        + {{ set_currency_symbol($trip?->return_fee) }}
+                                                    </dd>
+                                                @endif
                                             </dl>
                                         </div>
                                     </div>
@@ -536,7 +565,7 @@
                         </button>
                     </div>
                     <div class="modal-body" style="max-height: 70vh; overflow: auto">
-                        <img id="myImage" src="{{asset('public/assets/admin-module/img/media/media/banner.png')}}"
+                        <img id="myImage" src="{{dynamicAsset('public/assets/admin-module/img/media/media/banner.png')}}"
                              class="w-100 rounded" alt="">
                     </div>
                 </div>

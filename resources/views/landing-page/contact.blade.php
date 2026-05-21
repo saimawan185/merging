@@ -17,7 +17,7 @@
     <section class="contact-section pb-60 pt-30">
         <div class="container">
             <div class="text-center mb-3">
-                <img src="./assets/img/contact.png" alt="">
+                <img src="{{ dynamicAsset('public/landing-page/assets/img/contact.png') }}" alt="">
             </div>
 
             <!-- Contact Information -->

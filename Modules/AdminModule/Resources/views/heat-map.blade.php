@@ -4,9 +4,9 @@
 
 @push('css_or_js')
     @php($map_key = businessConfig(GOOGLE_MAP_API)?->value['map_api_key'] ?? null)
-    <link rel="stylesheet" href="{{asset('public/assets/admin-module/plugins/daterangepicker/daterangepicker.css')}}">
+    <link rel="stylesheet" href="{{dynamicAsset('public/assets/admin-module/plugins/daterangepicker/daterangepicker.css')}}">
     <script src="https://maps.googleapis.com/maps/api/js?key={{$map_key}}&libraries=places"></script>
-    <script src="{{asset('public/assets/admin-module/js/maps/markerclusterer.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/maps/markerclusterer.js')}}"></script>
 @endpush
 
 @section('content')
@@ -23,7 +23,9 @@
                             <form action="{{ url()->full() }}" id="dateRangeForm">
                                 <div class="position-relative">
                                     <input type="text" class="form-control date-range-picker"
-                                           value="{{ request('date_range') }}" name="date_range" id="dateRange" autocomplete="off">
+                                           value="{{ request('date_range') }}" name="date_range"
+                                           id="dateRange" autocomplete="off"
+                                           placeholder="MM/DD/YYYY - MM/DD/YYYY">
                                     <span class="icon-calendar">
                                     <i class="bi bi-calendar-event"></i>
                                 </span>
@@ -50,8 +52,11 @@
                                            value="{{ request('search') }}" name="search" id="search"
                                            placeholder="{{ translate('search_here_by_zone_name') }}">
                                 </div>
-                                <button type="submit" class="btn btn-primary search-submit"
+                                <div>
+                                    <button type="submit" class="btn btn-primary search-submit"
                                         data-url="{{ url()->full() }}">{{ translate('search') }}</button>
+                                    <a href="{{ url()->current() }}" class="btn--reset text-danger fs-12 mt-2 text-end d-block fw-semibold {{request('search') ? '' : 'd-none'}}">{{ translate('Clear All') }}</a>
+                                </div>
                             </form>
                             <ul class="zone-list">
                                 @if(!request('search'))
@@ -104,7 +109,7 @@
                                 @empty
                                     <div class="card gap-3 p-4 mt-3">
                                         <div class="d-flex justify-content-center"><img
-                                                src="{{asset("public/assets/admin-module/img/zone_empty.png")}}"
+                                                src="{{dynamicAsset("public/assets/admin-module/img/zone_empty.png")}}"
                                                 alt=""></div>
                                         <div
                                             class="text-capitalize d-flex justify-content-center">{{translate("no_result_found")}}</div>
@@ -126,10 +131,10 @@
 @push('script')
 
     <script type="text/javascript"
-            src="{{asset('public/assets/admin-module/plugins/daterangepicker/moment.min.js')}}"></script>
-    <script src="{{asset('public/assets/admin-module/plugins/daterangepicker/daterangepicker.min.js')}}"></script>
-    <script src="{{asset('public/assets/admin-module/js/date-range-picker.js')}}"></script>
-    <script src="{{asset('public/assets/admin-module/js/maps/map-init-overview.js')}}"></script>
+            src="{{dynamicAsset('public/assets/admin-module/plugins/daterangepicker/moment.min.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/plugins/daterangepicker/daterangepicker.min.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/date-range-picker.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/maps/map-init-overview.js')}}"></script>
 
     <script>
 
@@ -211,7 +216,7 @@
                 },
                 success: function (response) {
                     $('#overviewMap').empty().html(response);
-                    $.getScript('{{ asset('public/assets/admin-module/js/maps/map-init-overview.js') }}');
+                    $.getScript('{{ dynamicAsset('public/assets/admin-module/js/maps/map-init-overview.js') }}');
                 },
                 complete: function () {
                     $('#resource-loader').hide();

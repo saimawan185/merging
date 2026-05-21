@@ -30,11 +30,11 @@ class BusinessInfoStoreOrUpdateRequest extends FormRequest
             "driver_verification" => "nullable|string|in:on",
             "website_color" => "nullable|array",
             "text_color" => "nullable|array",
-            "header_logo" => "nullable|mimes:png",
-            "footer_logo" => "nullable|mimes:png",
-            "favicon" => "nullable|mimes:png",
-            "preloader" => "nullable|mimes:gif",
-            "app_logo" => "nullable|mimes:png",
+            "header_logo" => "nullable|mimes:png|max:" . convertBytesToKiloBytes(maxUploadSize('image')),
+            "footer_logo" => "nullable|mimes:png|max:" . convertBytesToKiloBytes(maxUploadSize('image')),
+            "favicon" => "nullable|mimes:png|max:" . convertBytesToKiloBytes(maxUploadSize('image')),
+            "preloader" => "nullable|mimes:gif|max:" . convertBytesToKiloBytes(maxUploadSize('image')),
+            "app_logo" => "nullable|mimes:png|max:" . convertBytesToKiloBytes(maxUploadSize('image')),
             "time_zone" => "nullable|string",
             "time_format" => "nullable|string",
             "customer_verification" => "nullable|string|in:on",
@@ -50,5 +50,20 @@ class BusinessInfoStoreOrUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    public function messages()
+    {
+        return [
+            'header_logo' => translate(key: 'The header logo must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]),
+            'footer_logo' => translate(key: 'The footer logo must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]),
+            'favicon' => translate(key: 'The favicon must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]),
+            'preloader' => translate(key: 'The preloader must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]),
+        ];
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

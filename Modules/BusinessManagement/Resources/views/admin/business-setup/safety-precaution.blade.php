@@ -64,35 +64,6 @@
             // Initial update on page load
             updateContentVisibility();
 
-            $('#safetyFeatureStatus').on('change', function () {
-                updateContentVisibility();
-            });
-
-            $('#modalConfirmBtn').on('click', function () {
-                updateContentVisibility();
-            });
-
-            $('#modalCancelBtn').on('click', function () {
-                updateContentVisibility();
-            });
-            // Collapse contents with switcher ends
-
-
-            // Toggle card with view button
-            function toggleCard($viewBtn) {
-                const $cardBody = $viewBtn.closest('.collapsible-card-body');
-                const $content = $cardBody.find('.collapsible-card-content');
-                const $arrow = $viewBtn.find('i');
-
-                $content.slideToggle('fast');
-                $arrow.toggleClass('tio-arrow-downward tio-arrow-upward');
-            }
-
-            $('.view-btn').on('click', function () {
-                toggleCard($(this));
-            });
-            // Toggle card with view button ends
-
             const $safetyAlertReasonsCard = $('#safetyAlertReasonsStatusCard');
             const confirmBtnState = $('#safetyAlertReasonsStatus').attr('data-confirm-btn') === "Turn Off";
             const $safetyAlertReasonsViewBtnArrow = $safetyAlertReasonsCard.find('.view-btn i');
@@ -164,7 +135,6 @@
 
 
             $('.targetToolTip').each(function () {
-                console.log('Tooltip Target:', $(this));
                 var $this = $(this);
                 var reason = $this.data('reason');
                 if ($this[0].scrollHeight > $this[0].clientHeight) {
@@ -369,7 +339,7 @@
             $('.view-advance-content').slideToggle('fast');
             let span = $(this).find('span');
             if (span.text() === "Hide Advance") {
-                span.text("View Advance");
+                span.text("See More");
                 $(this).find('i').removeClass('bi--lg').addClass('bi-plus-lg');
             } else {
                 span.text("Hide Advance");
@@ -388,12 +358,7 @@
                         $('#editSafetyAlertReasonModal .modal-content').html(data);
                         $('#updateForm').removeClass('d-none');
                         $('#editSafetyAlertReasonModal').modal('show');
-                        $('.character-count-field').on('keyup change', function () {
-                            initialCharacterCount($(this));
-                        });
-                        $('.character-count-field').each(function () {
-                            initialCharacterCount($(this));
-                        });
+                        $.getScript('{{ dynamicAsset('public/assets/admin-module/js/dev.js') }}');
                     },
                     error: function (xhr, status, error) {
                         console.log(error);
@@ -411,12 +376,7 @@
                         $('#editSafetyPrecautionModal .modal-content').html(data);
                         $('#updateForm').removeClass('d-none');
                         $('#editSafetyPrecautionModal').modal('show');
-                        $('.character-count-field').on('keyup change', function () {
-                            initialCharacterCount($(this));
-                        });
-                        $('.character-count-field').each(function () {
-                            initialCharacterCount($(this));
-                        });
+                        $.getScript('{{ dynamicAsset('public/assets/admin-module/js/dev.js') }}');
                     },
                     error: function (xhr, status, error) {
                         console.log(error);
@@ -424,16 +384,5 @@
                 });
             });
         });
-
-        function initialCharacterCount(item) {
-            let str = item.val();
-            let maxCharacterCount = item.data('max-character');
-            let characterCount = str.length;
-            if (characterCount > maxCharacterCount) {
-                item.val(str.substring(0, maxCharacterCount));
-                characterCount = maxCharacterCount;
-            }
-            item.closest('.character-count').find('span').text(characterCount + '/' + maxCharacterCount);
-        }
     </script>
 @endpush

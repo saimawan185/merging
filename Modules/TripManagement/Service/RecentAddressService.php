@@ -5,7 +5,7 @@ namespace Modules\TripManagement\Service;
 
 use App\Service\BaseService;
 use Modules\TripManagement\Repository\RecentAddressRepositoryInterface;
-use Modules\TripManagement\Service\Interface\RecentAddressServiceInterface;
+use Modules\TripManagement\Service\Interfaces\RecentAddressServiceInterface;
 
 class RecentAddressService extends BaseService implements RecentAddressServiceInterface
 {

@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\AuthManagement\Http\Controllers\Web\New\Admin\Auth\LoginController;
+use Modules\AuthManagement\Http\Controllers\Web\Admin\Auth\LoginController;
 
 /*
 |--------------------------------------------------------------------------

@@ -12,7 +12,7 @@
         <div class="container-fluid">
             <h2 class="fs-22 mb-4 text-capitalize">{{ translate('3rd_party') }}</h2>
             @include('businessmanagement::admin.configuration.partials._third_party_inline_menu')
-
+            @php($maxSize = readableUploadMaxFileSize('image'))
             <div class="main-content">
                 <div class="payment-heading">
 
@@ -114,14 +114,14 @@
                                                     <div class="upload-file">
                                                         <input type="file" name="gateway_image"
                                                                class="upload-file__input"
-                                                               accept=".jpg, .jpeg, .png, .webp">
+                                                               accept=".png" data-max-upload-size="{{ $maxSize }}">
 
                                                         <div class="upload-file__img w-auto h-auto">
                                                             <img width="150"
                                                                  src="{{ onErrorImage(
                                                                         $additionalData?->gateway_image,
-                                                                        asset('storage/app/public/payment_modules/gateway_image') . '/' . $additionalData?->gateway_image,
-                                                                        asset('public/assets/admin-module/img/media/upload-file.png'),
+                                                                        dynamicStorage('storage/app/public/payment_modules/gateway_image') . '/' . $additionalData?->gateway_image,
+                                                                        dynamicAsset('public/assets/admin-module/img/media/upload-file.png'),
                                                                         'payment_modules/gateway_image/',
                                                                     ) }}"
                                                                  alt="">
@@ -130,7 +130,7 @@
                                                 </div>
 
                                                 <p class="opacity-75 mx-auto max-w220">
-                                                    {{ translate('File Format - jpg, jpeg, png, webp | Image Size - Maximum Size 5 MB.') }}
+                                                    {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => '.png' , 'imageSize' => $maxSize]) }}
                                                 </p>
                                             </div>
                                         </div>
@@ -156,6 +156,6 @@
 
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/business-management/configuration/payment-method.js') }}">
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/business-management/configuration/payment-method.js') }}">
     </script>
 @endpush

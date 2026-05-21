@@ -31,14 +31,14 @@ class RepositoryServiceProvider extends ServiceProvider
 
         //service
         $servicesPath = base_path('Modules/ParcelManagement/Service');
-        $serviceInterfacePath = base_path('Modules/ParcelManagement/Service/Interface');
+        $serviceInterfacePath = base_path('Modules/ParcelManagement/Service/Interfaces');
         $serviceFiles = File::files($servicesPath);
         foreach ($serviceFiles as $file) {
             $filename = pathinfo($file, PATHINFO_FILENAME);
             $interfaceName = $filename . 'Interface';
             $interfacePath = $serviceInterfacePath . DIRECTORY_SEPARATOR . $interfaceName . '.php';
             if (File::exists($interfacePath)) {
-                $serviceInterface = 'Modules\ParcelManagement\Service\Interface\\' . $interfaceName;
+                $serviceInterface = 'Modules\ParcelManagement\Service\Interfaces\\' . $interfaceName;
                 $service = 'Modules\ParcelManagement\Service\\' . $filename;
                 $this->app->bind($serviceInterface, $service);
             }

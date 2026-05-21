@@ -18,7 +18,7 @@
                 <div class="card">
                     <div class="card-body">
                         <h5 class="text-primary fw-medium text-uppercase mb-3">{{ translate('discount_information') }}</h5>
-                        <div class="row align-items-start g-4 mb-4">
+                        <div class="row g-4 mb-4">
                             <div class="col-md-6">
                                 <div class="row g-3">
                                     <div class="col-12">
@@ -28,7 +28,7 @@
                                         <input type="text" id="title" value="{{old('title')}}"
                                                name="title" maxlength="100" class="form-control"
                                                placeholder="Ex: 20% discount"
-                                               required>
+                                               required tabindex="1">
                                     </div>
                                     <div class="col-12">
                                         <label for="shortDescription"
@@ -39,7 +39,7 @@
                                         <div class="character-count">
                                                     <textarea id="shortDescription" name="short_description" cols="30"
                                                               rows="4" class="form-control character-count-field"
-                                                              maxlength="800" data-max-character="800"
+                                                              maxlength="800" data-max-character="800" tabindex="2"
                                                               required>{{old('short_description')}}</textarea>
                                             <span>{{translate('0/800')}}</span>
                                         </div>
@@ -54,13 +54,16 @@
                                         <div class="character-count">
                                                     <textarea id="termsConditions" name="terms_conditions" cols="30"
                                                               rows="5" class="form-control character-count-field"
-                                                              maxlength="1500" data-max-character="1500"
+                                                              maxlength="1500" data-max-character="1500" tabindex="3"
                                                               required>{{old('terms_conditions')}}</textarea>
                                             <span>{{translate('0/1500')}}</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                            @php
+                                $maxSize = readableUploadMaxFileSize('image');
+                            @endphp
                             <div class="col-md-6">
                                 <div
                                     class="bg-input h-100 rounded d-flex flex-column justify-content-center py-3">
@@ -70,27 +73,15 @@
                                             <h5 class="text-capitalize">{{ translate('discount_image') }} <span
                                                     class="text-danger">*</span></h5>
                                         </div>
-
-                                        {{-- <div class="d-flex">
-                                            <div class="upload-file">
-                                                <input type="file" class="upload-file__input" name="image"
-                                                       accept=".jpg, .jpeg, .png, .webp" required>
-                                                <div class="upload-file__img upload-file__img_banner">
-                                                    <img
-                                                        src="{{ asset('public/assets/admin-module/img/media/banner-upload-file.png') }}"
-                                                        alt="">
-                                                </div>
-                                            </div>
-                                        </div> --}}
                                         <div class="d-flex justify-content-center">
-                                            <div class="upload-file auto profile-image-upload-file">
+                                            <div class="upload-file auto profile-image-upload-file rounded-10 cmn_focus">
                                                 <input type="file" name="image" class="upload-file__input"
-                                                       accept=".jpg, .jpeg, .png, .webp" required>
+                                                       accept="{{ IMAGE_ACCEPTED_EXTENSIONS }}" required tabindex="4" data-max-upload-size="{{ $maxSize }}">
                                                 <div
                                                     class="upload-file__img border-gray d-flex justify-content-center align-items-center h-100px w-250px aspect-ratio-3-1 p-0 bg-white">
                                                     <div class="upload-file__textbox text-center">
                                                         <img width="34" height="34"
-                                                             src="{{ asset('public/assets/admin-module/img/document-upload.png') }}"
+                                                             src="{{ dynamicAsset('public/assets/admin-module/img/document-upload.png') }}"
                                                              alt="" class="svg">
                                                         <h6 class="mt-2 fw-semibold fs-12">
                                                             <span class="text-info">{{ translate('Click to upload') }}</span>
@@ -107,7 +98,7 @@
                                             </div>
                                         </div>
                                         <p class="opacity-75 mx-auto max-h-340px max-w220 text-center">
-                                            {{ translate('File Format - .jpg, .jpeg, .png, .webp. Image Size - Maximum Size 5 MB. Image Ratio - 3:1') }}
+                                            {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}, Image Ratio - {ratio}', replace: ['format' => IMAGE_ACCEPTED_EXTENSIONS, 'imageSize' => $maxSize, 'ratio' => '3:1']) }}
                                         </p>
                                     </div>
                                 </div>
@@ -122,7 +113,7 @@
                                     </label>
                                     <input type="number" id="limitPerUser" name="limit_per_user"
                                            value="{{old('limit_per_user')}}" min="1"
-                                           placeholder="{{translate('Ex : 10')}}" class="form-control" required>
+                                           placeholder="{{translate('Ex : 10')}}" class="form-control" required tabindex="5">
                                 </div>
                             </div>
                             <div class="col-sm-6 col-xl-4">
@@ -135,9 +126,9 @@
                                         <input type="number" id="discountAmount" value="{{old('discount_amount')}}"
                                                name="discount_amount" class="form-control" placeholder="Ex: 5"
                                                step="any"
-                                               required>
-                                        <select class="js-select currency-type-select" id="discountAmountType"
-                                                name="discount_amount_type" required>
+                                               required tabindex="6">
+                                        <select class="js-select cmn_focus currency-type-select" id="discountAmountType"
+                                                name="discount_amount_type" required tabindex="7">
                                             <option value="amount"
                                                     selected>{{session()->get('currency_symbol') ?? '$'}}</option>
                                             <option value="percentage">%</option>
@@ -155,7 +146,7 @@
                                     <input type="number" id="maxDiscountAmount" name="max_discount_amount"
                                            class="form-control"
                                            placeholder="Ex: 100" step="any" min="1"
-                                           value="{{old('max_discount_amount')}}">
+                                           value="{{old('max_discount_amount')}}" tabindex="7">
                                 </div>
                             </div>
 
@@ -169,7 +160,7 @@
                                     <input type="number" id="minTripAmount" name="min_trip_amount" min="1"
                                            class="form-control"
                                            placeholder="Ex: 60" value="{{old('min_trip_amount')}}" step="any"
-                                           required>
+                                           required tabindex="8">
                                 </div>
                             </div>
                             <div class="col-sm-6 col-xl-4">
@@ -178,7 +169,7 @@
                                            class="mb-2">{{ translate('start_date') }} <span class="text-danger">*</span></label>
                                     <input type="date" value="{{old('start_date')}}" id="start_date"
                                            min="{{date('Y-m-d',strtotime(now()))}}"
-                                           name="start_date" class="form-control" required>
+                                           name="start_date" class="form-control" required tabindex="9">
                                 </div>
                             </div>
                             <div class="col-sm-6 col-xl-4">
@@ -187,7 +178,7 @@
                                             class="text-danger">*</span></label>
                                     <input type="date" id="end_date" value="{{old('end_date')}}" name="end_date"
                                            min="{{date('Y-m-d',strtotime(now()))}}"
-                                           class="form-control" required>
+                                           class="form-control" required tabindex="10">
                                 </div>
                             </div>
                         </div>
@@ -202,9 +193,9 @@
                                            data-bs-toggle="tooltip"
                                            title="{{ translate('customer_level_select_first_otherwise_customer_not_found_in_select_customer_dropdown') }}"></i>
                                     </label>
-                                    <select class="js-select-2" id="customerLevelDiscountType"
+                                    <select class="js-select-2 cmn_focus" id="customerLevelDiscountType"
                                             data-placeholder="{{translate('select_customer_level')}}"
-                                            name="customer_level_discount_type[]" multiple="multiple" required>
+                                            name="customer_level_discount_type[]" multiple="multiple" required tabindex="11">
                                         <option value="{{ALL}}">{{translate('ALL')}}</option>
                                         @foreach($levels as $level)
                                             <option value="{{$level->id}}">{{$level->name}}</option>
@@ -222,8 +213,8 @@
                                            title="{{ translate('customer_show_when_you_select_customer_level') }}"></i>
 
                                     </label>
-                                    <select class="js-select-2" id="customerDiscountType"
-                                            data-placeholder="{{translate('select_customer')}}"
+                                    <select class="js-select-2 cmn_focus" id="customerDiscountType"
+                                            data-placeholder="{{translate('select_customer')}}" tabindex="12"
                                             name="customer_discount_type[]" multiple="multiple" required disabled>
 
                                     </select>
@@ -234,9 +225,9 @@
                                     <label for="moduleDiscountType" class="mb-2">
                                         {{ translate('category') }} <span class="text-danger">*</span>
                                     </label>
-                                    <select class="js-select-2" id="moduleDiscountType"
+                                    <select class="js-select-2 cmn_focus" id="moduleDiscountType"
                                             data-placeholder="{{translate('select_category')}}"
-                                            name="module_discount_type[]" multiple="multiple" required>
+                                            name="module_discount_type[]" multiple="multiple" required tabindex="13">
                                         <option value="{{ALL}}">{{translate('ALL')}}</option>
                                         @foreach($vehicleCategories as $vehicleCategory)
                                             <option
@@ -251,10 +242,10 @@
                                     <label for="zoneDiscountType" class="mb-2">
                                         {{ translate('select_zone') }} <span class="text-danger">*</span>
                                     </label>
-                                    <select class="js-select-2" id="zoneDiscountType"
+                                    <select class="js-select-2 cmn_focus" id="zoneDiscountType"
                                             name="zone_discount_type[]"
                                             data-placeholder="{{translate('select_zone')}}"
-                                            multiple="multiple" required>
+                                            multiple="multiple" required tabindex="14">
                                         <option value="{{ALL}}">{{translate('ALL')}}</option>
                                         @foreach($zones as $zone)
                                             <option value="{{$zone->id}}">{{$zone->name}}</option>
@@ -264,8 +255,8 @@
                             </div>
                         </div>
                         <div class="d-flex justify-content-end gap-3 mt-3">
-                            <button class="btn btn-secondary" type="reset">{{ translate('reset') }}</button>
-                            <button class="btn btn-primary" type="submit">{{ translate('submit') }}</button>
+                            <button class="btn btn-secondary cmn_reset" type="reset" tabindex="15">{{ translate('reset') }}</button>
+                            <button class="btn btn-primary cmn_focus" type="submit" tabindex="16">{{ translate('submit') }}</button>
                         </div>
                     </div>
                 </div>
@@ -276,8 +267,8 @@
 @endsection
 
 @push('script')
-    <script src="{{asset('public/assets/admin-module/js/promotion-management/discount-setup/create.js')}}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/single-image-upload.js') }}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/promotion-management/discount-setup/create.js')}}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/single-image-upload.js') }}"></script>
 
     <script>
         "use strict";

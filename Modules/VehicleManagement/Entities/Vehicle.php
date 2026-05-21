@@ -44,7 +44,7 @@ class Vehicle extends Model
      * @var array
      */
     protected $casts = [
-        'licence_expire_date' => 'date',
+        'licence_expire_date' => 'date:Y-m-d',
         'documents' => 'array',
         'is_active' => 'boolean',
         'vehicle_request_status' => 'string',

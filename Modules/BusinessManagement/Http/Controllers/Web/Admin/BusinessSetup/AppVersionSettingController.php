@@ -15,8 +15,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 use Modules\BusinessManagement\Http\Requests\AppVersionSettingStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\BusinessInfoStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\ExternalConfigurationServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\ExternalConfigurationServiceInterface;
 
 class AppVersionSettingController extends BaseController
 {

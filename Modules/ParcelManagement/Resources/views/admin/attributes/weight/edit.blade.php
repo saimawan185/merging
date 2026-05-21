@@ -26,7 +26,7 @@
                                                    class="mb-2">{{ translate('minimum_weight') . ' (' . $weightUnit . ')' }}</label>
                                             <input type="number" id="min_weight" name="min_weight" step=".01"
                                                    value="{{$weight->min_weight}}" class="form-control"
-                                                   placeholder="Ex: Minimum Weight">
+                                                   placeholder="Ex: Minimum Weight" tabindex="1">
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
@@ -35,14 +35,14 @@
                                                    class="mb-2">{{ translate('maximum_weight') . ' (' . $weightUnit . ')' }}</label>
                                             <input type="number" id="max_weight" name="max_weight" step=".01"
                                                    value="{{$weight->max_weight}}" class="form-control"
-                                                   placeholder="Ex: Maximum Weight">
+                                                   placeholder="Ex: Maximum Weight" tabindex="2">
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="d-flex justify-content-end gap-3">
                                     <button type="submit"
-                                            class="btn btn-primary">{{ translate('update') }}</button>
+                                            class="btn btn-primary cmn_focus" tabindex="3">{{ translate('update') }}</button>
                                 </div>
                             </div>
                         </div>

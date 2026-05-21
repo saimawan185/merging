@@ -15,23 +15,23 @@
     <meta name="keywords" content=""/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ $favicon ? asset('storage/app/public/business/' . $favicon) : '' }}"/>
+    <link rel="shortcut icon" href="{{ $favicon ? dynamicStorage('storage/app/public/business/' . $favicon) : '' }}"/>
 
     <!-- Web Fonts -->
     <!-- Web Fonts -->
-    <link href="{{ asset('public/assets/admin-module/css/fonts/google.css') }}" rel="stylesheet">
+    <link href="{{ dynamicAsset('public/assets/admin-module/css/fonts/google.css') }}" rel="stylesheet">
 
     <!-- ======= BEGIN GLOBAL MANDATORY STYLES ======= -->
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/css/bootstrap.min.css') }}"/>
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/css/bootstrap-icons.min.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/css/bootstrap.min.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/css/bootstrap-icons.min.css') }}"/>
     <link rel="stylesheet"
-          href="{{ asset('public/assets/admin-module/plugins/perfect-scrollbar/perfect-scrollbar.min.css') }}"/>
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/css/toastr.css') }}"/>
+          href="{{ dynamicAsset('public/assets/admin-module/plugins/perfect-scrollbar/perfect-scrollbar.min.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/css/toastr.css') }}"/>
     <!-- ======= END BEGIN GLOBAL MANDATORY STYLES ======= -->
 
     <!-- ======= MAIN STYLES ======= -->
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/css/style.css') }}"/>
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/css/custom.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/css/style.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/css/custom.css') }}"/>
     <!-- ======= END MAIN STYLES ======= -->
     @include('landing-page.layouts.css')
 
@@ -45,7 +45,7 @@
 <div class="preloader" id="preloader">
     @if ($preloader)
         <img class="preloader-img" loading="eager" width="160"
-             src="{{ asset('storage/app/public/business/' . $preloader) }}" alt="">
+             src="{{ dynamicStorage('storage/app/public/business/' . $preloader) }}" alt="">
     @else
         <div class="spinner-grow" role="status">
             <span class="visually-hidden">Loading...</span>
@@ -54,7 +54,7 @@
 </div>
 <div class="resource-loader d-none" id="resource-loader">
     @if ($preloader)
-        <img width="160" loading="eager" src="{{ asset('storage/app/public/business/' . $preloader) }}"
+        <img width="160" loading="eager" src="{{ dynamicStorage('storage/app/public/business/' . $preloader) }}"
              alt="">
     @else
         <div class="spinner-grow" role="status">
@@ -69,18 +69,18 @@
           id="login-form">
         @csrf
         <div class="login-wrap">
-            <div class="login-left py-4 d-flex justify-content-center align-items-center bg-center bg-img"
-                 data-bg-img="{{asset('public/assets/admin-module/img/media/login-bg.png')}}">
+            <div class="login-left d-flex justify-content-center align-items-center bg-center bg-img"
+                 data-bg-img="{{dynamicAsset('public/assets/admin-module/img/media/login-new-bg.png')}}">
                 <div
-                    class="tf-box d-flex flex-column gap-3 align-items-center justify-content-center p-4 py-sm-5 p-md-5 mx-md-5 mx-4">
-                    <img class="login-logo mb-2" src="{{ onErrorImage(
+                    class="tf-box max-w-100 h-100 rounded-0 d-flex flex-column gap-3 align-items-center justify-content-center p-4 py-5 p-md-5">
+                    <img class="login-logo" src="{{ onErrorImage(
                                         $logo,
-                                        asset('storage/app/public/business') . '/' . $logo,
-                                        asset('public/assets/admin-module/img/logo.png'),
+                                        dynamicStorage('storage/app/public/business') . '/' . $logo,
+                                        dynamicAsset('public/assets/admin-module/img/logo.png'),
                                         'business/',
                                     ) }}" alt="Logo">
-                    <h2 class="text-center absolute-white">{{translate("Share the")}}
-                        <strong>{{translate("Ride")}}</strong> {{translate("Share")}} <br> {{translate("the")}}
+                    <h2 class="text-center absolute-white fs-30 fs-20-mobile">{{translate("Share the")}}
+                        <strong>{{translate("Ride")}}</strong> {{translate("Share the")}} <br>
                         <strong>{{translate("Journey")}}</strong></h2>
                 </div>
             </div>
@@ -104,7 +104,9 @@
                                     <label for="email" class="mb-2">{{ translate('email') }}</label>
                                     <input type="email" name="email" class="form-control"
                                            placeholder="{{ translate('email') }}" required=""
-                                           id="email">
+                                           id="email"
+                                           value="{{ request()->cookie('remember_email') }}"
+                                    >
                                 </div>
                             </div>
                             <div class="mb-4 input-group_tooltip">
@@ -112,13 +114,15 @@
                                        class="mb-2">{{ translate('password') }}</label>
                                 <input type="password" name="password" id="password"
                                        class="form-control"
-                                       placeholder="{{ translate('ex') }}: ********" required>
+                                       placeholder="{{ translate('ex') }}: ********"
+                                       value="{{ request()->cookie('remember_password') }}"
+                                       required>
                                 <i id="password-eye"
-                                   class="mt-3 bi bi-eye-slash-fill text-muted tooltip-icon"></i>
+                                   class="mt-3 bi bi-eye-slash-fill text-primary tooltip-icon"></i>
                             </div>
                             <div class="d-flex justify-content-between">
                                 <div class="d-flex gap-1 align-items-center">
-                                    <input type="checkbox" name="remember" id="remember">
+                                    <input type="checkbox" name="remember" id="remember" {{ request()->cookie('remember_checked') ? 'checked' : '' }}>
                                     <label class="lh-1"
                                            for="remember">{{ translate('remember_me') }}</label>
                                 </div>
@@ -205,11 +209,11 @@
 <!-- End Login Form -->
 
 <!-- ======= BEGIN GLOBAL MANDATORY SCRIPTS ======= -->
-<script src="{{ asset('public/assets/admin-module/js/jquery-3.6.0.min.js') }}"></script>
-<script src="{{ asset('public/assets/admin-module/js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('public/assets/admin-module/js/main.js') }}"></script>
-<script src="{{ asset('public/assets/admin-module/js/toastr.js') }}"></script>
-<script src="{{ asset('public/assets/admin-module/js/login.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/jquery-3.6.0.min.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/main.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/toastr.js') }}"></script>
+<script src="{{ dynamicAsset('public/assets/admin-module/js/login.js') }}"></script>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
 <!-- ======= BEGIN GLOBAL MANDATORY SCRIPTS ======= -->

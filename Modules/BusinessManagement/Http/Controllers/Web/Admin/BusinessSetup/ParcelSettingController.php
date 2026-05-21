@@ -15,9 +15,9 @@ use Modules\BusinessManagement\Http\Requests\MaximumParcelWeightStoreOrUpdate;
 use Modules\BusinessManagement\Http\Requests\ParcelCancellationReasonStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\ParcelSettingStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\ParcelTrackingSettingStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\ParcelCancellationReasonServiceInterface;
-use Modules\BusinessManagement\Service\Interface\SettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\ParcelCancellationReasonServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\SettingServiceInterface;
 
 class ParcelSettingController extends BaseController
 {

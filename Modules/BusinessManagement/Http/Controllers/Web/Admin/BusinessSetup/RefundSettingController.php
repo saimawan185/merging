@@ -14,8 +14,8 @@ use Illuminate\View\View;
 use Modules\BusinessManagement\Http\Requests\ParcelRefundReasonStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\ParcelRefundSettingStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\ParcelSettingStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\ParcelRefundReasonServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\ParcelRefundReasonServiceInterface;
 
 class RefundSettingController extends BaseController
 {

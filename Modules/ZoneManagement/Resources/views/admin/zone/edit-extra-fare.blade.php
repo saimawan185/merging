@@ -21,8 +21,8 @@
                                 {{translate("To turn this feature on customer will pay the extra fare for each trip & parcel delivery service.")}}
                             </div>
                         </div>
-                        <label class="switcher">
-                            <input class="switcher_input" name="extra_fare_status"
+                        <label class="switcher cmn_focus rounded">
+                            <input class="switcher_input" name="extra_fare_status" tabindex="1"
                                    type="checkbox" {{$zone->extra_fare_status?'checked':''}}>
                             <span class="switcher_control"></span>
                         </label>
@@ -44,21 +44,21 @@
                                             class="bi bi-info-circle-fill text-primary tooltip-icon"
                                             data-bs-toggle="tooltip"
                                             data-bs-title="{{translate("Set the percentage of extra fare to be added to the total fare")}}"></i></label>
-                                    <input type="number" min="0" max="100" step="{{stepValue()}}" name="extra_fare_fee" value="{{$zone->extra_fare_fee ?? old("extra_fare_fee")}}"  class="form-control" placeholder="Ex : 100" required>
+                                    <input type="number" min="0" max="100" step="{{stepValue()}}" name="extra_fare_fee" value="{{$zone->extra_fare_fee ?? old("extra_fare_fee")}}"  class="form-control" placeholder="Ex : 100" required tabindex="2">
                                 </div>
                             </div>
                             <div class="col-sm-6 col-md-4">
                                 <div>
                                     <label class="form-label">{{translate("Reasons for Extra Fare")}}</label>
-                                    <input type="text" name="extra_fare_reason" value="{{$zone->extra_fare_reason ?? old("extra_fare_reason")}}" class="form-control" placeholder="Ex : Heavy Rain" required>
+                                    <input type="text" name="extra_fare_reason" value="{{$zone->extra_fare_reason ?? old("extra_fare_reason")}}" class="form-control" placeholder="Ex : Heavy Rain" required tabindex="3">
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="d-flex justify-content-end gap-3 mt-3 pt-sm-3">
-                    <button class="btn btn-secondary" type="reset">{{ translate('Reset') }}</button>
-                    <button class="btn btn-primary" type="submit">{{ translate('Update') }}</button>
+                    <button class="btn btn-secondary cmn_reset" type="reset" tabindex="4">{{ translate('Reset') }}</button>
+                    <button class="btn btn-primary cmn_focus" type="submit" tabindex="5">{{ translate('Update') }}</button>
                 </div>
             </form>
         </div>

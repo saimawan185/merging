@@ -5,9 +5,9 @@ namespace Modules\UserManagement\Service;
 use App\Repository\EloquentRepositoryInterface;
 use App\Service\BaseService;
 use Modules\UserManagement\Repository\ReferralCustomerRepositoryInterface;
-use Modules\UserManagement\Service\Interface\ReferralCustomerServiceInterface;
+use Modules\UserManagement\Service\Interfaces\ReferralCustomerServiceInterface;
 
-class ReferralCustomerService extends BaseService implements Interface\ReferralCustomerServiceInterface
+class ReferralCustomerService extends BaseService implements Interfaces\ReferralCustomerServiceInterface
 {
     protected $referralCustomerRepository;
 

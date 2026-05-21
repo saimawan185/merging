@@ -3,7 +3,11 @@
 @section('title', translate('Parcel_Delivery_Fare_Setup'))
 
 @section('content')
-    @php($unit = businessConfig('parcel_weight_unit', PARCEL_SETTINGS)?->value)
+    @php
+        $unit = businessConfig('parcel_weight_unit', PARCEL_SETTINGS)?->value;
+        $symbol = (session()->get('currency_symbol') ?? businessConfig('currency_symbol', 'business_information')->value) ?? "$";
+    @endphp
+
     <!-- Main Content -->
     <div class="main-content">
         <form action="{{ route('admin.fare.parcel.store') }}" method="post">
@@ -13,12 +17,12 @@
                         class="text-primary">{{ $zone->name }} {{ translate('zone') }}</span></h2>
 
                 <div class="card mb-3">
-                    <div class="card-body">
+                    <div class="card-header">
                         <input type="hidden" name="zone_id" value="{{ $zone->id }}">
 
                         <h5 class="mb-3 text-capitalize">{{ translate('available_parcel_category_in_this_zone') }}</h5>
 
-                        <div class="d-flex flex-wrap align-items-center gap-4 gap-xl-5 mb-30">
+                        <div class="d-flex flex-wrap align-items-center gap-4 gap-xl-5">
                             @forelse($parcelCategory as $pc)
                                 @if ($pc->is_active)
                                     <label class="custom-checkbox">
@@ -35,42 +39,31 @@
                             @empty
                             @endforelse
                         </div>
-
+                    </div>
+                    <div class="card-body">
+                        <h5 class="mb-3 text-capitalize">{{ translate('default_fare_setup') }}</h5>
                         <div class="row gy-4">
-                            <div class="col-sm-4 col-lg-4 category-fare-class">
+                            <div class="col-sm-6 col-lg-6 category-fare-class">
                                 <label for="base_fare" class="form-label">{{ translate('Base_Fare') }}</label>
                                 <div class="input-group_tooltip">
                                     <input type="number" class="form-control" name="base_fare" id="base_fare"
-                                        value="{{ $fares?->base_fare + 0 }}" placeholder="{{ translate('Base_Fare') }}"
-                                        step=".01" min="0.01" max="99999999" required>
+                                           value="{{ $fares?->base_fare + 0 }}" placeholder="{{ translate('Base_Fare') }}"
+                                           step=".01" min="0.01" max="99999999" required>
                                     <i class="bi bi-info-circle-fill text-primary tooltip-icon" data-bs-toggle="tooltip"
-                                        data-bs-title="{{ translate('set_the_base_fare_for_calling_a_vehicle_for_parcel_delivery') }}"></i>
+                                       data-bs-title="{{ translate('set_the_base_fare_for_calling_a_vehicle_for_parcel_delivery') }}"></i>
                                 </div>
                             </div>
-                            <div class="col-sm-4 col-lg-4 parcel-fare-setup-class">
+                            <div class="col-sm-6 col-lg-6 parcel-fare-setup-class">
                                 <label for="return_fee" class="form-label">{{ translate('return_fee') }} (%)</label>
                                 <div class="input-group_tooltip">
                                     <input type="number" class="form-control" name="return_fee" id="return_fee"
-                                        value="{{ $fares?->return_fee + 0 }}" placeholder="{{ translate('return_fee') }}"
-                                        step=".01" min="0" max="100" required>
+                                           value="{{ $fares?->return_fee + 0 }}" placeholder="{{ translate('return_fee') }}"
+                                           step=".01" min="0" max="100" required>
                                     <i class="bi bi-info-circle-fill text-primary tooltip-icon" data-bs-toggle="tooltip"
-                                        data-bs-title="{{ translate('Set the Return Fee for the customer when customer need to return the parcel. This fee will added in the total trip cost.') }}"></i>
-                                </div>
-                            </div>
-                            <div class="col-sm-4 col-lg-4 parcel-fare-setup-class">
-                                <label for="return_fee" class="form-label">{{ translate('cancellation_fee') }} (%)</label>
-                                <div class="input-group_tooltip">
-                                    <input type="number" class="form-control" name="cancellation_fee" id="cancellation_fee"
-                                        value="{{ $fares?->cancellation_fee + 0 }}"
-                                        placeholder="{{ translate('return_fee') }}" step=".01" min="0"
-                                        max="100" required>
-                                    <i class="bi bi-info-circle-fill text-primary tooltip-icon" data-bs-toggle="tooltip"
-                                        data-bs-title="{{ translate('Set the Cancellation Fee for the driver when he cancel a parcel delivery trip. This fee will be calculated as a percentage of  total trip cost.') }}"></i>
+                                       data-bs-title="{{ translate('Set the Return Fee for the customer when customer need to return the parcel. This fee will added in the total trip cost.') }}"></i>
                                 </div>
                             </div>
                         </div>
-
-
                     </div>
                 </div>
                 <div class="card">
@@ -92,6 +85,7 @@
                                         <th>
                                             {{ translate('base_fare') }}
                                             <span class="fs-10">/{{ translate($unit) }}</span>
+                                            ({{ $symbol }})
                                         </th>
                                         @forelse($parcelWeight as $pw)
                                             @if ($pw['is_active'] == 1)
@@ -112,7 +106,7 @@
                                                     <div
                                                         class="d-flex align-items-center gap-2 text-primary fw-semibold">
                                                         <div>{{ translate($pc->name) }} <span class="fs-10">/
-                                                                km</span></div>
+                                                                km</span> ({{ $symbol }}) </div>
                                                         <i class="bi bi-info-circle-fill fs-14" data-bs-toggle="tooltip"
                                                             data-bs-title="{{ translate('set_the_fare_for_each_kilometer_added_with_the_base_fare') }}"></i>
                                                     </div>
@@ -170,7 +164,7 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/fare-management/parcel/create.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/fare-management/parcel/create.js') }}"></script>
     <script>
         "use strict";
         $("form").submit(function() {

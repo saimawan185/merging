@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Traits\ActivationClass;
+use App\Traits\InstallUpdateTrait;
 use App\Traits\UnloadedHelpers;
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Database\Schema\Blueprint;
@@ -12,19 +13,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Mockery\Exception;
 use Modules\BusinessManagement\Entities\FirebasePushNotification;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\FirebasePushNotificationServiceInterface;
-use Modules\BusinessManagement\Service\Interface\NotificationSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\FirebasePushNotificationServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\NotificationSettingServiceInterface;
 use Modules\PromotionManagement\Entities\CouponSetup;
-use Modules\PromotionManagement\Service\Interface\CouponSetupServiceInterface;
+use Modules\PromotionManagement\Service\Interfaces\CouponSetupServiceInterface;
 use Modules\UserManagement\Entities\User;
 use Illuminate\Support\Facades\Schema;
 use Modules\UserManagement\Entities\WithdrawRequest;
 
 class UpdateController extends Controller
 {
-    use UnloadedHelpers;
-    use ActivationClass;
+    use UnloadedHelpers, ActivationClass, InstallUpdateTrait;
 
     protected $businessSetting;
     protected $notificationSettingService;
@@ -57,7 +57,7 @@ class UpdateController extends Controller
         $this->setEnvironmentValue('SOFTWARE_ID', 'MTAwMDAwMDA=');
         $this->setEnvironmentValue('BUYER_USERNAME', $request['username']);
         $this->setEnvironmentValue('PURCHASE_CODE', $request['purchase_key']);
-        $this->setEnvironmentValue('SOFTWARE_VERSION', '2.4');
+        $this->setEnvironmentValue('SOFTWARE_VERSION', '3.1');
         $this->setEnvironmentValue('APP_ENV', 'local');
         $this->setEnvironmentValue('APP_MODE', 'live');
         $this->setEnvironmentValue('APP_URL', url('/'));
@@ -193,6 +193,21 @@ Parcel ID is {ParcelId} You can track this parcel from this link {TrackingLink}"
 
         #version 2.3
         $this->firebaseMessageConfigFileGen();
+
+        #version 2.5
+        $this->setupScheduleTripSettingsData();
+
+        #version 2.7
+        $this->setupVersion2Point7Data();
+
+        #version 3.0
+        $this->setupDriverFaceVerificationData();
+        $this->setupThreePointZeroDataForUpdate();
+
+        #version3.1
+        $this->setupThreePointOneData();
+
+
         return redirect(env('APP_URL'));
     }
 
@@ -206,7 +221,7 @@ Parcel ID is {ParcelId} You can track this parcel from this link {TrackingLink}"
         $appId = businessConfig(key: 'app_id',settingsType: NOTIFICATION_SETTINGS)?->value ?? '';
         $measurementId = businessConfig(key: 'measurement_id',settingsType: NOTIFICATION_SETTINGS)?->value ?? '';
 
-        $filePath = base_path('firebase-messaging-sw.js');
+        $filePath = DOMAIN_POINTED_DIRECTORY == 'root' ? base_path('firebase-messaging-sw.js') : base_path('public/firebase-messaging-sw.js');
 
         try {
             if (file_exists($filePath) && !is_writable($filePath)) {
@@ -247,4 +262,7 @@ Parcel ID is {ParcelId} You can track this parcel from this link {TrackingLink}"
             //
         }
     }
+
+
+
 }

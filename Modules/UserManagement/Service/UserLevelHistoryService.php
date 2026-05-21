@@ -5,7 +5,7 @@ namespace Modules\UserManagement\Service;
 
 use App\Service\BaseService;
 use Modules\UserManagement\Repository\UserLevelHistoryRepositoryInterface;
-use Modules\UserManagement\Service\Interface\UserLevelHistoryServiceInterface;
+use Modules\UserManagement\Service\Interfaces\UserLevelHistoryServiceInterface;
 
 class UserLevelHistoryService extends BaseService implements UserLevelHistoryServiceInterface
 {

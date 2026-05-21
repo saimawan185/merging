@@ -16,10 +16,10 @@ use Modules\BusinessManagement\Http\Requests\EmergencyNumberForCallStoreOrUpdate
 use Modules\BusinessManagement\Http\Requests\SafetyAlertStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\SafetyFeatureStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\SafetyPrecautionStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\ParcelRefundReasonServiceInterface;
-use Modules\BusinessManagement\Service\Interface\SafetyAlertReasonServiceInterface;
-use Modules\BusinessManagement\Service\Interface\SafetyPrecautionServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\ParcelRefundReasonServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\SafetyAlertReasonServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\SafetyPrecautionServiceInterface;
 
 class SafetyAndPrecautionController extends BaseController
 {

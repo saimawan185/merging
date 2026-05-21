@@ -1,9 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\TripManagement\Http\Controllers\Web\New\RefundController;
-use Modules\TripManagement\Http\Controllers\Web\New\SafetyAlertController;
-use Modules\TripManagement\Http\Controllers\Web\TripController;
+use Modules\TripManagement\Http\Controllers\Web\RefundController;
+use Modules\TripManagement\Http\Controllers\Web\SafetyAlertController;
 
 /*
 |--------------------------------------------------------------------------
@@ -18,17 +17,13 @@ use Modules\TripManagement\Http\Controllers\Web\TripController;
 
 Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], function () {
     Route::group(['prefix' => 'trip', 'as' => 'trip.'], function () {
-        Route::controller(\Modules\TripManagement\Http\Controllers\Web\New\TripController::class)->group(function () {
+        Route::controller(\Modules\TripManagement\Http\Controllers\Web\TripController::class)->group(function () {
             Route::get('list/{type}', 'tripList')->name('index');
             Route::get('details/{id}', 'show')->name('show');
             Route::delete('delete/{id}', 'destroy')->name('delete');
             Route::get('export', 'export')->name('export');
             Route::get('log', 'log')->name('log');
-        });
-        Route::controller(TripController::class)->group(function () {
             Route::get('invoice/{id}', 'invoice')->name('invoice');
-            Route::get('trashed', 'trashed')->name('trashed');
-            Route::get('restore/{id}', 'restore')->name('restore');
         });
 
         Route::group(['prefix' => 'refund', 'as' => 'refund.'], function () {

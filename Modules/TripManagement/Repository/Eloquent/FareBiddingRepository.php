@@ -34,7 +34,7 @@ class FareBiddingRepository extends BaseRepository implements FareBiddingReposit
 
 
 
-    public function getWithAvg(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $withAvgRelation = [], array $whereBetweenCriteria = []): Collection|LengthAwarePaginator
+    public function getWithAvg(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $withAvgRelation = [], array $whereBetweenCriteria = []): Collection|LengthAwarePaginator
     {
         $model = $this->prepareModelForRelationAndOrder(relations: $relations, orderBy: $orderBy)
             ->when(!empty($criteria), function ($whereQuery) use ($criteria) {

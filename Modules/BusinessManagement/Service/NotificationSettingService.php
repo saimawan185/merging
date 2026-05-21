@@ -5,7 +5,7 @@ namespace Modules\BusinessManagement\Service;
 use App\Service\BaseService;
 use Illuminate\Database\Eloquent\Model;
 use Modules\BusinessManagement\Repository\NotificationSettingRepositoryInterface;
-use Modules\BusinessManagement\Service\Interface\NotificationSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\NotificationSettingServiceInterface;
 
 class NotificationSettingService extends BaseService implements NotificationSettingServiceInterface
 {

@@ -12,7 +12,7 @@ use Modules\TransactionManagement\Traits\TransactionTrait;
 use Modules\UserManagement\Entities\WithdrawRequest;
 use Modules\UserManagement\Repository\WithdrawMethodRepositoryInterface;
 use Modules\UserManagement\Repository\WithdrawRequestRepositoryInterface;
-use Modules\UserManagement\Service\Interface\WithdrawRequestServiceInterface;
+use Modules\UserManagement\Service\Interfaces\WithdrawRequestServiceInterface;
 
 class WithdrawRequestService extends BaseService implements WithdrawRequestServiceInterface
 {
@@ -110,36 +110,40 @@ class WithdrawRequestService extends BaseService implements WithdrawRequestServi
         if ($data['status'] == DENIED) {
             $push = getNotification('withdraw_request_rejected');
             sendDeviceNotification(fcm_token: $withdrawRequestData->user->fcm_token,
-                title: translate($push['title']),
-                description: translate(textVariableDataFormat(value: $push['description'], withdrawNote: $withdrawRequestData?->denied_note)),
+                title: translate(key: $push['title'], locale: $withdrawRequestData?->user?->current_language_key),
+                description: textVariableDataFormat(value: $push['description'], userName: $withdrawRequestData->user->first_name . ' ' . $withdrawRequestData->user->last_name, withdrawNote: $withdrawRequestData?->denied_note, locale: $withdrawRequestData?->user?->current_language_key),
                 status: $push['status'],
+                notification_type: 'withdraw_request',
                 action: $push['action'],
                 user_id: $withdrawRequestData?->user->id
             );
         } elseif ($data['status'] == SETTLED) {
             $push = getNotification('withdraw_request_settled');
             sendDeviceNotification(fcm_token: $withdrawRequestData->user->fcm_token,
-                title: translate($push['title']),
-                description: translate(textVariableDataFormat(value: $push['description'])),
+                title: translate(key: $push['title'], locale: $withdrawRequestData?->user?->current_language_key),
+                description: textVariableDataFormat(value: $push['description'], userName: $withdrawRequestData->user->first_name . ' ' . $withdrawRequestData->user->last_name, locale: $withdrawRequestData?->user?->current_language_key),
                 status: $push['status'],
+                notification_type: 'withdraw_request',
                 action: $push['action'],
                 user_id: $withdrawRequestData?->user->id
             );
         } elseif ($data['status'] == APPROVED) {
             $push = getNotification('withdraw_request_approved');
             sendDeviceNotification(fcm_token: $withdrawRequestData->user->fcm_token,
-                title: translate($push['title']),
-                description: translate(textVariableDataFormat(value: $push['description'])),
+                title: translate(key: $push['title'], locale: $withdrawRequestData?->user?->current_language_key),
+                description: textVariableDataFormat(value: $push['description'], userName: $withdrawRequestData->user->first_name . ' ' . $withdrawRequestData->user->last_name, locale: $withdrawRequestData?->user?->current_language_key),
                 status: $push['status'],
+                notification_type: 'withdraw_request',
                 action: $push['action'],
                 user_id: $withdrawRequestData?->user->id
             );
         } else {
             $push = getNotification('withdraw_request_reversed');
             sendDeviceNotification(fcm_token: $withdrawRequestData?->user->fcm_token,
-                title: translate($push['title']),
-                description: translate(textVariableDataFormat(value: $push['description'])),
+                title: translate(key: $push['title'], locale: $withdrawRequestData?->user?->current_language_key),
+                description: textVariableDataFormat(value: $push['description'], userName: $withdrawRequestData->user->first_name . ' ' . $withdrawRequestData->user->last_name, locale: $withdrawRequestData?->user?->current_language_key),
                 status: $push['status'],
+                notification_type: 'withdraw_request',
                 action: $push['action'],
                 user_id: $withdrawRequestData?->user->id
             );

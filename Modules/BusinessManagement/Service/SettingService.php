@@ -4,20 +4,22 @@ namespace Modules\BusinessManagement\Service;
 
 use App\Repository\EloquentRepositoryInterface;
 use App\Service\BaseService;
+use Modules\BusinessManagement\Repository\BusinessSettingRepositoryInterface;
 use Modules\BusinessManagement\Repository\SettingRepositoryInterface;
-use Modules\BusinessManagement\Service\Interface\SettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\SettingServiceInterface;
 use Modules\Gateways\Traits\Processor;
 
-class SettingService extends BaseService implements Interface\SettingServiceInterface
+class SettingService extends BaseService implements Interfaces\SettingServiceInterface
 {
-    use Processor;
-
     protected $settingRepository;
+    protected $businessSettingService;
 
-    public function __construct(SettingRepositoryInterface $settingRepository)
+    public function __construct(SettingRepositoryInterface $settingRepository, BusinessSettingServiceInterface $businessSettingService)
     {
         parent::__construct($settingRepository);
         $this->settingRepository = $settingRepository;
+        $this->businessSettingService = $businessSettingService;
     }
 
     public function storeOrUpdatePaymentSetting(array $data)
@@ -28,7 +30,7 @@ class SettingService extends BaseService implements Interface\SettingServiceInte
         $additionalDataImage = $paymentSetting['additional_data'] != null ? json_decode($paymentSetting['additional_data']) : null;
 
         if (array_key_exists('gateway_image', $data)) {
-            $gatewayImage = $this->fileUploader('payment_modules/gateway_image/', 'png', $data['gateway_image'], $additionalDataImage != null ? $additionalDataImage->gateway_image : '');
+            $gatewayImage = fileUploader('payment_modules/gateway_image/', APPLICATION_IMAGE_FORMAT, $data['gateway_image'], $additionalDataImage != null ? $additionalDataImage->gateway_image : '');
         } else {
             $gatewayImage = $additionalDataImage != null ? $additionalDataImage->gateway_image : '';
         }
@@ -70,6 +72,10 @@ class SettingService extends BaseService implements Interface\SettingServiceInte
             $this->settingRepository->update(id: $smsSetting->id, data: $smsSettingData);
         } else {
             $this->settingRepository->create(data: $smsSettingData);
+        }
+
+        if (!isOtpEnabled()) {
+            $this->businessSettingService->updateUserLoginToDefaultOptions();
         }
     }
 }

@@ -8,15 +8,18 @@
         <li class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
             <div class="media align-items-center gap-3">
                 <a href="{{ route('admin.customer.show', ['id' => $trip->customer_id]) }}">
-                    <div class="avatar avatar-lg rounded">
+                    <div class="avatar avatar-lg rounded position-relative">
                         <img src="{{ onErrorImage(
                                                 $trip?->vehicleCategory?->image,
-                                                asset('storage/app/public/vehicle/category') . '/' . $trip?->vehicleCategory?->image,
-                                                asset('public/assets/admin-module/img/media/car.png'),
+                                                dynamicStorage('storage/app/public/vehicle/category') . '/' . $trip?->vehicleCategory?->image,
+                                                dynamicAsset('public/assets/admin-module/img/media/car.png'),
                                                 'vehicle/category/',
                                             ) }}"
                              class="dark-support rounded custom-box-size"
                              alt="" style="--size: 42px">
+                        @if($trip->ride_request_type == SCHEDULED)
+                            <img src="{{dynamicAsset('public/assets/admin-module/img/svg/schedule_clock_blue.svg')}}" class="svg position-absolute top-minus4 right-minus4" alt="">
+                        @endif
                     </div>
                 </a>
 
@@ -25,7 +28,7 @@
                         <h5 class="">{{ translate('trip') }}# {{ $trip->ref_id }}</h5>
                     </a>
                     @php($time_format = getSession('time_format'))
-                    <p>{{ date(DATE_FORMAT, strtotime($trip->created_at)) }}</p>
+                    <p>{{ date(DASHBOARD_DATE_FORMAT, strtotime($trip->created_at)) }}</p>
                 </div>
             </div>
             @if ($trip->current_status == PENDING || $trip->current_status == 'completed')

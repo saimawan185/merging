@@ -5,7 +5,7 @@ namespace Modules\TripManagement\Service;
 
 use App\Service\BaseService;
 use Modules\TripManagement\Repository\TripRequestFeeRepositoryInterface;
-use Modules\TripManagement\Service\Interface\TripRequestFeeServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestFeeServiceInterface;
 
 class TripRequestFeeService extends BaseService implements TripRequestFeeServiceInterface
 {

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\ParcelManagement\Repository\ParcelCategoryRepositoryInterface;
-use Modules\ParcelManagement\Service\Interface\ParcelCategoryServiceInterface;
+use Modules\ParcelManagement\Service\Interfaces\ParcelCategoryServiceInterface;
 
 class ParcelCategoryService extends BaseService implements ParcelCategoryServiceInterface
 {
@@ -22,7 +22,7 @@ class ParcelCategoryService extends BaseService implements ParcelCategoryService
         $storeData = [
             'name'=>$data['category_name'],
             'description'=>$data['short_desc'],
-            'image'=>fileUploader('parcel/category/', 'png', $data['category_icon']),
+            'image'=>fileUploader('parcel/category/', APPLICATION_IMAGE_FORMAT, $data['category_icon']),
         ];
         return $this->parcelCategoryRepository->create(data: $storeData);
     }
@@ -36,13 +36,13 @@ class ParcelCategoryService extends BaseService implements ParcelCategoryService
         ];
         if (array_key_exists('category_icon', $data)) {
             $updateData = array_merge($updateData,[
-                'image' => fileUploader('parcel/category/', 'png', $data['category_icon'], $model?->image)
+                'image' => fileUploader('parcel/category/', APPLICATION_IMAGE_FORMAT, $data['category_icon'], $model?->image)
             ]);
         }
         return $this->parcelCategoryRepository->update($id, $updateData);
     }
 
-    public function export(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function export(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
         return $this->index(criteria: $criteria, orderBy: $orderBy)->map(function ($item) {
             return [

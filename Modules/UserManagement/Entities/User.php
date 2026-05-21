@@ -53,6 +53,7 @@ class User extends Authenticatable
         'deleted_at',
         'created_at',
         'updated_at',
+        'logged_in_via'
     ];
 
     protected $casts = [
@@ -139,6 +140,12 @@ class User extends Authenticatable
             ->where('current_status', ACCEPTED)->get();
     }
 
+    public function getCustomerOutForPickupTrips()
+    {
+        return $this->customerTrips()
+            ->where('current_status', OUT_FOR_PICKUP)->get();
+    }
+
     public function getCustomerUnpaidParcelAndTrips()
     {
         return $this->customerTrips()
@@ -183,13 +190,14 @@ class User extends Authenticatable
 
     public function getDriverOngoingTrip() {
         return $this->driverTrips()
-            ->where('current_status', ONGOING)->with('coordinate')->first();
+            ->where('current_status', ONGOING)->with(['coordinate', 'time', 'tripNavigation'])->first();
     }
 
-    public function getDriverAcceptedTrip()
+    public function getDriverAcceptedRegularTrip()
     {
         return $this->driverTrips()
-            ->where('current_status', ACCEPTED)->with('coordinate')->first();
+            ->where('ride_request_type', 'regular')
+            ->where('current_status', OUT_FOR_PICKUP)->with(['coordinate', 'time'])->first();
     }
 
     public function logs()
@@ -345,4 +353,29 @@ class User extends Authenticatable
 
     }
 
+    public function getDriverAcceptedScheduledTrip(){
+        return $this->driverTrips()
+            ->with(['coordinate', 'time'])
+            ->where('ride_request_type', SCHEDULED)
+            ->whereIn('current_status', [ACCEPTED])
+            ->whereNotNull('scheduled_at')
+            ->first();
+    }
+
+    public function getDriverAcceptedScheduledTrips()
+    {
+        return $this->driverTrips()
+            ->with(['coordinate', 'time'])
+            ->where('ride_request_type', SCHEDULED)
+            ->whereIn('current_status', [ACCEPTED])
+            ->whereNotNull('scheduled_at')
+            ->get()
+            ->sortBy('scheduled_at')
+            ->values();
+    }
+
+    public function driverIdentityVerification()
+    {
+        return $this->hasOne(DriverIdentityVerification::class, 'driver_id');
+    }
 }

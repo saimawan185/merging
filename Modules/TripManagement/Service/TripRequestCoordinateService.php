@@ -5,7 +5,7 @@ namespace Modules\TripManagement\Service;
 
 use App\Service\BaseService;
 use Modules\TripManagement\Repository\TripRequestCoordinateRepositoryInterface;
-use Modules\TripManagement\Service\Interface\TripRequestCoordinateServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestCoordinateServiceInterface;
 
 class TripRequestCoordinateService extends BaseService implements TripRequestCoordinateServiceInterface
 {

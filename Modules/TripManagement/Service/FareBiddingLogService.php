@@ -5,7 +5,7 @@ namespace Modules\TripManagement\Service;
 
 use App\Service\BaseService;
 use Modules\TripManagement\Repository\FareBiddingLogRepositoryInterface;
-use Modules\TripManagement\Service\Interface\FareBiddingLogServiceInterface;
+use Modules\TripManagement\Service\Interfaces\FareBiddingLogServiceInterface;
 
 class FareBiddingLogService extends BaseService implements FareBiddingLogServiceInterface
 {

@@ -1,8 +1,7 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Modules\ZoneManagement\Http\Controllers\Api\New\Driver\ZoneController;
+use Modules\ZoneManagement\Http\Controllers\Api\Driver\ZoneController;
 
 /*
 |--------------------------------------------------------------------------

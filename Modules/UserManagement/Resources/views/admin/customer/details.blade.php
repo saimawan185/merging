@@ -14,8 +14,8 @@
                     <div class="card h-100">
                         <div class="card-body">
                             <div class="d-flex align-items-start justify-content-between gap-2 mb-4">
-                                <h5 class="d-flex align-items-center gap-2 text-primary text-capitalize">
-                                    <i class="bi bi-person-fill-gear"></i>
+                                <h5 class="d-flex align-items-center gap-2 text-dark text-capitalize">
+                                    <i class="bi bi-person-fill-gear text-primary"></i>
                                     {{ translate('customer_info') }}
                                 </h5>
                             </div>
@@ -25,8 +25,8 @@
 
                                     <img src="{{ onErrorImage(
                                         $commonData['customer']?->profile_image,
-                                        asset('storage/app/public/customer/profile') . '/' . $commonData['customer']?->profile_image,
-                                        asset('public/assets/admin-module/img/avatar/avatar.png'),
+                                        dynamicStorage('storage/app/public/customer/profile') . '/' . $commonData['customer']?->profile_image,
+                                        dynamicAsset('public/assets/admin-module/img/avatar/avatar.png'),
                                         'customer/profile/',
                                     ) }}"
                                          class="rounded-circle dark-support fit-object" alt="">
@@ -54,7 +54,7 @@
                     <div class="card h-100">
                         <div class="card-body">
                             <div class="d-flex align-items-start justify-content-between gap-2 mb-4">
-                                <h5 class="d-flex align-items-center text-primary gap-2">
+                                <h5 class="d-flex align-items-center text-dark gap-2">
                                     <i class="bi bi-person-fill-gear text-primary"></i>
                                     {{ translate('customer_rate_info') }}
                                 </h5>
@@ -168,7 +168,7 @@
                     @include('usermanagement::admin.customer.partials.overview', [
                         'commonData' => $commonData,
                         'otherData' => $otherData,
-                    ])
+                ])
                 @endif
                 @if ($commonData['tab'] == 'vehicle')
                     @include('usermanagement::admin.customer.partials.vehicle', [

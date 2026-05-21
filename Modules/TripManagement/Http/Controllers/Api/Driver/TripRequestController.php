@@ -3,374 +3,597 @@
 namespace Modules\TripManagement\Http\Controllers\Api\Driver;
 
 use App\Events\AnotherDriverTripAcceptedEvent;
-use App\Events\CustomerTripCancelledEvent;
 use App\Events\DriverTripAcceptedEvent;
 use App\Events\DriverTripCancelledEvent;
 use App\Events\DriverTripCompletedEvent;
 use App\Events\DriverTripStartedEvent;
 use App\Jobs\SendPushNotificationJob;
 use Carbon\Carbon;
-use Carbon\CarbonPeriod;
-use Exception;
-use Illuminate\Validation\Rule;
-use MatanYadaev\EloquentSpatial\Objects\Point;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Modules\Gateways\Traits\Payment;
 use Modules\Gateways\Traits\SmsGatewayForMessage;
-use Modules\ReviewModule\Service\Interface\ReviewServiceInterface;
 use Modules\TransactionManagement\Traits\TransactionTrait;
-use Modules\TripManagement\Entities\TempTripNotification;
-use Modules\TripManagement\Entities\TripRequestCoordinate;
-use Modules\TripManagement\Entities\TripRequestTime;
-use Modules\TripManagement\Interfaces\FareBiddingInterface;
-use Modules\TripManagement\Interfaces\FareBiddingLogInterface;
-use Modules\TripManagement\Interfaces\RejectedDriverRequestInterface;
-use Modules\TripManagement\Interfaces\TempTripNotificationInterface;
-use Modules\TripManagement\Interfaces\TripRequestInterfaces;
-use Modules\TripManagement\Interfaces\TripRequestTimeInterface;
+use Modules\TripManagement\Lib\CommonTrait;
+use Modules\TripManagement\Lib\CouponCalculationTrait;
+use Modules\TripManagement\Service\Interfaces\FareBiddingServiceInterface;
+use Modules\TripManagement\Service\Interfaces\RejectedDriverRequestServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TempTripNotificationServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestCoordinateServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestTimeServiceInterface;
 use Modules\TripManagement\Transformers\TripRequestResource;
-use Modules\UserManagement\Interfaces\DriverDetailsInterface;
-use Modules\UserManagement\Interfaces\UserLastLocationInterface;
-use Modules\UserManagement\Lib\LevelUpdateCheckerTrait;
+use Modules\UserManagement\Lib\LevelHistoryManagerTrait;
+use Modules\UserManagement\Service\Interfaces\DriverDetailServiceInterface;
+use Modules\UserManagement\Service\Interfaces\UserLastLocationServiceInterface;
+use Modules\UserManagement\Service\Interfaces\UserServiceInterface;
 
 class TripRequestController extends Controller
 {
-    use LevelUpdateCheckerTrait, TransactionTrait, SmsGatewayForMessage;
+
+    use CommonTrait, TransactionTrait, Payment, CouponCalculationTrait, LevelHistoryManagerTrait, SmsGatewayForMessage;
+
+    protected $tripRequestService;
+    protected $tripRequestTimeService;
+    protected $tripRequestCoordinateService;
+    protected $userLastLocationService;
+    protected $userService;
+    protected $driverDetailService;
+    protected $tempTripNotificationService;
+    protected $fareBiddingService;
+    protected $rejectedDriverRequestService;
 
     public function __construct(
-        private TripRequestInterfaces          $trip,
-        private FareBiddingInterface           $bidding,
-        private FareBiddingLogInterface        $biddingLog,
-        private UserLastLocationInterface      $lastLocation,
-        private DriverDetailsInterface         $driverDetails,
-        private RejectedDriverRequestInterface $rejectedRequest,
-        private TempTripNotificationInterface  $tempNotification,
-        private TripRequestTimeInterface       $time,
-        private ReviewServiceInterface         $reviewService,
+        TripRequestServiceInterface           $tripRequestService,
+        TripRequestTimeServiceInterface       $tripRequestTimeService,
+        TripRequestCoordinateServiceInterface $tripRequestCoordinateService,
+        UserLastLocationServiceInterface      $userLastLocationService,
+        UserServiceInterface                  $userService,
+        DriverDetailServiceInterface          $driverDetailService,
+        TempTripNotificationServiceInterface  $tempTripNotificationService,
+        FareBiddingServiceInterface           $fareBiddingService,
+        RejectedDriverRequestServiceInterface $rejectedDriverRequestService,
     )
     {
+        $this->tripRequestService = $tripRequestService;
+        $this->tripRequestTimeService = $tripRequestTimeService;
+        $this->tripRequestCoordinateService = $tripRequestCoordinateService;
+        $this->userLastLocationService = $userLastLocationService;
+        $this->userService = $userService;
+        $this->driverDetailService = $driverDetailService;
+        $this->tempTripNotificationService = $tempTripNotificationService;
+        $this->fareBiddingService = $fareBiddingService;
+        $this->rejectedDriverRequestService = $rejectedDriverRequestService;
     }
 
-    public function rideResumeStatus()
+    public function showRideDetails(Request $request)
     {
-        $trip = $this->getIncompleteRide();
-        if (!$trip) {
-            return response()->json(responseFormatter(constant: DEFAULT_404), 404);
+        $validator = Validator::make($request->all(), [
+            'trip_request_id' => 'required',
+        ]);
+        if ($validator->fails()) {
 
+            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
+        }
+
+        $relations = ['tripStatus', 'customer', 'driver', 'time', 'coordinate', 'time', 'fee', 'parcelRefund'];
+        $criteria = ['type' => 'ride_request', 'driver_id' => auth('api')->id(), 'id' => $request->trip_request_id];
+        $orderBy = ['created_at' => 'desc'];
+        $withAvgRelations = [['customerReceivedReviews', 'rating']];
+        $trip = $this->tripRequestService->findOneBy(criteria: $criteria, withAvgRelations: $withAvgRelations, relations: $relations, orderBy: $orderBy);
+
+        if (!$trip || $trip->fee->cancelled_by == 'driver' || (!$trip->driver_id && $trip->current_status == 'cancelled') || ($trip->driver_id && $trip->payment_status == PAID)) {
+            return response()->json(responseFormatter(constant: DEFAULT_404), 404);
         }
         $trip = TripRequestResource::make($trip);
         return response()->json(responseFormatter(constant: DEFAULT_200, content: $trip));
     }
 
-    /**
-     * Summary of bid
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function bid(Request $request): JsonResponse
+    public function allRideList()
     {
-        $user = auth('api')->user();
-        if ($user->driverDetails->availability_status != 'available' || $user->driverDetails->is_online != 1) {
-
-            return response()->json(responseFormatter(constant: DRIVER_UNAVAILABLE_403), 403);
+        $trips = $this->tripRequestService->allRideList();
+        if (!$trips) {
+            return response()->json(responseFormatter(constant: TRIP_REQUEST_404, content: $trips));
         }
+        $data = TripRequestResource::collection($trips);
 
+        return response()->json(responseFormatter(constant: DEFAULT_200, content: $data));
+    }
+
+    public function rideWaiting(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'trip_request_id' => 'required',
-            'bid_fare' => 'numeric',
+            'waiting_status' => 'required|in:pause,resume'
         ]);
         if ($validator->fails()) {
 
             return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
         }
 
-        $trip = $this->trip->getBy('id', $request['trip_request_id'], attributes: ['relations' => 'customer']);
-
-        if (!$trip) {
-            return response()->json(responseFormatter(constant: TRIP_REQUEST_404), 403);
+        $time = $this->tripRequestTimeService->findOneBy(criteria: ['trip_request_id' => $request->trip_request_id]);
+        $trip = $this->tripRequestService->findOneBy(criteria: ['id' => $request->trip_request_id], relations: ['customer']);
+        if (!$time) {
+            return response()->json(responseFormatter(TRIP_REQUEST_404), 403);
         }
-        if ($trip->driver_id) {
-
-            return response()->json(responseFormatter(constant: TRIP_REQUEST_DRIVER_403), 403);
-        }
-        $attributes = [
-            'additionalColumn' => 'driver_id',
-            'additionalValue' => $user->id
-        ];
-        $bidding = $this->bidding->getBy(column: 'trip_request_id', value: $request['trip_request_id'], attributes: $attributes);
-        if ($bidding) {
-
-            return response()->json(responseFormatter(constant: BIDDING_SUBMITTED_403), 403);
-        }
-        $this->bidding->store(attributes: [
-            'trip_request_id' => $request['trip_request_id'],
-            'driver_id' => $user->id,
-            'customer_id' => $trip->customer_id,
-            'bid_fare' => $request['bid_fare']
-        ]);
-
-        $push = getNotification('received_new_bid');
+        $this->tripRequestService->rideWaiting($trip, $time);
+        $rideRequestType = $trip->ride_request_type == SCHEDULED ? 'schedule_ride_' : 'trip_';
+        $waitingStatus = $request->waiting_status == 'resume' ? 'resumed' : 'paused';
+        $push = getNotification($rideRequestType . $waitingStatus);
         sendDeviceNotification(
             fcm_token: $trip->customer->fcm_token,
-            title: translate($push['title']),
-            description: translate(textVariableDataFormat(value: $push['description'])),
+            title: translate(key: $push['title'], locale: $trip?->customer?->current_language_key),
+            description: textVariableDataFormat(value: $push['description'], tripId: $trip?->ref_id, locale: $trip?->customer?->current_language_key),
             status: $push['status'],
             ride_request_id: $trip->id,
             type: $trip->type,
+            notification_type: $trip->type == RIDE_REQUEST ? 'trip' : 'parcel',
             action: $push['action'],
             user_id: $trip->customer->id
         );
-        return response()->json(responseFormatter(constant: BIDDING_ACTION_200));
+
+        return response()->json(responseFormatter(DEFAULT_UPDATE_200));
     }
 
-    /**
-     * Summary of requestAction
-     *
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function requestAction(Request $request): JsonResponse
+    public function rideList(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'trip_request_id' => 'required',
-            'action' => 'required|in:accepted,rejected',
+            'filter' => Rule::in([TODAY, PREVIOUS_DAY, THIS_WEEK, LAST_WEEK, LAST_7_DAYS, THIS_MONTH, LAST_MONTH, THIS_YEAR, ALL_TIME, CUSTOM_DATE]),
+            'status' => Rule::in([ALL, PENDING, ONGOING, COMPLETED, CANCELLED, RETURNED, ACCEPTED, SCHEDULED]),
+            'start' => 'required_if:filter,custom_date|required_with:end|date',
+            'end' => 'required_if:filter,custom_date|required_with:start|date',
+            'limit' => 'required|numeric|min:1',
+            'offset' => 'required|numeric|min:0'
+        ]);
+        if ($validator->fails()) {
+            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
+        }
+
+        $data = $this->tripRequestService->rideList(data: $validator->validated());
+        $resource = TripRequestResource::setData('distance_wise_fare')::collection($data);
+
+        return response()->json(responseFormatter(constant: DEFAULT_200, content: $resource, limit: $request['limit'], offset: $request['offset']));
+    }
+
+    public function arrivalTime(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'trip_request_id' => 'required'
         ]);
 
         if ($validator->fails()) {
 
             return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
         }
-        $user = auth('api')->user();
-        $trip = $this->trip->getBy('id', $request['trip_request_id']);
-        $user_status = $user->driverDetails->availability_status;
 
-        if ($user_status == 'unavailable' || !$user->driverDetails->is_online) {
+        $time = $this->tripRequestTimeService->findOneBy(criteria: ['trip_request_id' => $request->trip_request_id]);
+        if (!$time) {
+            return response()->json(responseFormatter(TRIP_REQUEST_404), 403);
+        }
+        $this->tripRequestTimeService->updatedBy(criteria: ['trip_request_id' => $request->trip_request_id], data: ['driver_arrives_at' => now()]);
 
-            return response()->json(responseFormatter(constant: DRIVER_UNAVAILABLE_403), 403);
+        return response()->json(responseFormatter(constant: DEFAULT_UPDATE_200));
+    }
+
+    public function lastRideDetails()
+    {
+        $relations = ['fee', 'parcelRefund'];
+        $lastRide = $this->tripRequestService->findOneBy(criteria: ['driver_id' => auth('api')->id(), 'type' => RIDE_REQUEST], relations: $relations, orderBy: ['created_at' => 'desc']);
+        if (!$lastRide) {
+            return response()->json(responseFormatter(constant: TRIP_REQUEST_404, content: $lastRide));
+        }
+        $data = [];
+        $data[] = TripRequestResource::make($lastRide->append('distance_wise_fare'));
+
+        return response()->json(responseFormatter(constant: DEFAULT_200, content: $data));
+    }
+
+    public function coordinateArrival(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'trip_request_id' => 'required',
+            'is_reached' => 'required|in:coordinate_1,coordinate_2,destination',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
+        }
+        $tripCoordinate = $this->tripRequestCoordinateService->findOneBy(criteria: ['trip_request_id' => $request->trip_request_id]);
+        $data = match ($request->is_reached) {
+            'coordinate_1' => ['is_reached_1' => true],
+            'coordinate_2' => ['is_reached_2' => true],
+            'destination' => ['is_reached_destination' => true],
+        };
+        $this->tripRequestCoordinateService->update(id: $tripCoordinate->id, data: $data);
+
+        return response()->json(responseFormatter(DEFAULT_UPDATE_200));
+    }
+
+    public function pendingParcelList(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'limit' => 'required|numeric',
+            'offset' => 'required|numeric',
+        ]);
+
+        if ($validator->fails()) {
+
+            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
         }
 
-        if ($trip->current_status == ACCEPTED && $trip->driver_id != $user->id) {
+        $data = $this->tripRequestService->getPendingParcel(data: array_merge($validator->validated(), ['user_column' => 'driver_id']));
 
-            return response()->json(responseFormatter(TRIP_REQUEST_DRIVER_403), 403);
-        }
-        if ($trip->current_status == ACCEPTED && $trip->driver_id == $user->id) {
+        $trips = TripRequestResource::collection($data);
 
-            return response()->json(responseFormatter(DEFAULT_UPDATE_200));
+        return response()->json(responseFormatter(constant: DEFAULT_200, content: $trips, limit: $request->limit, offset: $request->offset));
+    }
+
+    public function unpaidParcelRequest(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'limit' => 'required|numeric',
+            'offset' => 'required|numeric',
+        ]);
+        if ($validator->fails()) {
+
+            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
         }
+        $relations = ['customer', 'driver', 'vehicleCategory', 'vehicleCategory.tripFares', 'vehicle', 'coupon', 'time',
+            'coordinate', 'fee', 'tripStatus', 'zone', 'vehicle.model', 'fare_biddings', 'parcel', 'parcelUserInfo'];
+        $criteria = [
+            'driver_id' => auth('api')->id(),
+            'type' => PARCEL,
+            'payment_status' => UNPAID,
+            ['driver_id', '!=', NULL]
+        ];
+        $whereHasRelations = [
+            'parcel' => ['payer' => SENDER]
+        ];
+        $data = $this->tripRequestService->getBy(criteria: $criteria, whereHasRelations: $whereHasRelations, relations: $relations, limit: $request->limit, offset: $request->offset);
+        $trips = TripRequestResource::collection($data);
+
+        return response()->json(responseFormatter(constant: DEFAULT_200, content: $trips, limit: $request->limit, offset: $request->offset));
+    }
+
+    public function resendOtp(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'trip_request_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+
+            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
+        }
+
+        $trip = $this->tripRequestService->findOneBy(criteria: ['id' => $request->trip_request_id], relations: ['customer']);
+        if (!$trip) {
+            return response()->json(responseFormatter(constant: TRIP_REQUEST_404), 404);
+        }
+
+        $push = getNotification('parcel_returning_otp');
+        sendDeviceNotification(fcm_token: $trip->customer->fcm_token,
+            title: translate(key: $push['title'], locale: $trip?->customer?->current_language_key),
+            description: textVariableDataFormat(value: $push['description'], otp: $trip->otp, parcelId: $trip->ref_id, locale: $trip?->customer?->current_language_key),
+            status: $push['status'],
+            ride_request_id: $request->trip_request_id,
+            type: $trip->type,
+            notification_type: 'parcel',
+            action: $push['action'],
+            user_id: $trip->customer->id
+        );
+
+        return response()->json(responseFormatter(DEFAULT_UPDATE_200, TripRequestResource::make($trip)));
+    }
+
+    public function matchOtp(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'trip_request_id' => 'required',
+            'otp' => Rule::requiredIf(function () {
+                return (bool)businessConfig(key: 'driver_otp_confirmation_for_trip', settingsType: TRIP_SETTINGS)?->value == 1;
+            }), 'min:4|max:4',
+        ]);
+
+        if ($validator->fails()) {
+
+            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
+        }
+        $trip = $this->tripRequestService->findOneBy(criteria: ['id' => $request->trip_request_id], relations: ['customer', 'coordinate']);
+        if (!$trip) {
+            return response()->json(responseFormatter(TRIP_REQUEST_404), 403);
+        }
+        if ($trip->driver_id != auth('api')->id()) {
+            return response()->json(responseFormatter(DEFAULT_404), 403);
+        }
+        if (array_key_exists('otp', $request->all()) && $request['otp'] && $trip->otp !== $request['otp']) {
+
+            return response()->json(responseFormatter(OTP_MISMATCH_404), 403);
+        }
+
+        $driverOngoingTrip = $this->tripRequestService->findOneBy(criteria: ['driver_id' => auth('api')->id(), 'type' => RIDE_REQUEST, 'current_status' => ONGOING]);
+        if ($driverOngoingTrip) {
+            return response()->json(responseFormatter(constant: TRIP_STATUS_ONGOING_403), 403);
+        }
+
+        $data = [
+            'current_status' => ONGOING
+        ];
+
+        DB::beginTransaction();
+        $this->tripRequestService->updatedBy(criteria: ['id' => $request->trip_request_id], data: $data);
+        $trip->tripStatus()->update(['ongoing' => now()]);
+        if ((businessConfig('enable_real_time_location_sharing', TRIP_SETTINGS)?->value ?? 0) && $trip->type == RIDE_REQUEST) {
+            $trip->tripNavigation()->firstOrCreate(
+                [],
+                ['encoded_polyline' => $trip->encoded_polyline]
+            );
+        }
+        DB::commit();
+
+        if ($trip->customer->fcm_token) {
+            $push = $trip->ride_request_type == SCHEDULED ? getNotification('schedule_ride_started') : getNotification('trip_started');
+            sendDeviceNotification(
+                fcm_token: $trip->customer->fcm_token,
+                title: translate(key: $push['title'], locale: $trip?->customer?->current_language_key),
+                description: textVariableDataFormat(value: $push['description'], tripId: $trip->ref_id, dropOffLocation: $trip->coordinate->destination_address, locale: $trip?->customer?->current_language_key),
+                status: $push['status'],
+                ride_request_id: $request['trip_request_id'],
+                type: $trip['type'],
+                notification_type: $trip->type == RIDE_REQUEST ? 'trip' : 'parcel',
+                action: $push['action'],
+                user_id: $trip->customer->id
+            );
+        }
+        try {
+            checkReverbConnection() && DriverTripStartedEvent::broadcast($trip);
+        } catch (\Exception $exception) {
+
+        }
+
+        return response()->json(responseFormatter(DEFAULT_STORE_200));
+    }
+
+    public function trackLocation(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'latitude' => 'required',
+            'longitude' => 'required',
+            'zoneId' => 'required',
+        ]);
+        if ($validator->fails()) {
+
+            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
+        }
+        $data = [
+            'type' => $request->route()->getPrefix() == "api/customer/ride" ? 'customer' : 'driver',
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
+            'zone_id' => $request->zoneId
+        ];
+        $this->userLastLocationService->updatedBy(criteria: ['user_id' => auth('api')->id()], data: $data);
+
+        return response()->json(responseFormatter(DEFAULT_STORE_200));
+    }
+
+    public function rideDetails(Request $request, $trip_request_id): JsonResponse
+    {
+        $criteria = ['id' => $trip_request_id];
+        $withAvgRelations = [['customerReceivedReviews', 'rating']];
+        if (!is_null($request->type) && $request->type == 'overview') {
+            $relations = ['customer' => [], 'vehicleCategory' => [], 'tripStatus' => [], 'time' => [], 'coordinate' => [], 'fee' => [], 'parcel' => [], 'parcelUserInfo' => [], 'parcelRefund' => [], 'fare_biddings' => [['driver_id', '=', auth('api')->id()]]];
+            $overViewCriteria = array_merge($criteria, ['current_status' => PENDING]);
+            $data = $this->tripRequestService->findOneBy(criteria: $overViewCriteria, withAvgRelations: $withAvgRelations, relations: $relations);
+            if (!$data) {
+                return response()->json(responseFormatter(TRIP_REQUEST_404), 403);
+            }
+            if (!is_null($data)) {
+                $resource = TripRequestResource::make($data);
+
+                return response()->json(responseFormatter(DEFAULT_200, $resource));
+            }
+        } else {
+            $relations = ['customer', 'vehicleCategory', 'tripStatus', 'time', 'coordinate', 'fee', 'parcel', 'parcelUserInfo', 'parcelRefund'];
+            $data = $this->tripRequestService->findOneBy(criteria: $criteria, withAvgRelations: $withAvgRelations, relations: $relations);
+            if ($data && auth('api')->id() == $data->driver_id) {
+                $resource = TripRequestResource::make($data->append('distance_wise_fare'));
+
+                return response()->json(responseFormatter(DEFAULT_200, $resource));
+            }
+        }
+
+        return response()->json(responseFormatter(DEFAULT_404), 403);
+    }
+
+    public function pendingRideList(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'limit' => 'required|numeric',
+            'offset' => 'required|numeric',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(responseFormatter(DEFAULT_400, errors: errorProcessor($validator)), 403);
+        }
+
+        $zoneId = $request->header('zoneId');
+        if (empty($zoneId)) {
+            return response()->json(responseFormatter(ZONE_404));
+        }
+
+        $user = $this->userService->findOneBy(
+            criteria: ['id' => auth('api')->id()],
+            relations: ['driverDetails', 'vehicle']
+        );
+
+        if ($user->driverDetails->is_online != 1) {
+            return response()->json(responseFormatter(DRIVER_UNAVAILABLE_403), 403);
+        }
+
+        $vehicle = $user->vehicle;
+        if (is_null($vehicle)) {
+            return response()->json(responseFormatter(VEHICLE_NOT_REGISTERED_404, content: []), 403);
+        }
+
+        if ($vehicle->is_active == 0) {
+            return response()->json(responseFormatter(VEHICLE_NOT_APPROVED_OR_ACTIVE_404, content: []), 403);
+        }
+
+        $maxParcel = businessConfig('maximum_parcel_request_accept_limit', DRIVER_SETTINGS);
+        $parcelStatus = (bool)($maxParcel->value['status'] ?? false);
+        $parcelLimit = (int)($maxParcel->value['limit'] ?? 0);
+        $searchRadius = (double)get_cache('search_radius') ?? 5;
+
+        $location = $this->userLastLocationService->findOneBy(['user_id' => $user->id]);
+        if (!$location || !$vehicle) {
+            return response()->json(responseFormatter(DEFAULT_200, content: ''));
+        }
+
+        $baseData = array_merge($validator->validated(), [
+            'driver_locations' => $location,
+            'distance' => $searchRadius * 1000,
+            'zone_id' => $zoneId,
+            'vehicle_category_id' => $vehicle->category_id,
+            'ride_count' => $user->driverDetails->ride_count ?? 0,
+            'parcel_count' => $user->driverDetails->parcel_count ?? 0,
+            'parcel_follow_status' => $parcelStatus,
+            'max_parcel_request_accept_limit_count' => $parcelLimit,
+        ]);
+
+        $acceptedTrip = $this->tripRequestService->findOneBy(criteria: [
+            'driver_id' => $user->id,
+            'type' => RIDE_REQUEST,
+            'current_status' => OUT_FOR_PICKUP,
+            'ride_request_type' => 'regular'
+        ]);
+
+        if ($acceptedTrip) {
+            $data = array_merge($baseData, ['no_more_regular_ride' => true]);
+            return $this->tripRequestService->pendingRideResponse($data, $request);
+        }
+
+        $ongoingTrip = $this->tripRequestService->findOneBy(criteria: ['driver_id' => $user->id, 'type' => RIDE_REQUEST, 'current_status' => ONGOING], relations: ['coordinate', 'driver.lastLocations']);
+
+        if ($ongoingTrip) {
+            $coordinates = json_decode($ongoingTrip->coordinate, true);
+            $distance = distanceCalculator([
+                'from_longitude' => $ongoingTrip->driver->lastLocations->longitude,
+                'from_latitude' => $ongoingTrip->driver->lastLocations->latitude,
+                'to_longitude' => $coordinates['destination_coordinates']['coordinates'][0],
+                'to_latitude' => $coordinates['destination_coordinates']['coordinates'][1],
+            ]);
+
+            $data = ($distance * 1.5) > 1
+                ? array_merge($baseData, ['no_more_regular_ride' => true])
+                : $baseData;
+
+            return $this->tripRequestService->pendingRideResponse($data, $request);
+        }
+
+        return $this->tripRequestService->pendingRideResponse($baseData, $request);
+    }
+
+    public function returnedParcel(Request $request)
+    {
+
+        $validator = Validator::make($request->all(), [
+            'trip_request_id' => 'required',
+            'otp' => 'required|min:4|max:4',
+        ]);
+
+        if ($validator->fails()) {
+
+            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
+        }
+
+        $trip = $this->tripRequestService->findOneBy(criteria: ['id' => $request->trip_request_id, 'type' => PARCEL], relations: ['driver', 'driver.driverDetails', 'driver.lastLocations', 'time', 'coordinate', 'fee', 'parcelRefund']);
 
         if (!$trip) {
             return response()->json(responseFormatter(constant: TRIP_REQUEST_404), 403);
         }
-        if ($trip->driver_id && $trip->driver_id != $user->id) {
-
-            return response()->json(responseFormatter(TRIP_REQUEST_DRIVER_403), 403);
+        if ($trip->driver_id != auth('api')->id()) {
+            return response()->json(responseFormatter(DEFAULT_404), 403);
         }
-
-
-        if ($request['action'] != ACCEPTED) {
-            if (get_cache('bid_on_fare') ?? 0) {
-                $allBidding = $this->bidding->get(limit: 200, offset: 1, attributes: [
-                    'trip_request_id' => $request['trip_request_id'],
-                    'driver_id' => $user?->id,
-                ]);
-
-                if (count($allBidding) > 0) {
-                    $push = getNotification('driver_canceled_ride_request');
-                    sendDeviceNotification(
-                        fcm_token: $trip->customer->fcm_token,
-                        title: translate($push['title']),
-                        description: translate(textVariableDataFormat(value: $push['description'])),
-                        status: $push['status'],
-                        ride_request_id: $trip->id,
-                        type: $trip->type,
-                        action: $push['action'],
-                        user_id: $trip->customer->id
-                    );
-                    $this->bidding->destroyData([
-                        'column' => 'id',
-                        'ids' => $allBidding->pluck('id')
-                    ]);
-                }
-
-
-            }
-            $data = $this->tempNotification->getBy([
-                'trip_request_id' => $request->trip_request_id,
-                'user_id' => auth()->id()
-            ]);
-            if ($data) {
-                $data->delete();
-            }
-
-            $this->rejectedRequest->store([
-                'trip_request_id' => $trip->id,
-                'user_id' => $user->id
-            ]);
-
-            return response()->json(responseFormatter(constant: DEFAULT_UPDATE_200));
+        if ($trip->current_status == RETURNED) {
+            return response()->json(responseFormatter(TRIP_STATUS_RETURNED_403), 403);
         }
+        if ($trip->otp !== $request['otp']) {
 
-
-        $env = env('APP_MODE');
-        $otp = $env != "live" ? '0000' : rand(1000, 9999);
-
-        $driverCurrentStatus = $this->driverDetails->getBy(column: 'user_id', value: $user->id, attributes: [
-            'whereInColumn' => 'availability_status',
-            'whereInValue' => ['available', 'on_bidding'],
-        ]);
-        if (!$driverCurrentStatus) {
-            return response()->json(responseFormatter(DRIVER_403), 403);
+            return response()->json(responseFormatter(OTP_MISMATCH_404), 403);
         }
-        if ($trip->current_status === "cancelled") {
-            return response()->json(responseFormatter(DRIVER_REQUEST_ACCEPT_TIMEOUT_408), 403);
-        }
-
-        $bid_on_fare = get_cache('bid_on_fare') ?? 0;
-        $attributes = [
-            'column' => 'id',
-            'driver_id' => $user->id,
-            'otp' => $otp,
-            'vehicle_id' => $user->vehicle->id,
-            'vehicle_category_id' => $user->vehicle->category_id,
-            'current_status' => ACCEPTED,
-            'trip_status' => ACCEPTED,
-        ];
-        if ($bid_on_fare) {
-            $bidding = $this->bidding->getBy(column: 'trip_request_id', value: $request['trip_request_id'],
-                attributes: ['additionalColumn' => 'driver_id', 'additionalValue' => $user->id, 'additionalColumn2' => 'is_ignored', 'additionalValue2' => 0],
-            );
-            if ($bidding) {
-                return response()->json(responseFormatter(constant: BIDDING_SUBMITTED_403), 403);
-            }
-            if ($trip->estimated_fare != $trip->actual_fare) {
-                $this->bidding->store(attributes: [
-                    'trip_request_id' => $request['trip_request_id'],
-                    'driver_id' => $user->id,
-                    'customer_id' => $trip->customer_id,
-                    'bid_fare' => $trip->actual_fare
-                ]);
-            }
-            $attributes['actual_fare'] = $trip->actual_fare;
-        }
-        Cache::put($trip->id, ACCEPTED, now()->addHour());
-        $driverArrivalTime = getRoutes(
-            originCoordinates: [
-                $trip->coordinate->pickup_coordinates->latitude,
-                $trip->coordinate->pickup_coordinates->longitude
-            ],
-            destinationCoordinates: [
-                $user->lastLocations->latitude,
-                $user->lastLocations->longitude
-            ],
-        );
-
-        $attributes['driver_arrival_time'] = (double)($driverArrivalTime[0]['duration']) / 60;
-
-        //notify other driver about ride started
-
-        $data = $this->tempNotification->get([
-            'relations' => 'user',
-            'trip_request_id' => $request['trip_request_id'],
-            'whereNotInColumn' => 'user_id',
-            'whereNotInValue' => [auth('api')->id()]
-        ]);
-
-        if (!empty($data)) {
-            $push = getNotification('another_driver_assigned');
-            $notification = [
-                'title' => translate($push['title']),
-                'description' => translate($push['description']),
-                'status' => $push['status'],
-                'ride_request_id' => $trip->id,
-                'type' => $trip->type,
-                'action' => $push['action']
-            ];
-            dispatch(new SendPushNotificationJob($notification, $data))->onQueue('high');
-            foreach ($data as $tempNotification) {
-                try {
-                    checkPusherConnection(AnotherDriverTripAcceptedEvent::broadcast($tempNotification->user, $trip));
-                } catch (Exception $exception) {
-
-                }
-            }
-            $this->tempNotification->delete($trip->id);
-            TempTripNotification::where('user_id', $user->id)->delete();
-        }
-
-        //Trip update
         DB::beginTransaction();
-
-        try {
-            $lockedTrip = $this->trip->getTrip(column: $attributes['column'], id: $request['trip_request_id']);
-
-            if (!$lockedTrip) {
-                return response()->json(responseFormatter(constant: TRIP_REQUEST_404), 403);
-            }
-
-            if ($lockedTrip->driver_id) {
-                return response()->json(responseFormatter(constant: TRIP_REQUEST_DRIVER_403), 403);
-            }
-
-            $trip = $this->trip->updateTripRequestAction(attributes: $attributes, trip: $lockedTrip);
-            DB::commit();
-        } catch (\Exception $e) {
-            DB::rollBack();
-            throw $e;
+        if (($trip?->fee?->cancelled_by == CUSTOMER || (businessConfig('do_not_charge_customer_return_fee')?->value ?? 0) == 0 && businessConfig('parcel_return_time_fee_status', PARCEL_SETTINGS)?->value ?? false) && $trip?->parcel?->payer == 'sender' && $trip->due_amount > 0) {
+            $this->cashReturnFeeTransaction($trip);
         }
 
-
-        if ($trip->type == PARCEL && $trip->parcelUserInfo?->firstWhere('user_type', RECEIVER)?->contact_number && businessConfig('parcel_tracking_message')?->value && businessConfig('parcel_tracking_status')?->value && businessConfig('parcel_tracking_status')?->value == 1) {
-            $parcelTemplateMessage = businessConfig('parcel_tracking_message')?->value;
-            $smsTemplate = smsTemplateDataFormat(
-                value: $parcelTemplateMessage,
-                customerName: $trip->parcelUserInfo?->firstWhere('user_type', RECEIVER)?->name,
-                parcelId: $trip->ref_id,
-                trackingLink: route('track-parcel', $trip->ref_id)
-            );
-            try {
-                self::send($trip->parcelUserInfo?->firstWhere('user_type', RECEIVER)?->contact_number, $smsTemplate);
-            } catch (\Exception $exception) {
-
-            }
+        if (($trip?->fee?->cancelled_by == CUSTOMER || (businessConfig('do_not_charge_customer_return_fee')?->value ?? 0) == 0 && businessConfig('parcel_return_time_fee_status', PARCEL_SETTINGS)?->value ?? false) && $trip?->parcel?->payer == 'receiver' && $trip->due_amount > 0) {
+            $this->cashTransaction($trip, true);
+            $this->cashReturnFeeTransaction($trip);
         }
-
+        if ($trip?->fee?->cancelled_by == CUSTOMER) {
+            $trip->payment_status = PAID;
+        }
+        $trip->due_amount = 0;
+        $trip->current_status = RETURNED;
+        $trip->save();
         $trip->tripStatus()->update([
-            'accepted' => now()
+            RETURNED => now()
         ]);
-        //deleting exiting rejected driver request for this trip
-        $this->rejectedRequest->destroyData([
-            'column' => 'trip_request_id',
-            'value' => $trip->id,
-        ]);
-
-        $push = getNotification('driver_on_the_way');
+        $trip->lateReturnPenaltyNotification()->delete();
+        DB::commit();
+        $this->returnTimeExceedFeeTransaction($trip);
+        //set driver availability_status as on_trip
+        $driverDetails = $this->driverDetailService->findOneBy(criteria: ['user_id' => $trip->driver_id]);
+        $driverDetails->parcel_count = max(0, $driverDetails->parcel_count - 1);
+        $driverDetails->save();
+        $push = getNotification('parcel_returned');
         sendDeviceNotification(fcm_token: $trip->customer->fcm_token,
-            title: translate($push['title']),
-            description: translate(textVariableDataFormat(value: $push['description'])),
+            title: translate(key: $push['title'], locale: $trip->customer->current_language_key),
+            description: textVariableDataFormat(value: $push['description'], parcelId: $trip->ref_id, customerName: $trip->customer->first_name . ' ' . $trip->customer->last_name, locale: $trip->customer->current_language_key),
             status: $push['status'],
-            ride_request_id: $request['trip_request_id'],
+            ride_request_id: $request->trip_request_id,
             type: $trip->type,
+            notification_type: 'parcel',
             action: $push['action'],
             user_id: $trip->customer->id
         );
-        try {
-            checkPusherConnection(DriverTripAcceptedEvent::broadcast($trip));
-        } catch (Exception $exception) {
 
-        }
-        return response()->json(responseFormatter(constant: DEFAULT_UPDATE_200));
+        return response()->json(responseFormatter(DEFAULT_UPDATE_200, TripRequestResource::make($trip)));
     }
 
+    public function tripOverview(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'filter' => ['required', Rule::in([TODAY, THIS_WEEK, LAST_WEEK])],
+        ]);
 
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function rideStatusUpdate(Request $request): JsonResponse
+        if ($validator->fails()) {
+            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
+        }
+
+        return $this->tripRequestService->tripOverview(data: $validator->validated());
+    }
+
+    public function ignoreTripNotification(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'trip_request_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
+        }
+        $this->tempTripNotificationService->deleteBy(criteria: ['trip_request_id' => $request->trip_request_id, 'user_id' => auth('api')->id()]);
+
+        return response()->json(responseFormatter(DEFAULT_UPDATE_200));
+    }
+
+    public function rideStatusUpdate(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'status' => 'required',
@@ -381,8 +604,8 @@ class TripRequestController extends Controller
         if ($validator->fails()) {
             return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
         }
-        $user = auth('api')->user();
-        $trip = $this->trip->getBy(column: 'id', value: $request['trip_request_id'], attributes: ['relations' => 'customer']);
+        $trip = $this->tripRequestService->findOneBy(criteria: ['id' => $request->trip_request_id], relations: ['customer']);
+
         if (!$trip) {
             return response()->json(responseFormatter(constant: TRIP_REQUEST_404), 403);
         }
@@ -403,449 +626,339 @@ class TripRequestController extends Controller
             return response()->json(responseFormatter(TRIP_REQUEST_PAUSED_404), 403);
         }
 
-        $attributes = [
-            'column' => 'id',
-            'value' => $request['trip_request_id'],
-            'trip_status' => $request['status'],
-            'trip_cancellation_reason' => $request['cancel_reason'] ?? null
-        ];
-        DB::beginTransaction();
-        if ($request->status == 'completed' || $request->status == 'cancelled') {
-            if ($request->status == 'cancelled') {
-                $attributes['fee']['cancelled_by'] = 'driver';
-                //referral
-                if ($trip->customer->referralCustomerDetails && $trip->customer->referralCustomerDetails->is_used == 0) {
-                    $trip->customer->referralCustomerDetails()->update([
-                        'is_used' => 1
-                    ]);
-                    if ($trip->customer?->referralCustomerDetails?->ref_by_earning_amount && $trip->customer?->referralCustomerDetails?->ref_by_earning_amount > 0) {
-                        $shareReferralUser = $trip->customer?->referralCustomerDetails?->shareRefferalCustomer;
-                        $this->customerReferralEarningTransaction($shareReferralUser, $trip->customer?->referralCustomerDetails?->ref_by_earning_amount);
-
-                        $push = getNotification('referral_reward_received');
-                        sendDeviceNotification(fcm_token: $shareReferralUser?->fcm_token,
-                            title: translate($push['title']),
-                            description: translate(textVariableDataFormat(value: $push['description'], referralRewardAmount: getCurrencyFormat($trip->customer?->referralCustomerDetails?->ref_by_earning_amount))),
-                            status: $push['status'],
-                            ride_request_id: $shareReferralUser?->id,
-                            action: $push['action'],
-                            user_id: $shareReferralUser?->id
-                        );
-                    }
-                }
-            }
-            $attributes['coordinate']['drop_coordinates'] = new Point($trip->driver->lastLocations->latitude, $trip->driver->lastLocations->longitude);
-
-            //set driver availability_status as on_trip
-            $driverDetails = $this->driverDetails->getBy(column: 'user_id', value: $user?->id);
-            if ($trip->type == RIDE_REQUEST) {
-                $driverDetails->ride_count = 0;
-            } else if ($request->status == 'completed' || ($trip->driver_id && $request->status == 'cancelled' && $trip->current_status == ACCEPTED)) {
-                --$driverDetails->parcel_count;
-            }
-            $driverDetails->save();
-
+        $data = $this->tripRequestService->updateRideStatus(data: array_merge($validator->validated(), ['trip' => $trip]));
+        if (!$data) {
+            return response()->json(responseFormatter(constant: [ 'response_code' => 'drop_off_location_not_found_404',
+                'message' => translate('Drop off location not found')]), 403);
         }
 
-        $data = $this->trip->updateRelationalTable($attributes);
-        if ($request->status == 'cancelled') {
-            $this->customerLevelUpdateChecker($trip->customer);
-            $this->driverLevelUpdateChecker(auth()->user());
-        } elseif ($request->status == 'completed') {
-            $this->customerLevelUpdateChecker($trip->customer);
-            $this->driverLevelUpdateChecker(auth()->user());
-        }
-        DB::commit();
-
-
-        if ($trip->driver_id && $request->status == 'cancelled' && $trip->current_status == ONGOING && $trip->type == PARCEL) {
-            $env = env('APP_MODE');
-            $otp = $env != "live" ? '0000' : rand(1000, 9999);
-            $trip->otp = $otp;
-            $trip->return_fee = 0;
-            $trip->current_status = RETURNING;
-            $trip->return_time = Carbon::parse($request->return_time);
-            $trip->save();
-            $trip->tripStatus()->update([
-                RETURNING => now()
-            ]);
-            if ($trip->cancellation_fee > 0) {
-                $this->driverParcelCancellationTransaction($trip);
-            }
-            if ($trip?->parcel?->payer === 'sender' && $trip->payment_status == PAID) {
-                if ($trip->payment_method === 'cash') {
-                    $this->senderCashPaymentDriverParcelCancelReverseTransaction($trip);
-                } elseif ($trip->payment_method === 'wallet') {
-                    $this->senderWalletPaymentDriverParcelCancelReverseTransaction($trip);
-                } else {
-                    $this->senderDigitalPaymentDriverParcelCancelReverseTransaction($trip);
-                }
-            }
-        }
-        $tripType = $trip->type == RIDE_REQUEST ? 'trip' : 'parcel';
-
+        $tripType = $trip->type == PARCEL ? PARCEL : ($trip->ride_request_type == SCHEDULED ? 'schedule_ride' : 'trip');
         //Get status wise notification message
         if ($request->status == 'cancelled' && $trip->type == PARCEL) {
-            $push = getNotification($tripType . '_canceled');
+            $push = getNotification(key: 'parcel_canceled_after_trip_started', group: 'customer');
             sendDeviceNotification(fcm_token: $trip->customer->fcm_token,
-                title: translate($push['title']),
-                description: translate(textVariableDataFormat(value: $push['description'])),
+                title: translate(key: $push['title'], locale: $trip->customer->current_language_key),
+                description: textVariableDataFormat(value: $push['description'], parcelId: $trip->ref_id, approximateAmount: $trip->paid_fare, locale: $trip->customer->current_language_key),
                 status: $push['status'],
                 ride_request_id: $request['trip_request_id'],
                 type: $trip->type,
+                notification_type: $trip->type == RIDE_REQUEST ? 'trip' : 'parcel',
                 action: $push['action'],
                 user_id: $trip->customer->id
             );
         } else {
-            $action = $request->status == 'cancelled' ? 'trip_canceled' : 'trip_' . $request->status;
+            $rideRequestType = $trip->ride_request_type == SCHEDULED ? 'schedule_ride_' : 'trip_';
+            $action = $request->status == 'cancelled' ? $rideRequestType . 'canceled' : $rideRequestType . $request->status;
             $push = getNotification($action);
             sendDeviceNotification(fcm_token: $trip->customer->fcm_token,
-                title: translate($push['title']),
-                description: translate(textVariableDataFormat(value: $push['description'])),
+                title: translate(key: $push['title'], locale: $trip->customer->current_language_key),
+                description: textVariableDataFormat(value: $push['description'], tripId: $trip->ref_id, sentTime: pushSentTime($trip->updated_at), locale: $trip->customer->current_language_key),
                 status: $push['status'],
                 ride_request_id: $request['trip_request_id'],
                 type: $trip->type,
-                action: $action,
+                notification_type: $trip->type == RIDE_REQUEST ? 'trip' : 'parcel',
+                action: $push['action'],
                 user_id: $trip->customer->id
             );
         }
-        if ($request->status == "completed") {
+
+        if (checkReverbConnection()) {
             try {
-                checkPusherConnection(DriverTripCompletedEvent::broadcast($trip));
-            } catch (Exception $exception) {
+                $request->status == COMPLETED && DriverTripCompletedEvent::broadcast($trip);
+                $request->status == CANCELLED && DriverTripCancelledEvent::broadcast($trip);
+            } catch (\Exception $exception) {
 
             }
         }
-        if ($request->status == "cancelled") {
-            try {
-                checkPusherConnection(DriverTripCancelledEvent::broadcast($trip));
-            } catch (Exception $exception) {
 
-            }
-        }
+
         return response()->json(responseFormatter(DEFAULT_UPDATE_200, $data));
     }
 
-
-    /**
-     * Trip otp submit.
-     *
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function matchOtp(Request $request): JsonResponse
+    public function requestAction(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'trip_request_id' => 'required',
-            'otp' => Rule::requiredIf(function () {
-                return (bool)businessConfig(key: 'driver_otp_confirmation_for_trip', settingsType: TRIP_SETTINGS)?->value == 1;
-            }), 'min:4|max:4',
+            'action' => 'required|in:accepted,rejected',
         ]);
-
         if ($validator->fails()) {
 
             return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
         }
-        $trip = $this->trip->getBy(column: 'id', value: $request['trip_request_id'], attributes: ['relations' => 'customer', 'coordinate']);
+        $user = auth('api')->user()->load(['driverDetails', 'lastLocations', 'userAccount']);
+        if ($user->driverDetails->is_suspended)
+        {
+            return response()->json(responseFormatter(ACCOUNT_SUSPEND), 403);
+        }
 
+        $trip = $this->tripRequestService->findOneBy(criteria: ['id' => $request->trip_request_id], relations: ['driver.vehicle.category', 'coordinate']);
+        $user_status = $user->driverDetails->availability_status;
+        if ($user_status == 'unavailable' || !$user->driverDetails->is_online) {
+            return response()->json(responseFormatter(constant: DRIVER_UNAVAILABLE_403), 403);
+        }
+        if (in_array($trip->current_status, [ACCEPTED, OUT_FOR_PICKUP]) && $trip->driver_id != $user->id) {
+            return response()->json(responseFormatter(TRIP_REQUEST_DRIVER_403), 403);
+        }
+        if (in_array($trip->current_status, [ACCEPTED, OUT_FOR_PICKUP]) && $trip->driver_id == $user->id) {
 
+            return response()->json(responseFormatter(DEFAULT_UPDATE_200));
+        }
         if (!$trip) {
-            return response()->json(responseFormatter(TRIP_REQUEST_404), 403);
+            return response()->json(responseFormatter(constant: TRIP_REQUEST_404), 403);
         }
-        if ($trip->driver_id != auth('api')->id()) {
-            return response()->json(responseFormatter(DEFAULT_404), 403);
+        if ($trip->driver_id && $trip->driver_id != $user->id) {
+            return response()->json(responseFormatter(TRIP_REQUEST_DRIVER_403), 403);
         }
-        if (array_key_exists('otp', $request->all()) && $request['otp'] && $trip->otp !== $request['otp']) {
 
-            return response()->json(responseFormatter(OTP_MISMATCH_404), 403);
+        $estimatedTime = (float)$trip->time->estimated_time ?? 0;
+        $estimatedDistance = (float)$trip->estimated_distance ?? 0;
+        $avgKmPerMinute = $estimatedTime > 0 ? ($estimatedDistance / $estimatedTime) * 1.5 : 0;
+
+        if (!$this->tripRequestService->canDriverAcceptRegularTrip(user: $user, trip: $trip, estimatedDistance: $estimatedDistance, avgKmPerMinute: $avgKmPerMinute)) {
+            $scheduledAt = Carbon::parse($user->getDriverAcceptedScheduledTrip()->scheduled_at);
+            return response()->json(responseFormatter(constant: [
+                'response_code' => 'trip_cannot_be_accepted_403',
+                'message' => translate(key: 'You have a scheduled trip in :timeDifference minutes', replace: ['timeDifference' => $scheduledAt->diffInMinutes(now())], locale: $user?->current_language_key),
+            ]), 403);
+        }
+
+        if (!$this->tripRequestService->canDriverAcceptScheduledTrip(user: $user, trip: $trip, estimatedDistance: $estimatedDistance, avgKmPerMinute: $avgKmPerMinute)) {
+            $scheduledAt = Carbon::parse($trip->scheduled_at);
+            return response()->json(responseFormatter(constant: [
+                'response_code' => 'trip_cannot_be_accepted_403',
+                'message' => now()->lt($scheduledAt) ? translate(key: 'You will not be able to reach the pickup location in :timeDifference minutes', replace: ['timeDifference' => $scheduledAt->diffInMinutes(now())], locale: $user?->current_language_key) : translate('Your current trip has not ended yet'),
+            ]), 403);
+        }
+
+        if ($request['action'] != ACCEPTED) {
+            if (get_cache('bid_on_fare') ?? 0) {
+                $allBidding = $this->fareBiddingService->getBy(criteria: ['trip_request_id' => $request['trip_request_id'], 'driver_id' => $user?->id]);
+                if (count($allBidding) > 0) {
+                    $push = getNotification('driver_canceled_ride_request');
+                    sendDeviceNotification(
+                        fcm_token: $trip->customer->fcm_token,
+                        title: translate(key: $push['title'], locale: $trip->customer->current_language_key),
+                        description: textVariableDataFormat(value: $push['description'], tripId: $trip->ref_id, sentTime: pushSentTime($trip->updated_at), locale: $trip->customer->current_language_key),
+                        status: $push['status'],
+                        ride_request_id: $trip->id,
+                        type: $trip->type,
+                        notification_type: 'trip',
+                        action: $push['action'],
+                        user_id: $trip->customer->id
+                    );
+                    $this->fareBiddingService->deleteBy(criteria: ['trip_request_id' => $request['trip_request_id'], 'driver_id' => $user?->id]);
+                }
+            }
+
+            $data = $this->tempTripNotificationService->findOneBy(criteria: ['trip_request_id' => $request['trip_request_id'], 'user_id' => auth('api')->id()]);
+            if ($data) {
+                $data->delete();
+            }
+            $this->rejectedDriverRequestService->create([
+                'trip_request_id' => $request['trip_request_id'],
+                'user_id' => $user?->id
+            ]);
+            return response()->json(responseFormatter(constant: DEFAULT_UPDATE_200));
+        }
+        $env = env('APP_MODE');
+        $otp = $env != "live" ? '0000' : rand(1000, 9999);
+
+        if (!($user_status == 'available' || $user_status == 'on_bidding')) {
+            return response()->json(responseFormatter(DRIVER_403), 403);
+        }
+        if ($trip->current_status === "cancelled") {
+            return response()->json(responseFormatter(DRIVER_REQUEST_ACCEPT_TIMEOUT_408), 403);
+        }
+        $bid_on_fare = get_cache('bid_on_fare') ?? 0;
+        $attributes = [
+            'driver_id' => $user->id,
+            'otp' => $otp,
+            'vehicle_id' => $user->vehicle->id,
+            'vehicle_category_id' => $user->vehicle->category_id,
+            'current_status' => ACCEPTED,
+            'trip_status' => ACCEPTED,
+        ];
+        if ($bid_on_fare) {
+            $bidding = $this->fareBiddingService->findOneBy(criteria: ['trip_request_id' => $request->trip_request_id, 'driver_id' => $user->id, 'is_ignored' => 0]);
+            if ($bidding) {
+                return response()->json(responseFormatter(constant: BIDDING_SUBMITTED_403), 403);
+            }
+            if ($trip->estimated_fare != $trip->actual_fare) {
+                $this->fareBiddingService->create(data: [
+                    'trip_request_id' => $request['trip_request_id'],
+                    'driver_id' => $user->id,
+                    'customer_id' => $trip->customer_id,
+                    'bid_fare' => $trip->actual_fare
+                ]);
+                $attributes['actual_fare'] = $trip->actual_fare;
+            }
+
+        }
+        Cache::put($trip->id, ACCEPTED, now()->addHour());
+        $driverArrivalTime = getRoutes(
+            originCoordinates: [
+                $trip->coordinate->pickup_coordinates->latitude,
+                $trip->coordinate->pickup_coordinates->longitude
+            ],
+            destinationCoordinates: [
+                $user->lastLocations->latitude,
+                $user->lastLocations->longitude
+            ],
+        );
+
+        if (array_key_exists('error', $driverArrivalTime)) {
+            return response()->json(responseFormatter(constant: [ 'response_code' => 'route_not_found_404',
+                'message' => translate('No available route from your current location to the pickup address.')]), 403);
+        }
+        $attributes['driver_arrival_time'] = (double)($driverArrivalTime[0]['duration']) / 60;
+        $data = $this->tempTripNotificationService->getData(data: ['trip_request_id' => $request->trip_request_id]);
+        if (!empty($data)) {
+            $push = getNotification('another_driver_assigned');
+            $notification = [
+                'title' => $push['title'],
+                'description' => $push['description'],
+                'status' => $push['status'],
+                'ride_request_id' => $trip->id,
+                'type' => $trip->type,
+                'notification_type' => $trip->type == RIDE_REQUEST ? 'trip' : 'parcel',
+                'action' => $push['action'],
+                'replace' => ['tripId' => $trip->ref_id]
+            ];
+            dispatch(new SendPushNotificationJob($notification, $data))->onQueue('high');
+            if (checkReverbConnection()){
+                foreach ($data as $tempNotification) {
+                    try {
+                        AnotherDriverTripAcceptedEvent::broadcast($tempNotification->user, $trip);
+                    } catch (\Exception $exception) {
+
+                    }
+                }
+            }
+
+            $this->tempTripNotificationService->deleteBy(criteria: ['trip_request_id' => $request->trip_request_id, 'user_id' => $user->id]);
         }
         DB::beginTransaction();
-        $attributes = [
-            'column' => 'id',
-            'current_status' => ONGOING,
-            'trip_status' => now()
-        ];
-
-        $trip = $this->trip->update(attributes: $attributes, id: $request['trip_request_id']);
-        $trip->tripStatus()->update(['ongoing' => now()]);
-        if ($trip->customer->fcm_token) {
-            $push = getNotification('trip_started');
-            sendDeviceNotification(
-                fcm_token: $trip->customer->fcm_token,
-                title: translate($push['title']),
-                description: translate(textVariableDataFormat(value: $push['description'])),
-                status: $push['status'],
-                ride_request_id: $request['trip_request_id'],
-                type: $trip['type'],
-                action: $push['action'],
-                user_id: $trip->customer->id
-            );
-        }
         try {
-            checkPusherConnection(DriverTripStartedEvent::broadcast($trip));
-        } catch (Exception $exception) {
+            $lockedTrip = $this->tripRequestService->getLockedTrip(data: ['id' => $request->trip_request_id]);
 
-        }
-        DB::commit();
-        return response()->json(responseFormatter(DEFAULT_STORE_200));
-    }
-
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function trackLocation(Request $request): JsonResponse
-    {
-        $validator = Validator::make($request->all(), [
-            'latitude' => 'required',
-            'longitude' => 'required',
-            'zoneId' => 'required',
-        ]);
-
-        if ($validator->fails()) {
-
-            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
-        }
-
-        $request->merge([
-            'user_id' => auth('api')->id(),
-            'type' => $request->route()->getPrefix() == "api/customer/track-location" ? 'customer' : 'driver',
-            'zone_id' => $request->zoneId,
-        ]);
-        $this->lastLocation->updateOrCreate($request->all());
-
-        return response()->json(responseFormatter(DEFAULT_STORE_200));
-    }
-
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function rideList(Request $request): JsonResponse
-    {
-        $validator = Validator::make($request->all(), [
-            'filter' => Rule::in([TODAY, PREVIOUS_DAY, THIS_WEEK, LAST_WEEK, LAST_7_DAYS, THIS_MONTH, LAST_MONTH, THIS_YEAR, ALL_TIME, CUSTOM_DATE]),
-            'status' => Rule::in([ALL, PENDING, ONGOING, COMPLETED, CANCELLED, RETURNED]),
-            'start' => 'required_if:filter,==,custom_date|required_with:end',
-            'end' => 'required_if:filter,==,custom_date|required_with:end',
-            'limit' => 'required|numeric',
-            'offset' => 'required|numeric'
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
-        }
-        $attributes = [
-            'column' => 'driver_id',
-            'value' => auth('api')->id(),
-            'withAvgRelation' => 'driverReceivedReviews',
-            'withAvgColumn' => 'rating',
-        ];
-
-        if (!is_null($request->filter) && $request->filter != CUSTOM_DATE) {
-            $date = getDateRange($request->filter);
-        } elseif (!is_null($request->filter)) {
-            $date = getDateRange([
-                'start' => $request->start,
-                'end' => $request->end
-            ]);
-        }
-        if (!empty($date)) {
-            $attributes['from'] = $date['start'];
-            $attributes['to'] = $date['end'];
-        }
-        if (!is_null($request->status) && $request->status != ALL) {
-            $attributes['column_name'] = 'current_status';
-            $attributes['column_value'] = [$request->status];
-        }
-        $relations = ['customer', 'vehicle.model', 'vehicleCategory', 'time', 'coordinate', 'fee', 'parcel.parcelCategory', 'parcelRefund'];
-        $data = $this->trip->get(limit: $request['limit'], offset: $request['offset'], dynamic_page: true, attributes: $attributes, relations: $relations);
-
-        $resource = TripRequestResource::setData('distance_wise_fare')::collection($data);
-
-        return response()->json(responseFormatter(constant: DEFAULT_200, content: $resource, limit: $request['limit'], offset: $request['offset']));
-    }
-
-    /**
-     * @param $trip_request_id
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function rideDetails(Request $request, $trip_request_id): JsonResponse
-    {
-        if (!is_null($request->type) && $request->type == 'overview') {
-            $data = $this->rideOverview($trip_request_id, PENDING);
-            if (!is_null($data)) {
-                $resource = TripRequestResource::make($data);
-
-                return response()->json(responseFormatter(DEFAULT_200, $resource));
+            if (!$lockedTrip) {
+                return response()->json(responseFormatter(constant: TRIP_REQUEST_404), 403);
             }
-        } else {
-            $data = $this->rideDetailsFormation($trip_request_id);
-            if ($data && auth('api')->id() == $data->driver_id) {
-                $resource = TripRequestResource::make($data->append('distance_wise_fare'));
 
-                return response()->json(responseFormatter(DEFAULT_200, $resource));
+            if ($lockedTrip->driver_id) {
+                return response()->json(responseFormatter(constant: TRIP_REQUEST_DRIVER_403), 403);
+            }
+
+            $trip = $this->tripRequestService->updateTripRequestAction(attributes: $attributes, trip: $lockedTrip);
+            DB::commit();
+        } catch (\Exception $exception) {
+            DB::rollBack();
+            throw $exception;
+        }
+
+        if ($trip->type == PARCEL && $trip->parcelUserInfo?->firstWhere('user_type', RECEIVER)?->contact_number && businessConfig('parcel_tracking_message')?->value && businessConfig('parcel_tracking_status')?->value && businessConfig('parcel_tracking_status')?->value == 1) {
+            $parcelTemplateMessage = businessConfig('parcel_tracking_message')?->value;
+            $smsTemplate = smsTemplateDataFormat(
+                value: $parcelTemplateMessage,
+                customerName: $trip->parcelUserInfo?->firstWhere('user_type', RECEIVER)?->name,
+                parcelId: $trip->ref_id,
+                trackingLink: route('track-parcel', $trip->ref_id)
+            );
+            try {
+                self::send($trip->parcelUserInfo?->firstWhere('user_type', RECEIVER)?->contact_number, $smsTemplate);
+            } catch (\Exception $exception) {
+
             }
         }
 
-        return response()->json(responseFormatter(DEFAULT_404), 403);
+        $this->rejectedDriverRequestService->deleteBy(criteria: ['trip_request_id' => $request->trip_request_id]);
+        $push = $trip->ride_request_type == SCHEDULED ? getNotification('schedule_trip_accepted_by_driver') : getNotification('driver_on_the_way');
+        sendDeviceNotification(fcm_token: $trip->customer->fcm_token,
+            title: translate(key: $push['title'], locale: $trip->customer->current_language_key),
+            description: textVariableDataFormat(value: $push['description'], tripId: $trip->ref_id, vehicleCategory: $trip->driver->vehicle->category->name, pickUpLocation: $trip->coordinate->pickup_address, locale: $trip->customer->current_language_key),
+            status: $push['status'],
+            ride_request_id: $request['trip_request_id'],
+            type: $trip->type,
+            notification_type: $trip->type == RIDE_REQUEST ? 'trip' : 'parcel',
+            action: $push['action'],
+            user_id: $trip->customer->id
+        );
+        try {
+            checkReverbConnection() && DriverTripAcceptedEvent::broadcast($trip);
+        } catch (\Exception $exception) {
+
+        }
+        return response()->json(responseFormatter(constant: DEFAULT_UPDATE_200));
     }
 
-    /**
-     * Show driver pending trip request.
-     *
-     *
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function pendingRideList(Request $request): JsonResponse
+    public function bid(Request $request): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'limit' => 'required|numeric',
-            'offset' => 'required|numeric',
-        ]);
-        if ($validator->fails()) {
-
-            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
-        }
-        if (empty($request->header('zoneId'))) {
-
-            return response()->json(responseFormatter(ZONE_404));
-        }
-        $user = auth('api')->user();
-        if ($user->driverDetails->is_online != 1) {
+        $user = auth('api')->user()->load(['driverDetails', 'lastLocations']);
+        if ($user->driverDetails->availability_status != 'available' || $user->driverDetails->is_online != 1) {
 
             return response()->json(responseFormatter(constant: DRIVER_UNAVAILABLE_403), 403);
         }
-        if (is_null($user->vehicle)) {
-            return response()->json(responseFormatter(constant: VEHICLE_NOT_REGISTERED_404, content: []), 403);
-        }
-        if ($user?->vehicle?->is_active == 0) {
-            return response()->json(responseFormatter(constant: VEHICLE_NOT_APPROVED_OR_ACTIVE_404, content: []), 403);
-        }
-        $maxParcelRequestAcceptLimit = businessConfig(key: 'maximum_parcel_request_accept_limit', settingsType: DRIVER_SETTINGS);
-        $maxParcelRequestAcceptLimitStatus = (bool)($maxParcelRequestAcceptLimit?->value['status'] ?? false);
-        $maxParcelRequestAcceptLimitCount = (int)($maxParcelRequestAcceptLimit?->value['limit'] ?? 0);
-        $search_radius = (double)get_cache('search_radius') ?? 5;
-        $location = $this->lastLocation->getBy(column: 'user_id', value: $user->id);
-        if (!$location) {
 
-            return response()->json(responseFormatter(constant: DEFAULT_200, content: ''));
-        }
-        if (!$user->vehicle) {
-
-            return response()->json(responseFormatter(constant: DEFAULT_200, content: ''));
-        }
-        $pendingTrips = $this->trip->getPendingRides(attributes: [
-            'ride_count' => $user?->driverDetails->ride_count ?? 0,
-            'parcel_count' => $user?->driverDetails->parcel_count ?? 0,
-            'parcel_follow_status' => $maxParcelRequestAcceptLimitStatus,
-            'max_parcel_request_accept_limit' => $maxParcelRequestAcceptLimitCount,
-            'vehicle_category_id' => $user?->vehicle?->category_id,
-            'driver_locations' => $location,
-            'service' => $user?->driverDetails?->service ?? null,
-            'parcel_weight_capacity' => $user?->vehicle?->parcel_weight_capacity ?? null,
-            'distance' => $search_radius * 1000,
-            'zone_id' => $request->header('zoneId'),
-            'relations' => ['driver.driverDetails', 'customer', 'ignoredRequests', 'time', 'fee', 'fare_biddings', 'parcel', 'parcelRefund'],
-            'withAvgRelation' => 'customerReceivedReviews',
-            'withAvgColumn' => 'rating',
-            'limit' => $request['limit'],
-            'offset' => $request['offset']
-        ]);
-        $trips = TripRequestResource::collection($pendingTrips);
-
-        return response()->json(
-            responseFormatter(
-                constant: DEFAULT_200,
-                content: $trips,
-                limit: $request['limit'],
-                offset: $request['offset'],
-            )
-        );
-
-    }
-
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function lastRideDetails(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'status' => 'required|in:ongoing,last_trip',
-            'trip_type' => 'required|in:ride_request,parcel',
-
-        ]);
-        if ($validator->fails()) {
-
-            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
+        if ($user->driverDetails->is_suspended)
+        {
+            return response()->json(responseFormatter(ACCOUNT_SUSPEND), 403);
         }
 
-        $trip = $this->trip->getBy(column: 'driver_id', value: auth()->id(), attributes: ['latest' => true, 'relations' => 'fee', 'parcelRefund', 'column_name' => 'type', 'column_value' => $request->trip_type ?? 'ride_request']);
-        if (!$trip) {
-            return response()->json(responseFormatter(constant: TRIP_REQUEST_404, content: $trip));
-        }
-
-        $data = [];
-        $data[] = TripRequestResource::make($trip->append('distance_wise_fare'));
-
-        return response()->json(responseFormatter(constant: DEFAULT_200, content: $data));
-    }
-
-    public function totalRideDetails()
-    {
-        $trips = $this->trip->totalRides(column: 'driver_id',
-            value: auth()->id(),
-            attributes: ['relations' => 'fee', 'parcelRefund', 'column_name' => 'type', 'column_value' => 'ride_request']);
-
-        if (!$trips) {
-            return response()->json(responseFormatter(constant: TRIP_REQUEST_404, content: $trips));
-        }
-        $data = [];
-        $data[] = TripRequestResource::collection($trips);
-
-        return response()->json(responseFormatter(constant: DEFAULT_200, content: $data));
-    }
-
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function rideWaiting(Request $request)
-    {
         $validator = Validator::make($request->all(), [
             'trip_request_id' => 'required',
+            'bid_fare' => 'numeric|max:99999999',
         ]);
         if ($validator->fails()) {
 
             return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
         }
 
-        $time = $this->time->getBy(column: 'trip_request_id', value: $request->trip_request_id);
-        $trip = $this->trip->getBy(column: 'id', value: $request->trip_request_id, attributes: ['relations' => ['customer']]);
-
-        if (!$time) {
-
-            return response()->json(responseFormatter(TRIP_REQUEST_404), 403);
+        $trip = $this->tripRequestService->findOneBy(criteria: ['id' => $request->trip_request_id], relations: ['customer']);
+        if (!$trip) {
+            return response()->json(responseFormatter(constant: TRIP_REQUEST_404), 403);
         }
-        if ($trip->is_paused == 0) {
-            $trip->is_paused = 1;
-        } else {
-            $trip->is_paused = 0;
-            $idle_time = Carbon::parse($time->idle_timestamp)->diffInMinutes(now());
-            $time->idle_time += $idle_time;
+        if ($trip->driver_id) {
+
+            return response()->json(responseFormatter(constant: TRIP_REQUEST_DRIVER_403), 403);
         }
-        $time->idle_timestamp = now();
-        $time->save();
-        $trip->save();
-        $waitingStatus = $request->waiting_status == 'resume' ? 'resumed' : 'paused';
-        $push = getNotification('trip_' . $waitingStatus);
+        $bidding = $this->fareBiddingService->findOneBy(criteria: ['trip_request_id' => $request->trip_request_id, 'driver_id' => $user->id]);
+        if ($bidding) {
+
+            return response()->json(responseFormatter(constant: BIDDING_SUBMITTED_403), 403);
+        }
+
+        $estimatedTime = (float)$trip->time->estimated_time ?? 0;
+        $estimatedDistance = (float)$trip->estimated_distance ?? 0;
+        $avgKmPerMinute = $estimatedTime > 0 ? ($estimatedDistance / $estimatedTime) * 1.5 : 0;
+
+        if (!$this->tripRequestService->canDriverAcceptRegularTrip(user: $user, trip: $trip, estimatedDistance: $estimatedDistance, avgKmPerMinute: $avgKmPerMinute)) {
+            $scheduledAt = Carbon::parse($user->getDriverAcceptedScheduledTrip()->scheduled_at);
+            return response()->json(responseFormatter(constant: [
+                'response_code' => 'trip_cannot_be_accepted_403',
+                'message' => translate(key: 'You have a scheduled trip in :timeDifference minutes', replace: ['timeDifference' => $scheduledAt->diffInMinutes(now())], locale: $user?->current_language_key),
+            ]), 403);
+        }
+
+        if (!$this->tripRequestService->canDriverAcceptScheduledTrip(user: $user, trip: $trip, estimatedDistance: $estimatedDistance, avgKmPerMinute: $avgKmPerMinute)) {
+            $scheduledAt = Carbon::parse($trip->scheduled_at);
+            return response()->json(responseFormatter(constant: [
+                'response_code' => 'trip_cannot_be_accepted_403',
+                'message' => now()->lt($scheduledAt) ? translate(key: 'You will not be able to reach the pickup location in :timeDifference minutes', replace: ['timeDifference' => $scheduledAt->diffInMinutes(now())], locale: $user?->current_language_key) : translate('Your current trip has not ended yet'),
+            ]), 403);
+        }
+
+        $this->fareBiddingService->create(data: [
+            'trip_request_id' => $request['trip_request_id'],
+            'driver_id' => $user->id,
+            'customer_id' => $trip->customer_id,
+            'bid_fare' => $request['bid_fare']
+        ]);
+
+        $push = getNotification('received_new_bid');
         sendDeviceNotification(
             fcm_token: $trip->customer->fcm_token,
-            title: translate($push['title']),
-            description: translate(textVariableDataFormat(value: $push['description'])),
+            title: translate(key: $push['title'], locale: $trip->customer->current_language_key),
+            description: textVariableDataFormat(value: $push['description'], tripId: $trip->id, approximateAmount: getCurrencyFormat($request['bid_fare']), locale: $trip->customer->current_language_key),
             status: $push['status'],
             ride_request_id: $trip->id,
             type: $trip->type,
@@ -853,69 +966,14 @@ class TripRequestController extends Controller
             user_id: $trip->customer->id
         );
 
-        return response()->json(responseFormatter(DEFAULT_UPDATE_200));
+        return response()->json(responseFormatter(constant: BIDDING_ACTION_200));
     }
 
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function arrivalTime(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'trip_request_id' => 'required'
-        ]);
-
-        if ($validator->fails()) {
-
-            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
-        }
-        $time = TripRequestTime::query()
-            ->where('trip_request_id', $request->trip_request_id)
-            ->first();
-
-        if (!$time) {
-
-            return response()->json(responseFormatter(TRIP_REQUEST_404), 403);
-        }
-        $time->driver_arrives_at = now();
-        $time->save();
-
-        return response()->json(responseFormatter(constant: DEFAULT_UPDATE_200));
-    }
-
-    public function coordinateArrival(Request $request)
+    public function storeScreenshot(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'trip_request_id' => 'required',
-            'is_reached' => 'required|in:coordinate_1,coordinate_2,destination',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
-        }
-
-        $trip = TripRequestCoordinate::query()->firstWhere('trip_request_id', $request->trip_request_id);
-
-        if ($request->is_reached == 'coordinate_1') {
-            $trip->is_reached_1 = true;
-        }
-        if ($request->is_reached == 'coordinate_2') {
-            $trip->is_reached_2 = true;
-        }
-        if ($request->is_reached == 'destination') {
-            $trip->is_reached_destination = true;
-        }
-        $trip->save();
-
-        return response()->json(responseFormatter(DEFAULT_UPDATE_200));
-
-    }
-
-    public function ignoreTripNotification(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'trip_request_id' => 'required',
+            'file' => 'required|mimes:jpg,png,webp'
         ]);
 
         if ($validator->fails()) {
@@ -923,325 +981,45 @@ class TripRequestController extends Controller
             return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
         }
 
-        $this->tempNotification->ignoreNotification([
-            'trip_request_id' => $request->trip_request_id,
-            'user_id' => auth()->id()
-        ]);
+        $this->tripRequestService->storeScreenshot($request->all());
 
         return response()->json(responseFormatter(DEFAULT_200));
     }
 
-
-    #returnedParcel
-    public function returnedParcel(Request $request): JsonResponse
+    public function updateToOutForPickup($tripId): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'trip_request_id' => 'required',
-            'otp' => 'required|min:4|max:4',
-        ]);
-
-        if ($validator->fails()) {
-
-            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
-        }
-        $trip = $this->trip->getBy(column: 'id', value: $request->trip_request_id, attributes: ['relations' => 'driver', 'driver.driverDetails', 'driver.lastLocations', 'time', 'coordinate', 'fee', 'parcelRefund']);
+        $trip = $this->tripRequestService->findOneBy(criteria: ['id' => $tripId, 'type' => RIDE_REQUEST, 'current_status' => ACCEPTED, 'ride_request_type' => SCHEDULED]);
         if (!$trip) {
             return response()->json(responseFormatter(constant: TRIP_REQUEST_404), 403);
         }
-        if ($trip->driver_id != auth('api')->id()) {
-            return response()->json(responseFormatter(DEFAULT_404), 403);
-        }
-        if ($trip->current_status == RETURNED) {
-            return response()->json(responseFormatter(TRIP_STATUS_RETURNED_403), 403);
-        }
-        if ($trip->otp !== $request['otp']) {
-
-            return response()->json(responseFormatter(OTP_MISMATCH_404), 403);
-        }
-        DB::beginTransaction();
-        if ($trip?->fee?->cancelled_by == CUSTOMER && $trip?->parcel?->payer == 'sender' && $trip->due_amount > 0) {
-            $this->cashReturnFeeTransaction($trip);
-        }
-        if ($trip?->fee?->cancelled_by == CUSTOMER && $trip?->parcel?->payer == 'receiver' && $trip->due_amount > 0) {
-            $this->cashTransaction($trip, true);
-            $this->cashReturnFeeTransaction($trip);
-        }
-        if ($trip?->fee?->cancelled_by == CUSTOMER) {
-            $trip->payment_status = PAID;
-        }
-        $trip->due_amount = 0;
-        $trip->current_status = RETURNED;
-        $trip->save();
-        $trip->tripStatus()->update([
-            RETURNED => now()
-        ]);
-        DB::commit();
-        $this->returnTimeExceedFeeTransaction($trip);
-        //set driver availability_status as on_trip
-        $driverDetails = $this->driverDetails->getBy(column: 'user_id', value: $trip->driver_id);
-        --$driverDetails->parcel_count;
-        $driverDetails->save();
-        $push = getNotification('parcel_returned');
-        sendDeviceNotification(fcm_token: $trip->customer->fcm_token,
-            title: translate($push['title']),
-            description: translate(textVariableDataFormat(value: $push['description'])),
-            status: $push['status'],
-            ride_request_id: $request->trip_request_id,
-            type: $trip->type,
-            action: $push['action'],
-            user_id: $trip->customer->id
-        );
-
-        return response()->json(responseFormatter(DEFAULT_UPDATE_200, TripRequestResource::make($trip)));
-    }
-
-    public function resendOtp(Request $request): JsonResponse
-    {
-        $validator = Validator::make($request->all(), [
-            'trip_request_id' => 'required',
-        ]);
-
-        if ($validator->fails()) {
-
-            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
-        }
-        $trip = $this->trip->getBy(column: 'id', value: $request->trip_request_id, attributes: ['relations' => 'driver.lastLocations', 'time', 'coordinate', 'fee', 'parcelRefund']);
-        if (!$trip) {
-            return response()->json(responseFormatter(constant: TRIP_REQUEST_404), 403);
-        }
-
-        $push = getNotification('parcel_returning_otp');
-        sendDeviceNotification(fcm_token: $trip->customer->fcm_token,
-            title: translate($push['title']),
-            description: translate(textVariableDataFormat(value: $push['description'], otp: $trip->otp)),
-            status: $push['status'],
-            ride_request_id: $request->trip_request_id,
-            type: $trip->type,
-            action: $push['action'],
-            user_id: $trip->customer->id
-        );
-
-        return response()->json(responseFormatter(DEFAULT_UPDATE_200, TripRequestResource::make($trip)));
-    }
-
-
-    /**
-     * @param $trip_request_id
-     * @param $status
-     * @return mixed
-     */
-    private function rideOverview($trip_request_id, $status): mixed
-    {
-        return $this->trip->getBy(column: 'id', value: $trip_request_id, attributes: [
-            'relations' => ['customer', 'vehicleCategory', 'tripStatus', 'time', 'coordinate', 'fee', 'parcel', 'parcelUserInfo', 'parcelRefund'],
-            'fare_biddings' => auth()->id(),
-            'column_name' => 'current_status',
-            'column_value' => $status,
-            'withAvgRelation' => 'customerReceivedReviews',
-            'withAvgColumn' => 'rating'
-        ]);
-    }
-
-    /**
-     * @param $trip_request_id
-     * @return mixed
-     */
-    private function rideDetailsFormation($trip_request_id): mixed
-    {
-        return $this->trip->getBy(column: 'id', value: $trip_request_id, attributes: [
-            'relations' => ['customer', 'vehicleCategory', 'tripStatus', 'time', 'coordinate', 'fee', 'parcel', 'parcelUserInfo', 'parcelRefund'],
-            'withAvgRelation' => 'customerReceivedReviews',
-            'withAvgColumn' => 'rating'
-        ]);
-
-    }
-
-    private function getIncompleteRide()
-    {
-        $trip = $this->trip->getBy(column: 'driver_id', value: auth()->guard('api')->id(), attributes: [
-            'relations' => ['tripStatus', 'customer', 'driver', 'time', 'coordinate', 'time', 'fee', 'parcelRefund'],
-            'withAvgRelation' => 'customerReceivedReviews',
-            'withAvgColumn' => 'rating', 'column_name' => 'type', 'column_value' => 'ride_request'
-        ]);
-
-        if (!$trip || $trip->fee->cancelled_by == 'driver' ||
-            (!$trip->driver_id && $trip->current_status == 'cancelled') ||
-            ($trip->driver_id && $trip->payment_status == PAID)) {
-            return null;
-        }
-        return $trip;
-    }
-
-    private function getIncompleteRideCustomer($id): mixed
-    {
-        $trip = $this->trip->getBy(column: 'customer_id', value: $id, attributes: [
-            'relations' => ['fee']
-        ]);
-
-        if (!$trip || $trip->type != 'ride_request' ||
-            $trip->fee->cancelled_by == 'driver' ||
-            (!$trip->driver_id && $trip->current_status == 'cancelled') ||
-            ($trip->driver_id && $trip->payment_status == PAID)) {
-
-            return null;
-        }
-        return $trip;
-    }
-
-
-    /**
-     * @param Request $request
-     * @return array|JsonResponse
-     */
-    public function tripOverView(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'filter' => ['required', Rule::in([TODAY, THIS_WEEK, LAST_WEEK])],
-        ]);
-        if ($validator->fails()) {
-            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
-        }
-        if ($request->filter == THIS_WEEK) {
-            $start = now()->startOfWeek();
-            $end = now()->endOfWeek();
-            $day = ['Mon', 'Tues', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        }
-        if ($request->filter == LAST_WEEK) {
-            $start = Carbon::now()->subWeek()->startOfWeek();
-            $end = Carbon::now()->subWeek()->endOfWeek();
-            $day = ['Mon', 'Tues', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        }
-        if ($request->filter == TODAY) {
-            $start = Carbon::today()->startOfDay();
-            $end = Carbon::today()->endOfDay();
-            $day = [
-                '6:00 am',
-                '10:00 am',
-                '2:00 pm',
-                '6:00 pm',
-                '10:00 pm',
-                '2:00 am',
-            ];
-        }
-        $trips = $this->trip->get(limit: 9999999999, offset: 1, attributes: [
-            'from' => $start,
-            'to' => $end,
-            'column' => 'driver_id',
-            'value' => auth()->id()
-        ]);
-        if ($request->filter == TODAY) {
-            $incomeStat = [];
-            $startTime = strtotime('6:00 AM');
-
-            for ($i = 0; $i < 6; $i++) {
-                $incomeStat[$day[$i]] = $trips
-                    ->whereBetween('created_at', [
-                        date('Y-m-d', strtotime(TODAY)) . ' ' . date('H:i:s', $startTime),
-                        date('Y-m-d', strtotime(TODAY)) . ' ' . date('H:i:s', strtotime('+4 hours', $startTime))
-                    ])
-                    ->sum('paid_fare');
-                $startTime = strtotime('+4 hours', $startTime);
-            }
-        } else {
-            $period = CarbonPeriod::create($start, $end);
-            $trips = $this->trip->get(limit: 9999999999, offset: 1, attributes: [
-                'from' => $start,
-                'to' => $end,
-                'column' => 'driver_id',
-                'value' => auth()->id()
-            ]);
-            $incomeStat = [];
-            foreach ($period as $key => $p) {
-                $incomeStat[$day[$key]] = $trips
-                    ->whereBetween('created_at', [$p->copy()->startOfDay(), $p->copy()->endOfDay()])
-                    ->sum('paid_fare');
-            }
-        }
-        $reviewCriteria = [
-            'received_by' => auth()->id(),
-        ];
-        $whereBetweenCriteria = [
-            'created_at' => [$start, $end],
-        ];
-        $totalReviews = $this->reviewService->getBy(criteria: $reviewCriteria, whereBetweenCriteria: $whereBetweenCriteria, orderBy: ['created_at' => 'desc']);
-        $totalReviews = $totalReviews->count();
-
-        $totalTrips = $trips->count();
-        if ($totalTrips == 0) {
-            $fallback = 1;
-        } else {
-            $fallback = $totalTrips;
-        }
-        $successTrips = $trips->where('current_status', 'completed')->count();
-        $cancelTrips = $trips->where('current_status', 'cancelled')->count();
-        $totalEarn = $trips->sum('paid_fare');
-
-        return [
-            'success_rate' => ($successTrips / $fallback) * 100,
-            'total_trips' => $totalTrips,
-            'total_earn' => $totalEarn,
-            'total_cancel' => $cancelTrips,
-            'total_reviews' => $totalReviews,
-            'income_stat' => $incomeStat
-        ];
-    }
-
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function pendingParcelList(Request $request): JsonResponse
-    {
-        $validator = Validator::make($request->all(), [
-            'limit' => 'required|numeric',
-            'offset' => 'required|numeric',
-        ]);
-
-        if ($validator->fails()) {
-
-            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
+        $driverOngoingTrip = $this->tripRequestService->findOneBy(criteria: ['driver_id' => auth('api')->id(), 'type' => RIDE_REQUEST, 'current_status' => ONGOING]);
+        if ($driverOngoingTrip) {
+            return response()->json(responseFormatter(constant: TRIP_STATUS_ONGOING_403), 403);
         }
         $attributes = [
-            'limit' => $request->limit,
-            'offset' => $request->offset,
-            'column' => 'driver_id',
-            'value' => auth()->id(),
-            'whereNotNull' => 'driver_id',
+            'current_status' => 'out_for_pickup',
         ];
-
-        $trips = $this->trip->pendingParcelList($attributes, 'driver');
-
-        $trips = TripRequestResource::collection($trips);
-
-        return response()->json(responseFormatter(constant: DEFAULT_200, content: $trips, limit: $request->limit, offset: $request->offset));
-    }
-
-
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function unpaidParcelRequest(Request $request): JsonResponse
-    {
-        $validator = Validator::make($request->all(), [
-            'limit' => 'required|numeric',
-            'offset' => 'required|numeric',
+        DB::beginTransaction();
+        $this->tripRequestService->update(id: $tripId, data: $attributes);
+        $trip->tripStatus()->update([
+            'out_for_pickup' => now()
         ]);
-
-        if ($validator->fails()) {
-
-            return response()->json(responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)), 403);
+        DB::commit();
+        if ($trip->customer->fcm_token) {
+            $push = getNotification('driver_on_the_way_to_pickup_location');
+            sendDeviceNotification(
+                fcm_token: $trip->customer->fcm_token,
+                title: translate(key: $push['title'], locale: $trip?->customer?->current_language_key),
+                description: textVariableDataFormat(value: $push['description'], tripId: $trip->ref_id, vehicleCategory: $trip->driver->vehicle->category->name, pickUpLocation: $trip->coordinate->pickup_address, locale: $trip?->customer?->current_language_key),
+                status: $push['status'],
+                ride_request_id: $tripId,
+                type: $trip['type'],
+                notification_type: $trip->type == RIDE_REQUEST ? 'trip' : 'parcel',
+                action: $push['action'],
+                user_id: $trip->customer->id
+            );
         }
 
-        $trips = $this->trip->unpaidParcelRequest([
-            'limit' => $request->limit,
-            'offset' => $request->offset,
-            'column' => 'driver_id',
-            'value' => auth()->id(),
-        ]);
-        $trips = TripRequestResource::collection($trips);
-
-        return response()->json(responseFormatter(constant: DEFAULT_200, content: $trips, limit: $request->limit, offset: $request->offset));
+        return response()->json(responseFormatter(constant: DEFAULT_UPDATE_200));
     }
-
 }

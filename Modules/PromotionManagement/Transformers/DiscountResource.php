@@ -22,7 +22,7 @@ class DiscountResource extends JsonResource
             "title" => $this->title,
             "short_description" => $this->short_description,
             "terms_conditions" => $this->terms_conditions,
-            "image" => asset('storage/app/public/promotion/discount/'.$this->image),
+            "image" => dynamicStorage('storage/app/public/promotion/discount/'.$this->image),
             "discount_amount" =>$this->discount_amount ,
             "zone_discount" =>$this->zone_discount ,
             "customer_level_discount" =>$this->customer_level_discount ,

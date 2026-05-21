@@ -6,9 +6,9 @@ use App\Repository\EloquentRepositoryInterface;
 use App\Service\BaseService;
 use Illuminate\Database\Eloquent\Model;
 use Modules\PromotionManagement\Repository\BannerSetupRepositoryInterface;
-use Modules\PromotionManagement\Service\Interface\BannerSetupServiceInterface;
+use Modules\PromotionManagement\Service\Interfaces\BannerSetupServiceInterface;
 
-class BannerSetupService extends BaseService implements Interface\BannerSetupServiceInterface
+class BannerSetupService extends BaseService implements Interfaces\BannerSetupServiceInterface
 {
     protected $bannerSetupRepository;
     public function __construct(BannerSetupRepositoryInterface $baseRepository)
@@ -32,7 +32,7 @@ class BannerSetupService extends BaseService implements Interface\BannerSetupSer
             'banner_group'=>$data['banner_group'] ?? null,
             'start_date'=>$data['start_date'] ?? null,
             'end_date'=>$data['end_date'] ?? null,
-            'image'=>fileUploader('promotion/banner/', 'png', $data['banner_image']),
+            'image'=>fileUploader('promotion/banner/', APPLICATION_IMAGE_FORMAT, $data['banner_image']),
         ];
         return parent::create($storeData);
     }
@@ -52,7 +52,7 @@ class BannerSetupService extends BaseService implements Interface\BannerSetupSer
         ];
         if (array_key_exists('banner_image', $data)) {
             $updateData = array_merge($updateData,[
-                'image'=>fileUploader('promotion/banner/', 'png', $data['banner_image'], $model->image),
+                'image'=>fileUploader('promotion/banner/', APPLICATION_IMAGE_FORMAT, $data['banner_image'], $model->image),
             ]);
         }
         return parent::update($id, $updateData);

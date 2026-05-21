@@ -19,7 +19,14 @@ class BusinessPageStoreOrUpdateRequest extends FormRequest
             'name' => 'nullable',
             'short_description' => 'required|max:900',
             'long_description' => 'required',
-            'image' => 'sometimes|mimes:png,webp',
+            'image' => 'sometimes|mimes:' . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS) . '|max:' . convertBytesToKiloBytes(maxUploadSize('image')),
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'image.max' => translate(key: 'The Page Banner must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')])
         ];
     }
 
@@ -31,5 +38,10 @@ class BusinessPageStoreOrUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

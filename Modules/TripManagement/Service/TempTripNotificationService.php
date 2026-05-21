@@ -5,7 +5,7 @@ namespace Modules\TripManagement\Service;
 
 use App\Service\BaseService;
 use Modules\TripManagement\Repository\TempTripNotificationRepositoryInterface;
-use Modules\TripManagement\Service\Interface\TempTripNotificationServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TempTripNotificationServiceInterface;
 
 class TempTripNotificationService extends BaseService implements TempTripNotificationServiceInterface
 {

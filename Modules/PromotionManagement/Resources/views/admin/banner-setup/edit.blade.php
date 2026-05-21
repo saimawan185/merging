@@ -1,4 +1,4 @@
-@section('title', 'Banner Setup')
+div@section('title', 'Banner Setup')
 
 @extends('adminmodule::layouts.master')
 
@@ -22,14 +22,14 @@
                         @csrf
                         @method('PUT')
 
-                        <div class="row">
+                        <div class="row g-4 align-items-end">
                             <div class="col-md-6">
                                 <div class="mb-4">
                                     <label for="banner_title" class="mb-2">{{ translate('banner_title') }} <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="banner_title" name="banner_title"
-                                           value="{{ $banner->name }}" placeholder="Ex: 50% Off" required>
+                                           value="{{ $banner->name }}" placeholder="Ex: 50% Off" required tabindex="1">
                                 </div>
-                                <div class="mb-4">
+                                <div class="">
                                     <label for="sort_description"
                                            class="mb-2">{{ translate('short_description') }} <span class="text-danger">*</span></label>
 
@@ -37,16 +37,9 @@
                                         <textarea name="short_desc" id="sort_description" placeholder="Type Here..."
                                                   class="form-control character-count-field" cols="30"
                                                   rows="6" maxlength="800" data-max-character="800"
-                                                  required>{{ $banner->description }}</textarea>
+                                                  required tabindex="2">{{ $banner->description }}</textarea>
                                         <span>{{translate('0/800')}}</span>
                                     </div>
-                                </div>
-                                <div class="mb-4">
-                                    <label for="redirect_link"
-                                           class="mb-2">{{ translate('redirect_link') }} <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="redirect_link" name="redirect_link"
-                                           value="{{ $banner->redirect_link }}" placeholder="Ex: www.google.com"
-                                           required>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -55,28 +48,13 @@
                                         <h5 class="text-capitalize">{{ translate('banner_image') }} <span class="text-danger">*</span>
                                         </h5>
                                     </div>
-                                    {{-- <div class="d-flex">
-                                        <div class="upload-file">
-                                            <input type="file" class="upload-file__input" name="banner_image">
-                                            <span class="edit-btn">
-                                                <i class="bi bi-pencil-square text-primary"></i>
-                                            </span>
-                                            <div class="upload-file__img upload-file__img_banner">
-                                                <img src="{{ onErrorImage(
-                                                    $banner?->image,
-                                                    asset('storage/app/public/promotion/banner') . '/' . $banner?->image,
-                                                    asset('public/assets/admin-module/img/media/banner-upload-file.png'),
-                                                    'promotion/banner/',
-                                                ) }}"
-                                                     alt="">
-                                            </div>
-                                        </div>
-                                    </div> --}}
-
+                                    @php
+                                        $maxSize = readableUploadMaxFileSize('image');
+                                    @endphp
                                     <div class="d-flex justify-content-center">
-                                        <div class="upload-file auto profile-image-upload-file">
+                                        <div class="upload-file cmn_focus rounded-10 auto profile-image-upload-file">
                                             <input type="file" name="banner_image" class="upload-file__input"
-                                                   accept=".jpg, .jpeg, .png, .webp">
+                                                   accept="{{ IMAGE_ACCEPTED_EXTENSIONS }}" tabindex="4" data-max-upload-size="{{ $maxSize }}">
                                                 <span class="edit-btn">
                                                     <i class="bi bi-pencil-square text-primary"></i>
                                                 </span>
@@ -86,8 +64,8 @@
                                                     loading="lazy" alt=""
                                                     src="{{ onErrorImage(
                                                     $banner?->image,
-                                                    asset('storage/app/public/promotion/banner') . '/' . $banner?->image,
-                                                    asset('public/assets/admin-module/img/media/banner-upload-file.png'),
+                                                    dynamicStorage('storage/app/public/promotion/banner') . '/' . $banner?->image,
+                                                    dynamicAsset('public/assets/admin-module/img/media/banner-upload-file.png'),
                                                     'promotion/banner/',
                                                 ) }}"
                                                 >
@@ -96,13 +74,24 @@
                                     </div>
 
                                     <p class="opacity-75 mx-auto max-w220">
-                                        {{ translate('File Format - .jpg, .jpeg, .png, .webp. Image Size - Maximum Size 5 MB. Image Ratio - 3:1') }}
+                                        {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}, Image Ratio - {ratio}', replace: ['format' => IMAGE_ACCEPTED_EXTENSIONS, 'imageSize' => $maxSize, 'ratio' => '3:1']) }}
                                     </p>
                                 </div>
-                                <div class="mb-4 text-capitalize">
+                            </div>
+                            <div class="col-lg-6 order-1 order-lg-2">
+                                <div class="">
+                                    <label for="redirect_link"
+                                    class="mb-2">{{ translate('redirect_link') }} <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="redirect_link" name="redirect_link"
+                                    value="{{ $banner->redirect_link }}" placeholder="Ex: www.google.com"
+                                    required tabindex="3">
+                                </div>
+                            </div>
+                            <div class="col lg-6 order-2 order-lg-1">
+                                <div class="text-capitalize">
                                     <label for="time_period" class="mb-2">{{ translate('time_period') }} <span class="text-danger">*</span></label>
-                                    <select name="time_period" class="js-select" id="time_period"
-                                            aria-label="{{ translate('time_period') }}">
+                                    <select name="time_period" class="js-select cmn_focus" id="time_period"
+                                            aria-label="{{ translate('time_period') }}" tabindex="5">
                                         <option disabled selected>{{ translate('select_time_period') }}</option>
                                         <option
                                             value="{{ALL_TIME}}" {{ $banner->time_period == ALL_TIME ? 'selected' : '' }}>
@@ -112,34 +101,33 @@
                                     </select>
                                 </div>
 
-                                <div
-                                    class="date-pick {{ $banner->start_date && $banner->end_date != null ? 'd-block' : 'd-none' }}">
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <div class="mb-4">
-                                                <label for="start_date"
-                                                       class="mb-2">{{ translate('start_date') }}</label>
-                                                <input type="date" name="start_date" id="start_date"
-                                                       min="{{date('Y-m-d',strtotime(now()))}}"
-                                                       value="{{ $banner->start_date }}" class="form-control">
-                                            </div>
+                            </div>
+                            <div class="col-lg-6 order-3 date-pick {{ $banner->start_date && $banner->end_date != null ? 'd-block' : 'd-none' }}">
+                                <div class="d-flex gap-4 flex-column flex-sm-row w-100">
+                                    <div class="flex-grow-1">
+                                        <div class="">
+                                            <label for="start_date"
+                                                   class="mb-2">{{ translate('start_date') }}</label>
+                                            <input type="date" name="start_date" id="start_date"
+                                                   min="{{date('Y-m-d',strtotime(now()))}}"
+                                                   value="{{ $banner->start_date }}" class="form-control" tabindex="6">
                                         </div>
-                                        <div class="col-sm-6">
-                                            <div class="mb-4">
-                                                <label for="end_date"
-                                                       class="mb-2">{{ translate('end_date') }}</label>
-                                                <input type="date" name="end_date" id="end_date"
-                                                       min="{{date('Y-m-d',strtotime(now()))}}"
-                                                       value="{{ $banner->end_date }}" class="form-control">
-                                            </div>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="">
+                                            <label for="end_date"
+                                                   class="mb-2">{{ translate('end_date') }}</label>
+                                            <input type="date" name="end_date" id="end_date"
+                                                   min="{{date('Y-m-d',strtotime(now()))}}"
+                                                   value="{{ $banner->end_date }}" class="form-control" tabindex="7">
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-12">
+                            <div class="col-lg-6 order-4 ms-lg-auto">
                                 <div class="d-flex justify-content-end gap-3">
-                                    <button class="btn btn-primary text-uppercase"
-                                            type="submit">{{ translate('submit') }}</button>
+                                    <button class="btn btn-primary cmn_focus text-uppercase"
+                                            type="submit" tabindex="8">{{ translate('submit') }}</button>
                                 </div>
                             </div>
                         </div>
@@ -152,7 +140,7 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/promotion-management/banner-setup/edit.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/promotion-management/banner-setup/edit.js') }}"></script>
     <script>
         "use strict";
         $('#banner_form').submit(function (e) {

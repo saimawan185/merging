@@ -34,6 +34,9 @@ class AnotherDriverTripAcceptedEvent implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
+
+
+
         return [
             new PrivateChannel("another-driver-trip-accepted.{$this->tripRequest->id}.{$this->user->id}"),
         ];

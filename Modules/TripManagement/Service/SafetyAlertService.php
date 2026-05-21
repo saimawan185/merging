@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Http;
 use Modules\TripManagement\Repository\SafetyAlertRepositoryInterface;
-use Modules\TripManagement\Service\Interface\TripRequestServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestServiceInterface;
 
-class SafetyAlertService extends BaseService implements Interface\SafetyAlertServiceInterface
+class SafetyAlertService extends BaseService implements Interfaces\SafetyAlertServiceInterface
 {
     protected $tripRequestService;
 
@@ -20,7 +20,7 @@ class SafetyAlertService extends BaseService implements Interface\SafetyAlertSer
         $this->tripRequestService = $tripRequestService;
     }
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $searchData = [];
         if (array_key_exists('search', $criteria) && $criteria['search'] != '') {
@@ -75,7 +75,7 @@ class SafetyAlertService extends BaseService implements Interface\SafetyAlertSer
     }
 
 
-    public function export(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): \Illuminate\Support\Collection
+    public function export(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): \Illuminate\Support\Collection
     {
 
         $exportData = $this->index(criteria: $criteria, relations: $relations, whereHasRelations: $whereHasRelations, orderBy: ['created_at' => 'desc'], limit: $limit, offset: $offset);

@@ -49,8 +49,8 @@
 
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{translate('close')}}</button>
-        <button type="submit" class="btn btn-primary">{{translate('update')}}</button>
+        <button type="button" class="btn btn-secondary cmn_reset" data-bs-dismiss="modal">{{translate('close')}}</button>
+        <button type="submit" class="btn btn-primary cmn_focus">{{translate('update')}}</button>
     </div>
 </form>
 

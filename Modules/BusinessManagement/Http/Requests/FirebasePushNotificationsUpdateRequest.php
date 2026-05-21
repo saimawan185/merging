@@ -5,10 +5,13 @@ namespace Modules\BusinessManagement\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Modules\BusinessManagement\Rules\FirebasePushNotificationsPlaceholders;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Contracts\Validation\Validator;
 
 
 class FirebasePushNotificationsUpdateRequest extends FormRequest
 {
+    protected $stopOnFirstFailure = true;
     public function rules(): array
     {
 
@@ -18,7 +21,7 @@ class FirebasePushNotificationsUpdateRequest extends FormRequest
                 $notificationKey = explode('.', $attribute)[1];
                 $status = $this->input('notification.' . $notificationKey . '.status');
                 if ($status !== null && empty($value)) {
-                    $fail('The value for ' . translate($notificationKey) . ' is required when status is active.');
+                    $fail( translate('The value for {notificationKey} is required when status is active', replace: ['notificationKey' => str_replace('_', ' ', $notificationKey)]));
                 }
             },'max:191'],
             'notification.chatting_new_message.value' => [
@@ -89,12 +92,32 @@ class FirebasePushNotificationsUpdateRequest extends FormRequest
                 'max:191',
                 new FirebasePushNotificationsPlaceholders(['parcelId','approximateAmount']),
             ],
-
+            'notification.driver_parcel_canceled.value' => [
+                'max:191',
+                new FirebasePushNotificationsPlaceholders(['dueTime']),
+            ]
         ];
     }
 
     public function authorize(): bool
     {
         return Auth::check();
+    }
+
+    protected function failedValidation(Validator $validator)
+    {
+        if (array_key_exists('notificationKey', $validator->errors()->getMessages()))
+        {
+            $messageArray = $validator->errors()->getMessages();
+
+            throw new HttpResponseException(response()->json(['errors' => [['error_code' => $messageArray['notificationKey'][0], 'message' => translate('The value of {notificationKey} must contain the placeHolders: ', replace: ['notificationKey' => $messageArray['notificationKey'][0]]) . $messageArray['placeHolders'][0]]]]));
+        }
+
+        $errors = [];
+        foreach ($validator->errors()->getMessages() as $index => $error) {
+            $errors[] = ['error_code' => $index, 'message' => $error[0]];
+        }
+
+        throw new HttpResponseException(response()->json(['errors' => $errors]));
     }
 }

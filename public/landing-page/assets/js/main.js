@@ -68,46 +68,84 @@
             $(".navbar-bottom-wrapper").toggleClass("rounded-0");
         });
 
-        /* Testimonial Slider */
-        var testimonial = $(".testimonial-slider")
+        // --- Testimonial Slider ---
+        const $testimonial = $(".testimonial-slider");
+
+        const totalItems = $testimonial.find(".testimonial__item").length;
+        // const startIndex = totalItems >= 3 ? 1 : 0;
+        const startIndex = 0;
+
+        $testimonial
             .on("initialized.owl.carousel changed.owl.carousel", function (e) {
-                if (!e.namespace) {
-                    return;
-                }
-                var carousel = e.relatedTarget;
-                $(".slider-counter").text(
-                    carousel.relative(carousel.current()) +
-                        1 +
-                        " / " +
-                        carousel.items().length
-                );
+                if (!e.namespace) return;
+
+                const carousel = e.relatedTarget;
+                const current = carousel.relative(carousel.current()) + 1;
+                const total = carousel.items().length;
+
+                $(".slider-counter").text(current + " / " + total);
+                $(".slider-bottom").toggleClass("d-none", total <= 1);
             })
             .owlCarousel({
                 items: 1,
-                loop: true,
                 margin: 0,
+                loop: false,
                 nav: false,
-                mouseDrag: true,
-                touchDrag: true,
+
                 center: true,
-                autoplay: true,
-                speed: 1000,
-                navSpeed: 1000,
-                autoplaySpeed: 1000,
-                smartSpeed: 1000,
-                fluidSpeed: 1000,
+                startPosition: startIndex,
+
+                mouseDrag: totalItems > 1,
+                touchDrag: totalItems > 1,
+                autoplay: totalItems > 1,
+                smartSpeed: 600,
+
                 responsive: {
                     768: {
                         items: 3,
-                    },
-                },
+                        margin: -100,
+                    }
+                }
             });
-        $(".testimonial-owl-prev").on("click", function () {
-            testimonial.trigger("prev.owl.carousel");
+
+        $(".testimonial-owl-prev").on("click", () => $testimonial.trigger("prev.owl.carousel"));
+        $(".testimonial-owl-next").on("click", () => $testimonial.trigger("next.owl.carousel"));
+
+        /* Our Solution Slider */
+        let ourSolution = $(".ourSolution-slider").owlCarousel({
+            items: 1,
+            loop: false,
+            margin: 20,
+            nav: false,
+
+            mouseDrag: true,
+            touchDrag: true,
+            pullDrag: true,
+            freeDrag: false,
+
+            autoplay: false,
+            smartSpeed: 450,
+            navSpeed: 450,
+
+            responsive: {
+                768: {
+                    items: 2,
+                    autoplay: true,
+                },
+                1200: {
+                    items: 3,
+                    autoplay: true,
+                }
+            }
         });
-        $(".testimonial-owl-next").on("click", function () {
-            testimonial.trigger("next.owl.carousel");
+
+        $(".ourSolution-owl-prev").on("click", function () {
+            ourSolution.trigger("prev.owl.carousel");
         });
+        $(".ourSolution-owl-next").on("click", function () {
+            ourSolution.trigger("next.owl.carousel");
+        });
+
     });
 })(jQuery);
 
@@ -146,9 +184,9 @@ images.forEach(function (img) {
                 svg.setAttribute(
                     "viewBox",
                     "0 0 " +
-                        svg.getAttribute("height") +
-                        " " +
-                        svg.getAttribute("width")
+                    svg.getAttribute("height") +
+                    " " +
+                    svg.getAttribute("width")
                 );
             }
 

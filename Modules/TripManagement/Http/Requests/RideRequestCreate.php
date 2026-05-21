@@ -2,7 +2,9 @@
 
 namespace Modules\TripManagement\Http\Requests;
 
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
 class RideRequestCreate extends FormRequest
@@ -25,12 +27,12 @@ class RideRequestCreate extends FormRequest
             // Trip and Fare Information
             'estimated_distance' => 'required_if:trip_request_id,null',
             'estimated_time' => 'required_if:trip_request_id,null',
-            'estimated_fare' => 'required_if:trip_request_id,null|numeric',
+            'estimated_fare' => 'required_if:trip_request_id,null|numeric|max:99999999',
             'bid' => 'required|bool',
             'actual_fare' => ['nullable',
                 Rule::requiredIf(function () {
                     return $this->bid;
-                }), 'numeric'],
+                }), 'numeric', 'max:99999999'],
 
             // Return and Cancellation Fees
             'return_fee' => [
@@ -55,6 +57,9 @@ class RideRequestCreate extends FormRequest
             // Other Fields
             'note' => 'sometimes',
             'type' => 'required|in:parcel,ride_request',
+            'ride_request_type' => [Rule::requiredIf($this->input('type') === RIDE_REQUEST), 'nullable', Rule::in(['regular', 'scheduled'])],
+            'scheduled_at' => 'required_if:ride_request_type,scheduled',
+            'pickup_note' => 'nullable|string|max:100',
 
             // Sender and Receiver Information (required only for parcel type)
             'sender_name' => 'required_if:type,parcel',
@@ -92,5 +97,15 @@ class RideRequestCreate extends FormRequest
     public function authorize()
     {
         return true;
+    }
+
+    protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(
+            response()->json(
+                responseFormatter(constant: DEFAULT_400, errors: errorProcessor($validator)),
+                403
+            )
+        );
     }
 }

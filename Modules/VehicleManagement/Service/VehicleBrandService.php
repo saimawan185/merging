@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\VehicleManagement\Repository\VehicleBrandRepositoryInterface;
-use Modules\VehicleManagement\Service\Interface\VehicleBrandServiceInterface;
+use Modules\VehicleManagement\Service\Interfaces\VehicleBrandServiceInterface;
 
 class VehicleBrandService extends BaseService implements VehicleBrandServiceInterface
 {
@@ -24,7 +24,7 @@ class VehicleBrandService extends BaseService implements VehicleBrandServiceInte
         $storeData = [
             'name' => $data['brand_name'],
             'description' => $data['short_desc'],
-            'image' => fileUploader('vehicle/brand/', 'png', $data['brand_logo']),
+            'image' => fileUploader('vehicle/brand/', APPLICATION_IMAGE_FORMAT, $data['brand_logo']),
         ];
         return $this->vehicleBrandRepository->create($storeData);
     }
@@ -38,13 +38,13 @@ class VehicleBrandService extends BaseService implements VehicleBrandServiceInte
         ];
         if (array_key_exists('brand_logo', $data)) {
             $updateData = array_merge($updateData, [
-                'image' => fileUploader('vehicle/brand/', 'png', $data['brand_logo'], $model?->image)
+                'image' => fileUploader('vehicle/brand/', APPLICATION_IMAGE_FORMAT, $data['brand_logo'], $model?->image)
             ]);
         }
         return $this->vehicleBrandRepository->update($id, $updateData);
     }
 
-    public function export(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function export(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
         return $this->index(criteria: $criteria, relations: $relations, orderBy: $orderBy)->map(function ($item) {
             return [

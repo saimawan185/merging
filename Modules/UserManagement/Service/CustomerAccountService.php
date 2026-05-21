@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use Modules\TransactionManagement\Repository\TransactionRepositoryInterface;
 use Modules\UserManagement\Repository\UserAccountRepositoryInterface;
 
-class CustomerAccountService extends BaseService implements Interface\CustomerAccountServiceInterface
+class CustomerAccountService extends BaseService implements Interfaces\CustomerAccountServiceInterface
 {
     protected $userAccountRepository;
     protected $transactionRepository;
@@ -22,22 +22,6 @@ class CustomerAccountService extends BaseService implements Interface\CustomerAc
         parent::__construct($userAccountRepository);
         $this->userAccountRepository = $userAccountRepository;
         $this->transactionRepository = $transactionRepository;
-    }
-
-    public function createWalletTransaction($customer,array $data): ?Model
-    {
-        $transactionData = [
-            'id' => Str::uuid(),
-            'balance' => $customer->wallet_balance,
-            'attribute' => 'fund_by_admin',
-            'account' => 'wallet_balance',
-            'credit' => $data['amount'],
-            'user_id' => $customer->user_id,
-            'reference' => $data['reference'],
-            'created_at' => Carbon::now(),
-            'updated_at' => Carbon::now(),
-        ];
-        return $this->transactionRepository->create($transactionData);
     }
 
     public function export(Collection $data): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
@@ -52,6 +36,7 @@ class CustomerAccountService extends BaseService implements Interface\CustomerAc
                 'Debit' => getCurrencyFormat($item['debit']),
                 'Credit' => getCurrencyFormat($item['credit']),
                 'Balance' => getCurrencyFormat($item['balance']),
+                'Added Bonus' => getCurrencyFormat($item['added_bonus'])
             ];
         });
     }

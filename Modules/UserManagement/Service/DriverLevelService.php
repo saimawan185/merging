@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\UserManagement\Repository\UserLevelRepositoryInterface;
-use Modules\UserManagement\Service\Interface\DriverLevelServiceInterface;
+use Modules\UserManagement\Service\Interfaces\DriverLevelServiceInterface;
 
 class DriverLevelService extends BaseService implements DriverLevelServiceInterface
 {
@@ -19,7 +19,7 @@ class DriverLevelService extends BaseService implements DriverLevelServiceInterf
         $this->driverLevelRepository = $driverLevelRepository;
     }
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $data = [];
         if (array_key_exists('status', $criteria) && $criteria['status'] !== 'all') {
@@ -57,7 +57,7 @@ class DriverLevelService extends BaseService implements DriverLevelServiceInterf
             'targeted_cancel_point' => $data['targeted_cancel_point'] ?? 0,
             'targeted_review' => $data['targeted_review'] ?? 0,
             'targeted_review_point' => $data['targeted_review_point'] ?? 0,
-            'image' => fileUploader('driver/level/', 'png', $data['image']),
+            'image' => fileUploader('driver/level/', APPLICATION_IMAGE_FORMAT, $data['image']),
             'user_type' => DRIVER,
         ];
         if ($data['reward_type'] !== 'no_rewards') {
@@ -121,7 +121,7 @@ class DriverLevelService extends BaseService implements DriverLevelServiceInterf
         }
         if (array_key_exists('image', $data)) {
             $updateData = array_merge($updateData, [
-                'image' => fileUploader('driver/level/', 'png', $data['image'], $model?->image)
+                'image' => fileUploader('driver/level/', APPLICATION_IMAGE_FORMAT, $data['image'], $model?->image)
             ]);
         }
         if ($data['reward_type'] != 'no_rewards') {
@@ -149,7 +149,7 @@ class DriverLevelService extends BaseService implements DriverLevelServiceInterf
         return $this->driverLevelRepository->getStatistics(criteria: $criteria, whereBetweenCriteria: $whereBetweenCriteria, relations: ['users.driverTrips', 'users.driverTripsStatus'], orderBy: ['sequence' => 'asc'], withCountQuery: ['users' => []]);
     }
 
-    public function trashedData(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator
+    public function trashedData(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator
     {
         $searchData = [];
         if (array_key_exists('search', $criteria) && $criteria['search'] != '') {
@@ -160,7 +160,7 @@ class DriverLevelService extends BaseService implements DriverLevelServiceInterf
         return $this->driverLevelRepository->getBy(criteria: $data, searchCriteria: $searchData, relations: $relations, orderBy: $orderBy, limit: $limit, offset: $offset, onlyTrashed: true);
     }
 
-    public function export(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function export(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
         return $this->index(criteria: $criteria, orderBy: $orderBy)->map(function ($item) {
             $totalTrip = 0;

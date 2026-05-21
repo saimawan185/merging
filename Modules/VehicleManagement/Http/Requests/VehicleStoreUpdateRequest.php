@@ -20,9 +20,9 @@ class VehicleStoreUpdateRequest extends FormRequest
             'brand_id' => 'required',
             'model_id' => 'required',
             'category_id' => 'required',
-            'licence_plate_number' => 'required',
+            'licence_plate_number' => 'required|unique:vehicles,licence_plate_number,' . $id,
             'licence_expire_date' => 'required|date',
-            'vin_number' => 'nullable',
+            'vin_number' => 'nullable|unique:vehicles,vin_number,' . $id,
             'transmission' => 'nullable',
             'parcel_weight_capacity' => 'nullable',
             'fuel_type' => 'required',
@@ -30,12 +30,20 @@ class VehicleStoreUpdateRequest extends FormRequest
             'driver_id' => 'required|unique:vehicles,driver_id,' . $id,
             'existing_documents' => 'nullable|array',
             'deleted_documents' => 'nullable|array',
-            'other_documents' => 'array',
-            'other_documents.*' => [
-                Rule::requiredIf(empty($id)),
-                'mimes:xls,xlsx,pdf,png,jpeg,cvc,csv,jpg,webp',
-                'max:10000'],
+            'other_documents' => 'sometimes|array',
+            'other_documents.*' => 'mimes:'
+                . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS)
+                . ','
+                . str_replace(['.', ' '], '', FILE_ACCEPTED_EXTENSIONS)
+                . '|max:' . convertBytesToKiloBytes(maxUploadSize('file')),
             'type' => 'nullable'
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'other_documents.*.max' => translate(key: 'Each Document must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('file')]),
         ];
     }
 
@@ -47,5 +55,10 @@ class VehicleStoreUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

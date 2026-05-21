@@ -23,7 +23,7 @@ class ParcelCategoryStoreOrUpdateRequest extends FormRequest
                 Rule::requiredIf(empty($id)),
                 'image',
                 'mimes:png',
-                'max:5000']
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))],
         ];
     }
 
@@ -35,5 +35,17 @@ class ParcelCategoryStoreOrUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    public function messages()
+    {
+        return [
+            'category_icon.max' => translate(key: 'The Parcel Category Icon must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')])
+        ];
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

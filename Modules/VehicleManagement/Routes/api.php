@@ -1,12 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\VehicleManagement\Http\Controllers\Api\New\Driver\VehicleBrandController;
-use Modules\VehicleManagement\Http\Controllers\Api\New\Driver\VehicleCategoryController;
-use Modules\VehicleManagement\Http\Controllers\Api\New\Customer\VehicleCategoryController as CustomerVehicleCategoryController;
-use Modules\VehicleManagement\Http\Controllers\Api\New\Driver\VehicleController;
-use Modules\VehicleManagement\Http\Controllers\Api\New\Driver\VehicleModelController;
-
+use Modules\VehicleManagement\Http\Controllers\Api\Customer\VehicleCategoryController as CustomerVehicleCategoryController;
+use Modules\VehicleManagement\Http\Controllers\Api\Driver\VehicleBrandController;
+use Modules\VehicleManagement\Http\Controllers\Api\Driver\VehicleCategoryController;
+use Modules\VehicleManagement\Http\Controllers\Api\Driver\VehicleController;
+use Modules\VehicleManagement\Http\Controllers\Api\Driver\VehicleModelController;
 
 
 Route::group(['prefix' => 'customer'], function () {

@@ -6,10 +6,10 @@ use App\Service\BaseService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Modules\PromotionManagement\Repository\CouponSetupRepositoryInterface;
-use Modules\PromotionManagement\Service\Interface\CouponSetupServiceInterface;
+use Modules\PromotionManagement\Service\Interfaces\CouponSetupServiceInterface;
 use Modules\TripManagement\Repository\TripRequestRepositoryInterface;
 
-class CouponSetupService extends BaseService implements Interface\CouponSetupServiceInterface
+class CouponSetupService extends BaseService implements CouponSetupServiceInterface
 {
     protected $tripRequestRepository;
     protected $couponSetupRepository;
@@ -101,21 +101,25 @@ class CouponSetupService extends BaseService implements Interface\CouponSetupSer
         ];
         if (in_array(ALL, $data['zone_coupon_type'], true)) {
             $updateData = array_merge($updateData, ['zone_coupon_type' => ALL]);
+            $model?->zones()->detach();
         }else {
             $updateData = array_merge($updateData, ['zone_coupon_type' => CUSTOM]);
         }
         if (in_array(ALL, $data['customer_level_coupon_type'], true)) {
             $updateData = array_merge($updateData, ['customer_level_coupon_type' => ALL]);
+            $model?->customerLevels()->detach();
         }else {
             $updateData = array_merge($updateData, ['customer_level_coupon_type' => CUSTOM]);
         }
         if (in_array(ALL, $data['customer_coupon_type'], true)) {
             $updateData = array_merge($updateData, ['customer_coupon_type' => ALL]);
+            $model?->customers()->detach();
         }else {
             $updateData = array_merge($updateData, ['customer_coupon_type' => CUSTOM]);
         }
         if (in_array(ALL, $data['category_coupon_type'], true)) {
             $updateData = array_merge($updateData, ['category_coupon_type' => [ALL]]);
+            $model?->vehicleCategories()->detach();
             $categoryCoupon = null;
         }
         if (in_array(PARCEL, $data['category_coupon_type'], true) && count($data['category_coupon_type']) === 1) {

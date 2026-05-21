@@ -4,7 +4,7 @@ namespace Modules\BusinessManagement\Service;
 
 use App\Service\BaseService;
 use Modules\BusinessManagement\Repository\SafetyPrecautionRepositoryInterface;
-use Modules\BusinessManagement\Service\Interface\SafetyPrecautionServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\SafetyPrecautionServiceInterface;
 
 class SafetyPrecautionService extends BaseService implements SafetyPrecautionServiceInterface
 {

@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\ChattingManagement\Http\Controllers\Api\New\ChattingController;
+use Modules\ChattingManagement\Http\Controllers\Api\ChattingController;
 
 
 Route::group(['prefix' => 'customer'], function () {

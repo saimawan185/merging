@@ -1,8 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\TransactionManagement\Http\Controllers\Web\New\Admin\Report\ReportController;
-use Modules\TransactionManagement\Http\Controllers\Web\New\Admin\Transaction\TransactionController;
+use Modules\TransactionManagement\Http\Controllers\Web\Admin\Report\ReportController;
+use Modules\TransactionManagement\Http\Controllers\Web\Admin\Transaction\TransactionController;
 
 /*
 |--------------------------------------------------------------------------

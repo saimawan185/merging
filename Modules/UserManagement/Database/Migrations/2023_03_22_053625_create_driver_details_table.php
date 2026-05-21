@@ -26,7 +26,6 @@ class CreateDriverDetailsTable extends Migration
             $table->time('start_driving')->nullable();
             $table->double('on_driving_time', 23, 2)->default(0);
             $table->double('idle_time', 23, 2)->default(0);
-            $table->json('additional_info')->nullable();
             $table->timestamps();
         });
     }

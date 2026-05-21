@@ -14,7 +14,9 @@
                   enctype="multipart/form-data">
                 @csrf
                 @method('put')
-
+                @php
+                    $maxSize = readableUploadMaxFileSize('image');
+                @endphp
                 <div class="card mt-3">
                     <div class="card-header">
                         <h5 class="text-uppercase mb-2">{{ translate('employee_information') }}</h5>
@@ -38,27 +40,27 @@
                                                    class="mb-2 text-capitalize">{{ translate('first_name') }}</label>
                                             <input type="text" value="{{ $employee?->first_name }}" name="first_name"
                                                    id="f_name" class="form-control"
-                                                   placeholder="{{ translate('Ex: Maximilian') }}" required>
+                                                   placeholder="{{ translate('Ex: Maximilian') }}" required tabindex="1">
                                         </div>
                                         <div class="mb-4">
                                             <label for="l_name" class="mb-2">{{ translate('last_name') }}</label>
                                             <input type="text" value="{{ $employee?->last_name }}" name="last_name"
                                                    id="l_name" class="form-control"
-                                                   placeholder="{{ translate('Ex: Schwarzmüller') }}" required>
+                                                   placeholder="{{ translate('Ex: Schwarzmüller') }}" required tabindex="2">
                                         </div>
                                         <div class="mb-4 d-flex flex-column">
                                             <label for="phone_number" class="mb-2">{{ translate('phone') }}</label>
                                             <input type="tel" pattern="[0-9]{1,14}" value="{{ $employee->phone }}"
                                                    id="phone_number" class="form-control w-100 text-dir-start"
-                                                   placeholder="{{ translate('Ex: xxxxx xxxxxx') }}" required>
-                                            <input type="hidden" id="phone_number-hidden-element" name="phone">
+                                                   placeholder="{{ translate('Ex: xxxxx xxxxxx') }}" required tabindex="3">
+                                            <input type="hidden" id="phone_number-hidden-element" name="phone" tabindex="3">
                                         </div>
                                         <div>
                                             <label for="address" class="mb-2">{{ translate('address') }}</label>
                                             <input type="text" name="address" id="address" class="form-control"
                                                    value="{{ $employeeAddress->address ?? '' }}"
                                                    placeholder="{{ translate('Ex: Dhaka') }}"
-                                                   required>
+                                                   required tabindex="4">
                                         </div>
                                     </div>
                                     <div class="col-lg-6">
@@ -66,9 +68,9 @@
                                             <h5 class="text-center text-capitalize">{{ translate('employee_image') }}</h5>
 
                                             <div class="d-flex justify-content-center">
-                                                <div class="upload-file auto">
+                                                <div class="upload-file auto cmn_focus rounded-10">
                                                     <input type="file" name="profile_image" class="upload-file__input"
-                                                           accept=".jpg, .jpeg, .png, .webp">
+                                                           accept="{{ IMAGE_ACCEPTED_EXTENSIONS }}" tabindex="5" data-max-upload-size="{{ $maxSize }}">
                                                         <span class="edit-btn">
                                                             <i class="bi bi-pencil-square text-primary"></i>
                                                         </span>
@@ -79,8 +81,8 @@
                                                              loading="lazy"
                                                              src="{{ onErrorImage(
                                                         $employee?->profile_image,
-                                                        asset('storage/app/public/employee/profile') . '/' . $employee?->profile_image,
-                                                        asset('public/assets/admin-module/img/avatar/avatar.png'),
+                                                        dynamicStorage('storage/app/public/employee/profile') . '/' . $employee?->profile_image,
+                                                        dynamicAsset('public/assets/admin-module/img/avatar/avatar.png'),
                                                         'employee/profile/',
                                                     ) }}"
                                                      alt="">
@@ -88,7 +90,7 @@
                                         </div>
                                     </div>
                                     <p class="opacity-75 mx-auto max-w220">
-                                        {{ translate('JPG, JPEG, PNG, WEBP. Less Than 1MB') }}
+                                        {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => IMAGE_ACCEPTED_EXTENSIONS, 'imageSize' => $maxSize]) }}
                                     </p>
                                 </div>
                             </div>
@@ -108,8 +110,8 @@
                                             <div class="mb-4">
                                                 <label for="identity_type"
                                                        class="mb-2">{{ translate('identity_type') }}</label>
-                                                <select name="identification_type" class="js-select text-capitalize"
-                                                        id="identity_type">
+                                                <select name="identification_type" class="js-select cmn_focus text-capitalize"
+                                                        id="identity_type" tabindex="6">
                                                     <option value="passport"
                                                         {{ $employee->identification_type == 'passport' ? 'selected' : '' }}>
                                                         {{ translate('passport') }}</option>
@@ -128,17 +130,22 @@
                                                        class="mb-2">{{ translate('identity_number') }}</label>
                                                 <input type="text" value="{{ $employee->identification_number }}"
                                                        name="identification_number" id="identity_card_num" class="form-control"
-                                                       placeholder="{{ translate('Ex: 3032') }}" required>
+                                                       placeholder="{{ translate('Ex: 3032') }}" required tabindex="7">
                                             </div>
                                         </div>
                                         <div class="col-12">
                                             <div class="d-flex flex-column justify-content-around gap-3">
-                                                <h5 class="text-capitalize">{{ translate('identity_card_image') }}</h5>
+                                                <div>
+                                                    <h5 class="">{{ translate('identity_card_image') }}</h5>
+                                                    <p class="opacity-75 mb-0">
+                                                        {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => IMAGE_ACCEPTED_EXTENSIONS, 'imageSize' => $maxSize]) }}
+                                                    </p>
+                                                </div>
                                                 <div class="d-flex gap-3 flex-wrap">
                                                     <div class="upload-file d-flex custom" id="multi_image_picker">
                                                         @foreach ($employee->identification_image as $index => $img)
                                                             <div
-                                                                class="upload-file__img upload-file__img_banner spartan_item_wrapper mb-20"
+                                                                class="upload-file__img cmn_focus upload-file__img_banner spartan_item_wrapper mb-20"
                                                                 data-spartanindexrow="{{ $index + 100 }}">
                                                                 <div class="file_upload">
                                                                     <!-- Close button -->
@@ -151,8 +158,8 @@
                                                                     <img alt="{{ $img }}"
                                                                         src="{{ onErrorImage(
                                                                                 $img,
-                                                                                asset('storage/app/public/employee/identity') . '/' . $img,
-                                                                                asset('public/assets/admin-module/img/media/banner-upload-file.png'),
+                                                                                dynamicStorage('storage/app/public/employee/identity') . '/' . $img,
+                                                                                dynamicAsset('public/assets/admin-module/img/media/banner-upload-file.png'),
                                                                                 'employee/identity/',
                                                                             )  }}"
                                                                         class="existing_image img_"
@@ -162,9 +169,9 @@
                                                                     <input class="form-control spartan_image_input d-none"
                                                                            accept="image/*"
                                                                            data-spartanindexinput="{{ $index + 100 }}"
-                                                                           name="identity_images[]" type="file">
+                                                                           name="identity_images[]" type="file" tabindex="8">
                                                                     <input type="hidden" name="existing_identity_images[]"
-                                                                           value="{{ $img }}">
+                                                                           value="{{ $img }}" tabindex="8">
                                                                 </div>
                                                             </div>
                                                         @endforeach
@@ -178,6 +185,8 @@
                                 </div>
 
                             </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="card mt-3">
@@ -190,7 +199,7 @@
 
                         <div class="bg-fafafa p-4 rounded">
                             <label for="employee-role" class="mb-2">{{ translate('employee_role') }}</label>
-                            <select name="role_id" id="employee-role" class="form-control js-select" required>
+                            <select name="role_id" id="employee-role" class="form-control js-select cmn_focus" required tabindex="9">
                                 <option value="" selected disabled>{{ translate('--Select_Employee_Role--') }}
                                 </option>
                                 @forelse($roles as $employee_role)
@@ -218,14 +227,14 @@
                                     <label for="p_email" class="mb-2">{{ translate('email') }}</label>
                                     <input type="email" value="{{ $employee->email }}" name="email" id="p_email"
                                            class="form-control" placeholder="{{ translate('Ex: company@company.com') }}"
-                                           required>
+                                           required tabindex="10">
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-4 input-group_tooltip">
                                     <label for="password" class="mb-2">{{ translate('password') }}</label>
                                     <input type="password" name="password" id="password" class="form-control"
-                                           placeholder="{{ translate('Ex: ********') }}">
+                                           placeholder="{{ translate('Ex: ********') }}" tabindex="11">
                                     <i id="password-eye" class="mt-3 bi bi-eye-slash-fill text-primary tooltip-icon"
                                        data-bs-toggle="tooltip" data-bs-title=""></i>
                                 </div>
@@ -235,7 +244,7 @@
                                     <label for="confirm_password"
                                            class="mb-2">{{ translate('confirm_password') }}</label>
                                     <input type="password" name="confirm_password" id="confirm_password"
-                                           class="form-control" placeholder="{{ translate('Ex: ********') }}">
+                                           class="form-control" placeholder="{{ translate('Ex: ********') }}" tabindex="12">
                                     <i id="conf-password-eye"
                                        class="mt-3 bi bi-eye-slash-fill text-primary tooltip-icon"
                                        data-bs-toggle="tooltip" data-bs-title=""></i>
@@ -245,7 +254,7 @@
                     </div>
                 </div>
                 <div class="d-flex justify-content-end gap-3 mt-3">
-                    <button class="btn btn-primary" type="submit">{{ translate('save') }}</button>
+                    <button class="btn btn-primary cmn_focus" type="submit" tabindex="13">{{ translate('save') }}</button>
                 </div>
             </form>
         </div>
@@ -256,11 +265,11 @@
 @endsection
 
 @push('script')
-    <link href="{{ asset('public/assets/admin-module/css/intlTelInput.min.css') }}" rel="stylesheet"/>
-    <script src="{{ asset('public/assets/admin-module/js/intlTelInput.min.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/spartan-multi-image-picker.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/password.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/upload-files-edit.js') }}"></script>
+    <link href="{{ dynamicAsset('public/assets/admin-module/css/intlTelInput.min.css') }}" rel="stylesheet"/>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/intlTelInput.min.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/spartan-multi-image-picker.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/password.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/upload-files-edit.js') }}"></script>
 
     <script>
         "use strict";

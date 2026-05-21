@@ -5,7 +5,7 @@ namespace Modules\TripManagement\Service;
 
 use App\Service\BaseService;
 use Modules\TripManagement\Repository\RejectedDriverRequestRepositoryInterface;
-use Modules\TripManagement\Service\Interface\RejectedDriverRequestServiceInterface;
+use Modules\TripManagement\Service\Interfaces\RejectedDriverRequestServiceInterface;
 
 class RejectedDriverRequestService extends BaseService implements RejectedDriverRequestServiceInterface
 {

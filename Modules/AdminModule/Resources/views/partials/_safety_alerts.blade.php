@@ -1,7 +1,7 @@
-<a href="{{ $route }}" class="count-btn show-safety-alert-user-details" data-user-id="{{ $safetyAlertUserId }}">
+<a href="{{ $route }}" class="count-btn d-block show-safety-alert-user-details" data-user-id="{{ $safetyAlertUserId }}">
     <div class="bg-primary d-flex px-1 circle-24 max-content header-guard-hover position-relative" style="--size: 20px">
         @if($safetyAlerts->count() != 0)
-            <span class="fw-semibold fs-12 text-white">{{ $safetyAlerts->count() . translate(' Safety Alert Arrived') }}</span>
+            <span class="fw-semibold fs-12 text-white ">{{ $safetyAlerts->count() . translate(' Safety Alert Arrived') }}</span>
         @endif
 
         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none">

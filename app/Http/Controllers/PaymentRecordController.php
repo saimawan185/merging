@@ -8,16 +8,16 @@ use Modules\Gateways\Library\Payer;
 use Modules\Gateways\Library\Payment as PaymentInfo;
 use Modules\Gateways\Library\Receiver;
 use Modules\Gateways\Traits\Payment;
-use Modules\TripManagement\Interfaces\TripRequestInterfaces;
+use Modules\TripManagement\Service\Interfaces\TripRequestServiceInterface;
 
 class PaymentRecordController extends Controller
 {
     use Payment;
+    protected $tripRequestService;
 
-    public function __construct(
-        private TripRequestInterfaces $trip
-    )
+    public function __construct( TripRequestServiceInterface $tripRequestService )
     {
+        $this->tripRequestService = $tripRequestService;
     }
 
     public function index(Request $request)
@@ -32,9 +32,7 @@ class PaymentRecordController extends Controller
             return response()->json(errorProcessor($validator), 400);
         }
 
-        $trip = $this->trip->getBy(column: 'id', value: $request->trip_request_id, attributes: [
-            'relations' => ['customer', 'driver']
-        ]);
+        $trip = $this->tripRequestService->findOne(id: $request->trip_request_id,relations: ['customer', 'driver']);
         if (!$trip) {
             return response()->json(['message' => 'trip id not valid'], 403);
         }
@@ -46,6 +44,14 @@ class PaymentRecordController extends Controller
             phone: $customer->phone,
             address: '');
 
+        $businessLogo = dynamicStorage('storage/app/public/business') . '/' . businessConfig('header_logo')?->value ?? '';
+        $businessName = businessConfig('business_name')?->value;
+
+        $additionalData = [
+            'business_name' => $businessName,
+            'business_logo' => $businessLogo
+        ];
+
         //hook is look for a autoloaded function to perform action after payment
         $paymentInfo = new PaymentInfo(
             hook: 'tripRequestUpdate',
@@ -54,7 +60,7 @@ class PaymentRecordController extends Controller
             paymentPlatform: 'mono',
             payerId: $customer->id,
             receiverId: '100',
-            additionalData: [],
+            additionalData: $additionalData,
             paymentAmount: $trip->paid_fare,
             externalRedirectLink: null,
             attribute: 'order',
@@ -80,6 +86,11 @@ class PaymentRecordController extends Controller
     public function cancel()
     {
         return response()->json(['message' => 'Payment canceled'], 405);
+    }
+
+    public function gatewayInactive()
+    {
+        return response()->json(['message' => 'Gateway inactive'], 405);
     }
 
 }

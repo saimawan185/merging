@@ -64,7 +64,7 @@
                             <div class="d-flex justify-content-end gap-10 flex-wrap mt-3">
                                 <button type="{{ env('APP_MODE') != 'demo' ? 'submit' : 'button' }}"
                                         onclick="{{ env('APP_MODE') != 'demo' ? '' : 'call_demo()' }}"
-                                        class="btn btn-primary">{{ translate('clear') }}</button>
+                                        class="btn btn-primary cmn_focus">{{ translate('clear') }}</button>
                             </div>
                         </form>
                     </div>
@@ -76,7 +76,7 @@
 
 @push('script')
     <script
-        src="{{ asset('public/assets/admin-module/js/business-management/system-settings/clean-database.js') }}"></script>
+        src="{{ dynamicAsset('public/assets/admin-module/js/business-management/system-settings/clean-database.js') }}"></script>
 
     <script>
         "use strict";

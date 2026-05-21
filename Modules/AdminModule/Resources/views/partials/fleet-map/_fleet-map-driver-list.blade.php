@@ -1,11 +1,11 @@
 @forelse($drivers as $driver)
     @php
-        $trip = $driver?->driverTrips()?->whereIn('current_status',[ACCEPTED,ONGOING])->where('type', RIDE_REQUEST)->first()
+        $trip = $driver?->driverTrips()?->whereIn('current_status',[ACCEPTED, OUT_FOR_PICKUP, ONGOING])->where('type', RIDE_REQUEST)->first()
     @endphp
     <li class="user-details">
         <label class="form-check" data-id="{{$driver->id}}">
             <img class="form-check-img svg"
-                 src="{{$trip ? asset('/public/assets/admin-module/img/maps/paper-plane.svg') :asset('/public/assets/admin-module/img/maps/idle.svg') }}"
+                 src="{{$trip ? dynamicAsset('public/assets/admin-module/img/maps/paper-plane.svg') :dynamicAsset('public/assets/admin-module/img/maps/idle.svg') }}"
                  alt="">
             <div class="form-check-label">
                 <div class="d-flex gap-2 align-items-center mb-2">
@@ -15,7 +15,7 @@
                     </h5>
                     @if($trip?->driverSafetyAlertPending)
                         <div class="flex-shrink-0 position-relative hover-like-tooltip">
-                            <img class="svg" src="{{asset('/public/assets/admin-module/img/svg/shield-red.svg')}}"
+                            <img class="svg" src="{{dynamicAsset('public/assets/admin-module/img/svg/shield-red.svg')}}"
                                  alt="">
                             <div class="like-tooltip">
                                 @if($trip?->driverSafetyAlertPending?->reason || $trip?->driverSafetyAlertPending?->comment)
@@ -57,7 +57,7 @@
 @empty
     <div class="d-flex justify-content-center align-items-center" style="height: 30vh">
         <div class="d-flex flex-column align-items-center gap-20">
-            <img width="38" src="{{ asset('/public/assets/admin-module/img/svg/driver-man.svg') }}" alt="">
+            <img width="38" src="{{ dynamicAsset('public/assets/admin-module/img/svg/driver-man.svg') }}" alt="">
             <p class="fs-12">{{ translate('no driver found') }}</p>
         </div>
     </div>

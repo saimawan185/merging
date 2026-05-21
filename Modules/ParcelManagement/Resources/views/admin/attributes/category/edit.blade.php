@@ -15,7 +15,9 @@
                         enctype="multipart/form-data" method="POST">
                         @csrf
                         @method('PUT')
-
+                        @php
+                            $maxSize = readableUploadMaxFileSize('image');
+                        @endphp
                         <div class="card">
                             <div class="card-body">
                                 <h5 class="text-primary text-uppercase mb-4">{{ translate('edit_parcel_category') }}
@@ -28,7 +30,7 @@
                                                 class="mb-2">{{ translate('category_name') }}</label>
                                             <input type="text" id="category_name" name="category_name"
                                                 class="form-control" value="{{ $category->name }}"
-                                                placeholder="Ex: Category name">
+                                                placeholder="Ex: Category name" tabindex="1">
                                         </div>
                                         <div class="mb-4">
                                             <label for="short_desc"
@@ -37,7 +39,7 @@
                                                     <textarea required id="short_desc" rows="5" name="short_desc"
                                                               class="form-control character-count-field" maxlength="800"
                                                               data-max-character="800"
-                                                              placeholder="Ex: Description">{{ $category->description }}</textarea>
+                                                              placeholder="Ex: Description" tabindex="2">{{ $category->description }}</textarea>
                                                 <span>{{translate('0/800')}}</span>
                                             </div>
                                         </div>
@@ -48,9 +50,9 @@
                                             </h5>
 
                                             <div class="d-flex justify-content-center">
-                                                <div class="upload-file auto profile-image-upload-file">
+                                                <div class="upload-file border-light-mode auto profile-image-upload-file cmn_focus rounded-10">
                                                     <input type="file" name="category_icon" class="upload-file__input"
-                                                            accept=".png">
+                                                            accept=".png" tabindex="3" data-max-upload-size="{{ $maxSize }}">
                                                         <span class="edit-btn">
                                                             <i class="bi bi-pencil-square text-primary"></i>
                                                         </span>
@@ -59,8 +61,8 @@
                                                         <img class="upload-file__img__img h-100 d-block"
                                                             src="{{ onErrorImage(
                                                                 $category?->image,
-                                                                asset('storage/app/public/parcel/category') . '/' . $category?->image,
-                                                                asset('public/assets/admin-module/img/media/upload-file.png'),
+                                                                dynamicStorage('storage/app/public/parcel/category') . '/' . $category?->image,
+                                                                dynamicAsset('public/assets/admin-module/img/media/upload-file.png'),
                                                                 'parcel/category/',
                                                             ) }}"
                                                              loading="lazy" alt="">
@@ -69,13 +71,14 @@
                                             </div>
 
                                             <p class="opacity-75 mx-auto text-center max-w220">
-                                                {{ translate('File Format - png | Image Size - Maximum Size 5 MB.') }}</p>
+                                                {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => '.png', 'imageSize' => $maxSize]) }}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="d-flex justify-content-end gap-3">
-                                    <button type="submit" class="btn btn-primary">{{ translate('update') }}</button>
+                                    <button type="submit" class="btn btn-primary cmn_focus" tabindex="4">{{ translate('update') }}</button>
                                 </div>
                             </div>
                         </div>

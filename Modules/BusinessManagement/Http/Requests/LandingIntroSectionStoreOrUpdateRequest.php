@@ -16,18 +16,20 @@ class LandingIntroSectionStoreOrUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'type' => ['required', Rule::in(INTRO_SECTION, INTRO_SECTION_IMAGE)],
-            'title' => Rule::requiredIf(function () {
-                return $this->input('type') === INTRO_SECTION;
-            }),
-            'sub_title' => Rule::requiredIf(function () {
-                return $this->input('type') === INTRO_SECTION;
-            }),
+            'key_name' => 'required|string|in:' . INTRO_CONTENTS,
+            'title' => 'required|string|max:101',
+            'sub_title' => 'required|string|max:256',
             'background_image' => [
                 'image',
-                'mimes:jpg,png,jpeg,webp',
-                'max:5200'
-            ]
+                'mimes:' . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS),
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))],
+            ];
+    }
+
+    public function messages()
+    {
+        return [
+            'background_image.max' => translate(key: 'The Background Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')])
         ];
     }
 
@@ -39,5 +41,10 @@ class LandingIntroSectionStoreOrUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

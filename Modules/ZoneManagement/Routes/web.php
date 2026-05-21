@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\ZoneManagement\Http\Controllers\Web\New\Admin\ZoneController;
+use Modules\ZoneManagement\Http\Controllers\Web\Admin\ZoneController;
 
 //New Route Mamun
 Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], function () {

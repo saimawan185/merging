@@ -16,13 +16,9 @@ class LandingOurSolutionsIntroUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required', Rule::in(OUR_SOLUTIONS_SECTION)],
-            'title' => Rule::requiredIf(function () {
-                return $this->input('type') === OUR_SOLUTIONS_SECTION;
-            }),
-            'sub_title' => Rule::requiredIf(function () {
-                return $this->input('type') === OUR_SOLUTIONS_SECTION;
-            }),
+            'key_name' => 'required|string|in:' . INTRO_CONTENTS,
+            'title' => 'required|string|max:101',
+            'sub_title' => 'required|string|max:201',
         ];
     }
 

@@ -25,6 +25,7 @@ Broadcast::channel('ride-request.{id}', function ($user, $id) {
 Broadcast::channel('message', NewMessageChannel::class);
 #for customer app
 Broadcast::channel('customer-ride-chat.{id}', \App\Broadcasting\CustomerRideChatChannel::class);
+Broadcast::channel('customer-pending-trips-cancelled.{tripId}.{userId}', \App\Broadcasting\CustomerPendingTripsCancelledChannel::class);
 Broadcast::channel('ride-chat.{id}', \App\Broadcasting\RideChatChannel::class);
 Broadcast::channel('driver-trip-accepted.{id}', \App\Broadcasting\DriverTripAcceptedChannel::class);
 Broadcast::channel('driver-trip-started.{id}', \App\Broadcasting\DriverTripStartedChannel::class);
@@ -42,7 +43,7 @@ Broadcast::channel('customer-coupon-applied.{id}', \App\Broadcasting\CustomerCou
 Broadcast::channel('customer-coupon-removed.{id}', \App\Broadcasting\CustomerCouponRemovedChannel::class);
 Broadcast::channel('customer-trip-request.{id}', \App\Broadcasting\CustomerTripRequestChannel::class);
 Broadcast::channel('customer-trip-payment-successful.{id}', \App\Broadcasting\CustomerTripPaymentSuccessfulChannel::class);
-
+Broadcast::channel('driver-pending-trips-cancelled.{tripId}.{userId}', \App\Broadcasting\DriverPendingTripsCancelledChannel::class);
 Broadcast::channel('store-driver-last-location', function ($user) {
     info("data");
     return true;

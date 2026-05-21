@@ -151,7 +151,7 @@
                                                placeholder="{{translate('search_here_by_Coupon_Title')}}">
                                     </div>
                                     <button type="submit"
-                                            class="btn btn-primary">{{ translate('search') }}</button>
+                                            class="btn btn-primary cmn_focus">{{ translate('search') }}</button>
                                 </form>
 
 
@@ -196,7 +196,7 @@
 
                                     @can('promotion_add')
                                         <a href="{{route('admin.promotion.coupon-setup.create')}}" type="button"
-                                           class="btn btn-primary text-capitalize">
+                                           class="btn btn-primary text-capitalize cmn_focus">
                                             <i class="bi bi-plus fs-16"></i> {{ translate('add_coupon') }}
                                         </a>
                                     @endcan
@@ -388,7 +388,7 @@
                                         <tr>
                                             <td colspan="14">
                                                 <div class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
-                                                    <img src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
+                                                    <img src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
                                                          alt="" width="100">
                                                     <p class="text-center">{{translate('no_data_available')}}</p>
                                                 </div>
@@ -413,7 +413,7 @@
 
 @push('script')
     <!-- Apex Chart -->
-    <script src="{{asset('public/assets/admin-module/plugins/apex/apexcharts.min.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/plugins/apex/apexcharts.min.js')}}"></script>
     <script>
         "use strict";
 

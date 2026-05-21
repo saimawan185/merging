@@ -17,8 +17,22 @@ const LANDING_PAGES_SETTINGS = "landing_pages_settings";
 const SERVER_KEY = "server_key";
 
 const INTRO_SECTION = "intro_section";
+const INTRO_CONTENTS = "intro_contents";
+const FOOTER_CONTENTS = "footer_contents";
+const FOOTER = "footer";
 const INTRO_SECTION_IMAGE = "intro_section_image";
 const OUR_SOLUTIONS_SECTION = "our_solutions";
+const OUR_SERVICES = "our_services";
+const GALLERY = "gallery";
+const CUSTOMER_APP_DOWNLOAD = "customer_app_download";
+const NEWSLETTER = "newsletter";
+const BUTTON_CONTENTS = "button_contents";
+const DRIVER_APP_CONTENTS = "driver_app_contents";
+const CUSTOMER_APP_CONTENTS = "customer_app_contents";
+const PRIORITY_SETUP = "priority_setup";
+const CATEGORY_SORTING = "category_sorting";
+const BLOG_SORTING = "blog_sorting";
+const SOLUTIONS = 'solutions';
 const OUR_SOLUTIONS_DATA = "our_solutions_data";
 const BUSINESS_STATISTICS = "business_statistics";
 const EARN_MONEY = "earn_money";
@@ -51,3 +65,10 @@ const DRIVER_APP_VERSION_CONTROL_FOR_IOS = "driver_app_version_control_for_ios";
 const CHATTING_SETTINGS = "chatting_settings";
 
 const SAFETY_FEATURE_SETTINGS = "safety_feature_settings";
+
+const SCHEDULE_TRIP_SETTINGS = "schedule_trip_settings";
+const BLOG_PAGE = "blog_page";
+const APP_DOWNLOAD_SETUP = "app_download_setup";
+const LOGIN_SETTINGS = "login_settings";
+
+const DEEP_LINKING_SETTINGS = "deep_linking_settings";

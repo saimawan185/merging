@@ -68,13 +68,15 @@
                                                         <input type="text" class="form-control"
                                                                name="{{$key}}"
                                                                placeholder="{{ucfirst(str_replace('_',' ',$key))}} *"
-                                                               value="{{env('APP_MODE')=='demo'?'':$value}}">
+                                                               value="{{env('APP_MODE') == 'demo' ? '------' : $value ??''}}"
+                                                            {{ env('APP_MODE') == 'demo' ? 'disabled' : '' }}
+                                                        >
                                                     </div>
                                                 @endif
                                             @endforeach
                                         </div>
                                         <div class="d-flex justify-content-end">
-                                            <button type="submit" class="btn btn-primary demo_check">
+                                            <button type="{{ env('APP_MODE') != 'demo' ? 'submit' : 'button' }}" class="btn btn-primary call-demo">
                                                 {{translate('update')}}
                                             </button>
                                         </div>

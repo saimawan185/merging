@@ -22,7 +22,9 @@ class AppNotificationResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
             'type' => $this->type,
+            'notification_type' => $this->notification_type,
             'action' => $this->action,
+            'is_read' => $this->is_read,
             'created_at' => $this->created_at,
         ];
     }

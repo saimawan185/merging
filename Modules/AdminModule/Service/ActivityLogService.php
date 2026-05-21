@@ -7,9 +7,9 @@ use App\Service\BaseService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\AdminModule\Repository\ActivityLogRepositoryInterface;
-use Modules\AdminModule\Service\Interface\ActivityLogServiceInterface;
+use Modules\AdminModule\Service\Interfaces\ActivityLogServiceInterface;
 
-class ActivityLogService extends BaseService implements Interface\ActivityLogServiceInterface
+class ActivityLogService extends BaseService implements Interfaces\ActivityLogServiceInterface
 {
     protected $activityLogRepository;
 

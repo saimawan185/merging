@@ -18,7 +18,7 @@
                 <div class="card">
                     <div class="card-body">
                         <h5 class="text-primary fw-medium text-uppercase mb-3">{{ translate('discount_information') }}</h5>
-                        <div class="row align-items-start g-4 mb-4">
+                        <div class="row g-4 mb-4">
                             <div class="col-md-6">
                                 <div class="row g-3">
                                     <div class="col-12">
@@ -28,7 +28,7 @@
                                         <input type="text" id="title" value="{{$discount->title}}"
                                                maxlength="100"
                                                name="title" class="form-control" placeholder="Ex: 20% discount"
-                                               required>
+                                               required tabindex="1">
                                     </div>
                                     <div class="col-12">
                                         <label for="shortDescription"
@@ -39,7 +39,7 @@
                                         <div class="character-count">
                                                     <textarea id="shortDescription" name="short_description" cols="30"
                                                               rows="4" class="form-control character-count-field"
-                                                              maxlength="800" data-max-character="800"
+                                                              maxlength="800" data-max-character="800" tabindex="2"
                                                               required>{{$discount->short_description}}</textarea>
                                             <span>{{translate('0/800')}}</span>
                                         </div>
@@ -53,13 +53,16 @@
                                         <div class="character-count">
                                                     <textarea id="termsConditions" name="terms_conditions" cols="30"
                                                               rows="5" class="form-control character-count-field"
-                                                              maxlength="1500" data-max-character="1500"
+                                                              maxlength="1500" data-max-character="1500" tabindex="3"
                                                               required>{{$discount->terms_conditions}}</textarea>
                                             <span>{{translate('0/1500')}}</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                            @php
+                                $maxSize = readableUploadMaxFileSize('image');
+                            @endphp
                             <div class="col-md-6">
                                 <div
                                     class="bg-input h-100 rounded d-flex flex-column justify-content-center py-3">
@@ -69,33 +72,13 @@
                                             <h5 class="text-capitalize">{{ translate('discount_image') }} <span
                                                     class="text-danger">*</span></h5>
                                         </div>
-
-                                        {{-- <div class="d-flex">
-                                            <div class="upload-file">
-                                                <input type="file" class="upload-file__input" name="image"
-                                                       accept=".jpg, .jpeg, .png, .webp">
-                                                <span class="edit-btn">
-                                                <i class="bi bi-pencil-square text-primary"></i>
-                                            </span>
-                                                <div class="upload-file__img upload-file__img_banner">
-                                                    <img src="{{ onErrorImage(
-                                                    $discount?->image,
-                                                    asset('storage/app/public/promotion/discount') . '/' . $discount?->image,
-                                                    asset('public/assets/admin-module/img/media/banner-upload-file.png'),
-                                                    'promotion/discount/',
-                                                ) }}"
-                                                         alt="">
-                                                </div>
-                                            </div>
-                                        </div> --}}
-
                                         <div class="d-flex justify-content-center">
-                                            <div class="upload-file auto profile-image-upload-file">
+                                            <div class="upload-file border-light-mode auto profile-image-upload-file cmn_focus rounded-10">
                                                 <input type="file" name="image" class="upload-file__input"
-                                                       accept=".jpg, .jpeg, .png, .webp">
+                                                       accept="{{ IMAGE_ACCEPTED_EXTENSIONS }}" tabindex="4" data-max-upload-size="{{ $maxSize }}">
                                                     <span class="edit-btn show">
                                                         <img
-                                                            src="{{ asset('public/assets/admin-module/img/svg/edit-circle.svg') }}"
+                                                            src="{{ dynamicAsset('public/assets/admin-module/img/svg/edit-circle.svg') }}"
                                                             alt="" class="svg">
                                                     </span>
                                                 <div
@@ -104,8 +87,8 @@
                                                          loading="lazy"
                                                          src="{{ onErrorImage(
                                                             $discount?->image,
-                                                            asset('storage/app/public/promotion/discount') . '/' . $discount?->image,
-                                                            asset('public/assets/admin-module/img/media/banner-upload-file.png'),
+                                                            dynamicStorage('storage/app/public/promotion/discount') . '/' . $discount?->image,
+                                                            dynamicAsset('public/assets/admin-module/img/media/banner-upload-file.png'),
                                                             'promotion/discount/',
                                                         ) }}"
                                                          alt="">
@@ -114,7 +97,7 @@
                                         </div>
 
                                         <p class="opacity-75 mx-auto max-w220 text-center">
-                                            {{ translate('File Format - .jpg, .jpeg, .png, .webp. Image Size - Maximum Size 5 MB. Image Ratio - 3:1') }}
+                                            {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}, Image Ratio - {ratio}', replace: ['format' => IMAGE_ACCEPTED_EXTENSIONS, 'imageSize' => $maxSize, 'ratio' => '3:1']) }}
                                         </p>
                                     </div>
                                 </div>
@@ -129,7 +112,7 @@
                                     </label>
                                     <input type="number" id="limitPerUser" name="limit_per_user"
                                            value="{{$discount->limit_per_user}}" min="1"
-                                           placeholder="{{translate('Ex : 10')}}" class="form-control" required>
+                                           placeholder="{{translate('Ex : 10')}}" class="form-control" required tabindex="5">
                                 </div>
                             </div>
                             <div class="col-sm-6 col-xl-4">
@@ -143,9 +126,9 @@
                                                value="{{$discount->discount_amount}}"
                                                name="discount_amount" class="form-control" placeholder="Ex: 5"
                                                step="any"
-                                               required>
+                                               required tabindex="6">
                                         <select class="js-select currency-type-select" id="discountAmountType"
-                                                name="discount_amount_type" required>
+                                                name="discount_amount_type" required tabindex="7">
                                             <option
                                                 value="amount" {{ $discount->discount_amount_type == AMOUNT ? 'selected' : '' }}>{{session()->get('currency_symbol') ?? '$'}}</option>
                                             <option
@@ -165,7 +148,7 @@
                                     </label>
                                     <input type="number" id="maxDiscountAmount" name="max_discount_amount"
                                            class="form-control"
-                                           placeholder="Ex: 100" step="any" min="1"
+                                           placeholder="Ex: 100" step="any" min="1" tabindex="8"
                                            value="{{$discount->max_discount_amount}}" {{ $discount->discount_amount_type == AMOUNT ? 'readonly' : '' }} >
                                 </div>
                             </div>
@@ -179,7 +162,7 @@
                                     <input type="number" id="minTripAmount" name="min_trip_amount"
                                            class="form-control" min="1"
                                            placeholder="Ex: 60" value="{{$discount->min_trip_amount}}"
-                                           step="any" required>
+                                           step="any" required tabindex="9">
                                 </div>
                             </div>
                             <div class="col-sm-6 col-xl-4">
@@ -187,10 +170,10 @@
                                     <label for="start_date"
                                            class="mb-2">{{ translate('start_date') }} <span class="text-danger">*</span></label>
                                     <input type="date"
-                                           value="{{date('Y-m-d',strtotime($discount->start_date))}}"
-                                           min="{{date('Y-m-d',strtotime(now()))}}"
+                                           value="{{ \Carbon\Carbon::createFromFormat('Y-m-d', $discount->start_date)->format('Y-m-d') }}"
+                                           min="{{ \Carbon\Carbon::createFromFormat('Y-m-d', $discount->start_date)->format('Y-m-d') }}"
                                            id="start_date"
-                                           name="start_date" class="form-control" required>
+                                           name="start_date" class="form-control" required tabindex="10">
                                 </div>
                             </div>
                             <div class="col-sm-6 col-xl-4">
@@ -198,10 +181,10 @@
                                     <label for="end_date" class="mb-2">{{ translate('end_date') }} <span
                                             class="text-danger">*</span></label>
                                     <input type="date" id="end_date"
-                                           value="{{date('Y-m-d',strtotime($discount->end_date))}}"
-                                           min="{{date('Y-m-d',strtotime(now()))}}"
+                                           value="{{ \Carbon\Carbon::createFromFormat('Y-m-d', $discount->end_date)->format('Y-m-d') }}"
+                                           min="{{ now()->format('Y-m-d') }}"
                                            name="end_date"
-                                           class="form-control" required>
+                                           class="form-control" required tabindex="11">
                                 </div>
                             </div>
                         </div>
@@ -216,8 +199,8 @@
                                            data-bs-toggle="tooltip"
                                            title="{{ translate('customer_level_select_first_otherwise_customer_not_found_in_select_customer_dropdown') }}"></i>
                                     </label>
-                                    <select class="js-select-2" id="customerLevelDiscountType"
-                                            name="customer_level_discount_type[]" multiple="multiple" required>
+                                    <select class="js-select-2 cmn_focus" id="customerLevelDiscountType"
+                                            name="customer_level_discount_type[]" multiple="multiple" required tabindex="12">
                                         <option
                                             value="{{ALL}}" {{ $discount->customer_level_discount_type == ALL ? 'selected' : '' }}>
                                             All
@@ -238,9 +221,9 @@
                                            data-bs-toggle="tooltip"
                                            title="{{ translate('customer_show_when_you_select_customer_level') }}"></i>
                                     </label>
-                                    <select class="js-select-2" id="customerDiscountType"
+                                    <select class="js-select-2 cmn_focus" id="customerDiscountType"
                                             data-placeholder="{{translate('select_customer')}}"
-                                            name="customer_discount_type[]" multiple="multiple" required>
+                                            name="customer_discount_type[]" multiple="multiple" required tabindex="13">
                                         <option
                                             value="{{ALL}}" {{ $discount->customer_discount_type == ALL ? 'selected' : '' }}>
                                             All
@@ -257,8 +240,8 @@
                                     <label for="moduleDiscountType" class="mb-2">
                                         {{ translate('select_category') }} <span class="text-danger">*</span>
                                     </label>
-                                    <select class="js-select-2" id="moduleDiscountType"
-                                            name="module_discount_type[]" multiple="multiple" required>
+                                    <select class="js-select-2 cmn_focus" id="moduleDiscountType"
+                                            name="module_discount_type[]" multiple="multiple" required tabindex="14">
                                         <option
                                             value="{{ALL}}" {{ in_array(ALL,$discount->module_discount_type) ? 'selected' : '' }}>
                                             All
@@ -277,9 +260,9 @@
                                     <label for="zoneDiscountType" class="mb-2">
                                         {{ translate('Select Zone') }} <span class="text-danger">*</span>
                                     </label>
-                                    <select class="js-select-2" id="zoneDiscountType"
+                                    <select class="js-select-2 cmn_focus" id="zoneDiscountType"
                                             name="zone_discount_type[]"
-                                            multiple="multiple" required>
+                                            multiple="multiple" required tabindex="15">
                                         <option
                                             value="{{ALL}}" {{ $discount->zone_discount_type == ALL ? 'selected' : '' }}>
                                             All
@@ -293,8 +276,8 @@
                             </div>
                         </div>
                         <div class="d-flex justify-content-end gap-3 mt-3">
-                            <button class="btn btn-primary"
-                                    type="submit">{{ translate('update') }}</button>
+                            <button class="btn btn-primary cmn_focus"
+                                    type="submit" tabindex="16">{{ translate('update') }}</button>
                         </div>
                     </div>
                 </div>
@@ -306,7 +289,7 @@
 @endsection
 
 @push('script')
-    <script src="{{asset('public/assets/admin-module/js/promotion-management/discount-setup/edit.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/promotion-management/discount-setup/edit.js')}}"></script>
 
     <script>
         "use strict";

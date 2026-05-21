@@ -59,14 +59,14 @@ class FlutterwaveV3Controller extends Controller
         $payer = json_decode($data['payer_information']);
 
         $request = [
-            'tx_ref' => time(),
+            'tx_ref' => (string)time(),
             'amount' => $data->payment_amount,
             'currency' => $data->currency_code ?? 'NGN',
             'payment_options' => 'card',
             'redirect_url' => route('flutterwave-v3.callback', ['payment_id' => $data->id]),
             'customer' => [
-                'email' => $payer->email,
-                'name' => $payer->name
+                'email' => $payer->email ?? 'customer@example.com',
+                'name' => $payer->name ?? 'Jhon Doe'
             ],
             'meta' => [
                 'price' => $data->payment_amount

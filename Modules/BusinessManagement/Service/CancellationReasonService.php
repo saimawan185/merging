@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\BusinessManagement\Repository\CancellationReasonRepositoryInterface;
-use Modules\BusinessManagement\Service\Interface\CancellationReasonServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\CancellationReasonServiceInterface;
 
-class CancellationReasonService extends BaseService implements Interface\CancellationReasonServiceInterface
+class CancellationReasonService extends BaseService implements Interfaces\CancellationReasonServiceInterface
 {
     protected $cancellationReasonRepository;
     public function __construct(CancellationReasonRepositoryInterface $cancellationReasonRepository)

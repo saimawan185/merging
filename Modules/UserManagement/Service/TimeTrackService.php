@@ -5,7 +5,7 @@ namespace Modules\UserManagement\Service;
 
 use App\Service\BaseService;
 use Modules\UserManagement\Repository\TimeTrackRepositoryInterface;
-use Modules\UserManagement\Service\Interface\TimeTrackServiceInterface;
+use Modules\UserManagement\Service\Interfaces\TimeTrackServiceInterface;
 
 class TimeTrackService extends BaseService implements TimeTrackServiceInterface
 {

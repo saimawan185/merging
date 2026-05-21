@@ -9,7 +9,7 @@
                 <div class="parcel-tracking-left">
                     <div class="product-media mb-20">
                         <div class="img">
-                            <img src="{{ asset('public/assets/admin-module/img/parcel-box.png') }}" alt="">
+                            <img src="{{ dynamicAsset(path: 'public/assets/admin-module/img/parcel-box.png') }}" alt="">
                             <div class="fs-14">{{translate("Parcel")}}</div>
                         </div>
                         <div class="w-0 flex-grow-1">
@@ -25,14 +25,14 @@
                     <div class="fs-14 text--base fw-semibold mb-2">{{translate("Trip Details")}}</div>
                     <ul class="trip-details-address mb-20">
                         <li>
-                            <img width="18" src="{{asset('public/assets/admin-module/img/svg/gps.svg')}}" class="svg"
+                            <img width="18" src="{{dynamicAsset(path: 'public/assets/admin-module/img/svg/gps.svg')}}" class="svg"
                                  alt="">
                             <span class="w-0 flex-grow-1">
                                 {{$trip->coordinate->pickup_address}}
                             </span>
                         </li>
                         <li>
-                            <img width="18" src="{{asset('public/assets/admin-module/img/svg/map-nav.svg')}}"
+                            <img width="18" src="{{dynamicAsset(path: 'public/assets/admin-module/img/svg/map-nav.svg')}}"
                                  class="svg" alt="">
                             <span class="w-0 flex-grow-1">
                                 {{$trip->coordinate->destination_address}}
@@ -46,7 +46,7 @@
                                 class="item {{$trip->current_status == ACCEPTED || $trip->current_status == ONGOING || $trip->current_status == COMPLETED || $trip->current_status == CANCELLED || $trip->current_status == RETURNING || $trip->current_status == RETURNED ? "active" : "" }}">
                                 <h6 class="img">
                                     <img class="svg"
-                                         src="{{ asset('/public/landing-page/assets/img/parcel-tracking/confirmed.svg') }}"
+                                         src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/confirmed.svg') }}"
                                          alt="">
                                 </h6>
                                 <div class="w-0 flex-grow-1">
@@ -54,7 +54,7 @@
                                     @if($trip?->tripStatus?->accepted)
                                         <div>
                                             <img class="svg"
-                                                 src="{{ asset('/public/landing-page/assets/img/parcel-tracking/fi-rr-watch.svg') }}"
+                                                 src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/fi-rr-watch.svg') }}"
                                                  alt="">
                                             {{ date('h:i a, d F Y', strtotime($trip?->tripStatus?->accepted))}}
                                         </div>
@@ -68,7 +68,7 @@
                                 class="item {{$trip->current_status == ONGOING || $trip->current_status == COMPLETED || $trip->current_status == CANCELLED || $trip->current_status == RETURNING || $trip->current_status == RETURNED ? "active" : "" }}">
                                 <h6 class="img">
                                     <img class="svg"
-                                         src="{{ asset('/public/landing-page/assets/img/parcel-tracking/on-the-way.svg') }}"
+                                         src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/on-the-way.svg') }}"
                                          alt="">
                                 </h6>
                                 <div class="w-0 flex-grow-1">
@@ -76,7 +76,7 @@
                                     @if($trip?->tripStatus?->ongoing)
                                         <div>
                                             <img class="svg"
-                                                 src="{{ asset('/public/landing-page/assets/img/parcel-tracking/fi-rr-watch.svg') }}"
+                                                 src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/fi-rr-watch.svg') }}"
                                                  alt="">
                                             {{ date('h:i a, d F Y', strtotime($trip?->tripStatus?->ongoing))}}
                                         </div>
@@ -89,7 +89,7 @@
                             <div class="item {{$trip->current_status == COMPLETED ? "active" : "" }}">
                                 <h6 class="img">
                                     <img class="svg"
-                                         src="{{ asset('/public/landing-page/assets/img/parcel-tracking/delivery.svg') }}"
+                                         src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/delivery.svg') }}"
                                          alt="">
                                 </h6>
                                 <div class="w-0 flex-grow-1">
@@ -97,7 +97,7 @@
                                     @if($trip?->tripStatus?->completed)
                                         <div>
                                             <img class="svg"
-                                                 src="{{ asset('/public/landing-page/assets/img/parcel-tracking/fi-rr-watch.svg') }}"
+                                                 src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/fi-rr-watch.svg') }}"
                                                  alt="">
                                             {{ date('h:i a, d F Y', strtotime($trip?->tripStatus?->completed))}}
                                         </div>
@@ -111,7 +111,7 @@
                                 class="item {{$trip->current_status == CANCELLED || $trip->current_status == RETURNING || $trip->current_status == RETURNED ? "active" : "" }}">
                                 <h6 class="img">
                                     <img class="svg"
-                                         src="{{ asset('/public/landing-page/assets/img/parcel-tracking/cancelled.svg') }}"
+                                         src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/cancelled.svg') }}"
                                          alt="">
                                 </h6>
                                 <div class="w-0 flex-grow-1">
@@ -119,7 +119,7 @@
                                     @if($trip?->tripStatus?->cancelled)
                                         <div>
                                             <img class="svg"
-                                                 src="{{ asset('/public/landing-page/assets/img/parcel-tracking/fi-rr-watch.svg') }}"
+                                                 src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/fi-rr-watch.svg') }}"
                                                  alt="">
                                             {{ date('h:i a, d F Y', strtotime($trip?->tripStatus?->cancelled))}}
                                         </div>
@@ -132,7 +132,7 @@
                                     class="item {{$trip->current_status == RETURNING || $trip->current_status == RETURNED ? "active" : "" }}">
                                     <h6 class="img">
                                         <img class="svg"
-                                             src="{{ asset('/public/landing-page/assets/img/parcel-tracking/returning.svg') }}"
+                                             src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/returning.svg') }}"
                                              alt="">
                                     </h6>
                                     <div class="w-0 flex-grow-1">
@@ -140,7 +140,7 @@
                                         @if($trip?->tripStatus?->returning)
                                             <div>
                                                 <img class="svg"
-                                                     src="{{ asset('/public/landing-page/assets/img/parcel-tracking/fi-rr-watch.svg') }}"
+                                                     src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/fi-rr-watch.svg') }}"
                                                      alt="">
                                                 {{ date('h:i a, d F Y', strtotime($trip?->tripStatus?->returning))}}
                                             </div>
@@ -153,7 +153,7 @@
                                 <div class="item {{$trip->current_status == RETURNED ? "active" : "" }}">
                                     <h6 class="img">
                                         <img class="svg"
-                                             src="{{ asset('/public/landing-page/assets/img/parcel-tracking/returned.svg') }}"
+                                             src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/returned.svg') }}"
                                              alt="">
                                     </h6>
                                     <div class="w-0 flex-grow-1">
@@ -161,7 +161,7 @@
                                         @if($trip?->tripStatus?->returned)
                                             <div>
                                                 <img class="svg"
-                                                     src="{{ asset('/public/landing-page/assets/img/parcel-tracking/fi-rr-watch.svg') }}"
+                                                     src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/fi-rr-watch.svg') }}"
                                                      alt="">
                                                 {{ date('h:i a, d F Y', strtotime($trip?->tripStatus?->returned))}}
                                             </div>
@@ -203,7 +203,7 @@
                             <li>
                                 <span class="text--base d-flex gap-2 align-items-center">
                                     <img class="text--base-50 svg"
-                                         src="{{ asset('/public/landing-page/assets/img/parcel-tracking/receipt-minus.svg') }}"
+                                         src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/receipt-minus.svg') }}"
                                          alt="">
                                     <span class="text-base-dark fs-16 fw-semibold">{{translate("Total")}}</span>
                                 </span>
@@ -212,7 +212,7 @@
                             <li class="payment-sender-text">
                                 <span class="text--base d-flex gap-2 align-items-center">
                                     <img class="text--base-50 svg"
-                                         src="{{ asset('/public/landing-page/assets/img/parcel-tracking/cards.svg') }}"
+                                         src="{{ dynamicAsset('public/landing-page/assets/img/parcel-tracking/cards.svg') }}"
                                          alt="">
                                     {{translate("Payment By")}} {{ucwords($trip?->parcel?->payer)}}
                                 </span>

@@ -155,7 +155,7 @@ class BaseRepository implements EloquentRepositoryInterface
     }
 
 
-    public function getAll(array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function getAll(array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $model = $this->prepareModelForRelationAndOrder(relations: $relations, orderBy: $orderBy)
             ->when(($onlyTrashed || $withTrashed), function ($query) use ($onlyTrashed, $withTrashed) {
@@ -186,7 +186,7 @@ class BaseRepository implements EloquentRepositoryInterface
         return $model->get();
     }
 
-    public function getBy(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $whereBetweenCriteria = [], array $whereHasRelations = [], array $withAvgRelations = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function getBy(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $whereBetweenCriteria = [], array $whereHasRelations = [], array $withAvgRelations = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $model = $this->prepareModelForRelationAndOrder(relations: $relations, orderBy: $orderBy)
             ->when(!empty($criteria), function ($whereQuery) use ($criteria) {
@@ -200,19 +200,12 @@ class BaseRepository implements EloquentRepositoryInterface
 
                     $whereHasQuery->whereHas($relation, function ($query) use ($conditions) {
                         foreach ($conditions as $field => $value) {
-                            if (is_array($value) && count($value) === 3) {
-                                // Handle complex conditions with custom operators
-                                [$field, $operator, $val] = $value;
-                                $query->where($field, $operator, $val);
+                            if (is_int($field) && is_array($value) && count($value) === 3) {
+                                [$f, $operator, $val] = $value;
+                                $query->where($f, $operator, $val);
                             } elseif (is_array($value)) {
-                                // Handle OR conditions for arrays (e.g., ['ongoing', 'accepted', 'completed'])
-                                $query->where(function ($subQuery) use ($field, $value) {
-                                    foreach ($value as $v) {
-                                        $subQuery->orWhere($field, $v);
-                                    }
-                                });
+                                $query->whereIn($field, $value);
                             } else {
-                                // Handle single key-value pairs
                                 $query->where($field, $value);
                             }
                         }

@@ -91,7 +91,7 @@
                                             @endcan
                                             @can('user_add')
                                                 <a href="{{ route('admin.driver.create') }}" type="button"
-                                                   class="btn btn-primary text-capitalize">
+                                                   class="btn btn-primary text-capitalize cmn_focus">
                                                     <i class="bi bi-plus fs-16"></i> {{ translate('add_driver') }}
                                                 </a>
                                             @endcan
@@ -125,8 +125,8 @@
                                                             <img loading="lazy"
                                                                  src="{{ onErrorImage(
                                                                         $driver?->profile_image,
-                                                                        asset('storage/app/public/driver/profile') . '/' . $driver?->profile_image,
-                                                                        asset('public/assets/admin-module/img/avatar/avatar.png'),
+                                                                        dynamicStorage('storage/app/public/driver/profile') . '/' . $driver?->profile_image,
+                                                                        dynamicAsset('public/assets/admin-module/img/avatar/avatar.png'),
                                                                         'driver/profile/',
                                                                     ) }}"
                                                                  class="rounded custom-box-size" alt=""
@@ -199,8 +199,8 @@
                                                                                                 <div class="profile-image rounded">
                                                                                                     <img src="{{ onErrorImage(
                                                                                                                 $driver?->profile_image,
-                                                                                                                asset('storage/app/public/driver/profile') . '/' . $driver?->profile_image,
-                                                                                                                asset('public/assets/admin-module/img/avatar/avatar.png'),
+                                                                                                                dynamicStorage('storage/app/public/driver/profile') . '/' . $driver?->profile_image,
+                                                                                                                dynamicAsset('public/assets/admin-module/img/avatar/avatar.png'),
                                                                                                                 'driver/profile/',
                                                                                                             ) }}"
                                                                                                          class="rounded dark-support custom-box-size"
@@ -237,7 +237,7 @@
                                                                                                 @foreach($driver->old_identification_image as $image)
                                                                                                     <div class="col-md-6 p-2">
                                                                                                         <img class="img-fluid mb-3"
-                                                                                                             src="{{ asset('storage/app/public/driver/identity/'.$image) }}"
+                                                                                                             src="{{ dynamicStorage('storage/app/public/driver/identity/'.$image) }}"
                                                                                                              alt="Not found"
                                                                                                              width="240" height="240">
                                                                                                     </div>
@@ -250,7 +250,7 @@
                                                                                                 @foreach($driver->identification_image as $image)
                                                                                                     <div class="col-md-6 p-2">
                                                                                                         <img class="img-fluid mb-3"
-                                                                                                             src="{{ asset('storage/app/public/driver/identity/'.$image) }}"
+                                                                                                             src="{{ dynamicStorage('storage/app/public/driver/identity/'.$image) }}"
                                                                                                              alt="Not found"
                                                                                                              width="240" height="240">
                                                                                                     </div>
@@ -261,12 +261,12 @@
                                                                                 </div>
                                                                                 <div class="modal-footer">
                                                                                     <button type="submit"
-                                                                                            class="btn btn-secondary"
+                                                                                            class="btn btn-secondary cmn_reset"
                                                                                             name="status"
                                                                                             value="rejected"
                                                                                     >{{translate('deny')}}</button>
                                                                                     <button type="submit"
-                                                                                            class="btn btn-primary"
+                                                                                            class="btn btn-primary cmn_focus"
                                                                                             name="status"
                                                                                             value="approved">{{translate('Approved')}}</button>
                                                                                 </div>
@@ -310,7 +310,7 @@
                                                         <div
                                                                 class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
                                                             <img
-                                                                    src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
+                                                                    src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
                                                                     alt="" width="100">
                                                             <p class="text-center">{{translate('no_data_available')}}</p>
                                                         </div>

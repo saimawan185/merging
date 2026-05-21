@@ -3,9 +3,11 @@
 namespace Modules\TripManagement\Lib;
 
 use Carbon\Carbon;
+use Modules\FareManagement\Service\SurgePricingService;
 use Modules\TripManagement\Entities\FareBidding;
 use Modules\TripManagement\Entities\TripRequestFee;
 use Modules\TripManagement\Entities\TripRequestTime;
+use Modules\TripManagement\Service\TripRequestService;
 
 trait CommonTrait
 {
@@ -86,6 +88,11 @@ trait CommonTrait
                 $actual_fare += $extraFare;
             }
 
+            if ($trip->surge_percentage > 0) {
+                $surgeAmount = ($actual_fare * $trip->surge_percentage) / 100;
+                $actual_fare += $surgeAmount;
+            }
+
             if ($trip->fee->cancelled_by === 'customer') {
                 $cancellation_percent = $fare->cancellation_fee_percent;
                 $cancellation_fee = max((($cancellation_percent * $distance_wise_fare_cancelled) / 100), $fare->min_cancellation_fee);
@@ -100,6 +107,12 @@ trait CommonTrait
                 $extraFare = ($actual_fare * $trip->extra_fare_fee) / 100;
                 $actual_fare += $extraFare;
             }
+
+            if ($trip->surge_percentage > 0) {
+                $surgeAmount = ($actual_fare * $trip->surge_percentage) / 100;
+                $actual_fare += $surgeAmount;
+            }
+
             $vat_percent = (double)get_cache('vat_percent') ?? 1;
             $distanceFare = $trip->rise_request_count > 0 ? $trip->actual_fare / (1 + ($vat_percent / 100)) : $actual_fare;
             $actual_fare = $bid_on_fare ? $bid_on_fare->bid_fare / (1 + ($vat_percent / 100)) : $distanceFare;
@@ -157,27 +170,35 @@ trait CommonTrait
     public function estimatedFare($tripRequest, $routes, $zone_id, $zone, $tripFare = null, $area_id = null, $beforeCreate = false): mixed
     {
 
+        $surgePriceService = app()->make(SurgePricingService::class);
         if ($tripRequest['type'] == 'parcel') {
             abort_if(boolean: empty($tripFare), code: 403, message: translate('invalid_or_missing_information'));
             abort_if(boolean: empty($tripFare->fares), code: 403, message: translate('no_fares_found'));
-            $extraFare = $this->checkZoneExtraFare($zone);
-
-            $distance_wise_fare = $tripFare->fares[0]->fare_per_km * $routes[0]['distance'];
-            $est_fare = $tripFare->fares[0]->base_fare + $distance_wise_fare;
-            if (!empty($extraFare)) {
-                $extraEstFareAmount = ($est_fare * $extraFare['extraFareFee']) / 100;
-                $extraEstFare = $extraEstFareAmount + $est_fare;
-                $extraReturnFee = ($extraEstFare * $tripFare->fares[0]->return_fee) / 100;
-                $extraCancellationFee = ($extraEstFare * $tripFare->fares[0]->cancellation_fee) / 100;
-            }
-            $returnFee = ($est_fare * $tripFare->fares[0]->return_fee) / 100;
-            $cancellationFee = ($est_fare * $tripFare->fares[0]->cancellation_fee) / 100;
             $user = auth('api')->user();
             $vat_percent = (double)get_cache('vat_percent') ?? 1;
+            $points = (int)getSession('currency_decimal_point') ?? 0;
+            $extraFare = $this->checkZoneExtraFare($zone);
+            $surgePrice = $surgePriceService->checkSurgePricing(zoneId: $zone->id, tripType: $tripRequest['type']);
+            $extraDiscount = null;
+            $distance_wise_fare = $tripFare->fares[0]->fare_per_km * $routes[0]['distance'];
+            $est_fare = $tripFare->fares[0]->base_fare + $distance_wise_fare;
+            $extraEstFareAmount = $surgePriceAmount = 0;
+            if (!empty($extraFare)) {
+                $extraEstFareAmount = ($est_fare * $extraFare['extraFareFee']) / 100;
+            }
+            if (!empty($surgePrice))
+            {
+                $surgePriceAmount = ($est_fare * $surgePrice['surge_multiplier']) / 100;
+            }
+            $extraEstFare = $est_fare + $extraEstFareAmount + $surgePriceAmount;
+            $returnFee = ($est_fare * $tripFare->fares[0]->return_fee) / 100;
+            $cancellationFee = ($est_fare * $tripFare->fares[0]->cancellation_fee) / 100;
+
             $discount = $this->getEstimatedDiscount(user: $user, zoneId: $zone_id, tripType: $tripRequest['type'], vehicleCategoryId: null, estimatedAmount: $est_fare, beforeCreate: $beforeCreate);
             $discountEstFare = $est_fare - ($discount ? $discount['discount_amount'] : 0);
-            $extraDiscount = null;
-            if (!empty($extraFare)) {
+            $coupon = $this->getEstimatedCouponDiscount(user: $user, zoneId: $zone_id, tripType: $tripRequest['type'], vehicleCategoryId: null, estimatedAmount: $discountEstFare);
+
+            if (!empty($extraFare) || !empty($surgePrice)) {
                 $extraDiscount = $this->getEstimatedDiscount(user: $user, zoneId: $zone_id, tripType: $tripRequest['type'], vehicleCategoryId: null, estimatedAmount: $extraEstFare, beforeCreate: $beforeCreate);
                 $extraDiscountEstFare = $extraEstFare - ($extraDiscount ? $extraDiscount['discount_amount'] : 0);
                 $coupon = $this->getEstimatedCouponDiscount(user: $user, zoneId: $zone_id, tripType: $tripRequest['type'], vehicleCategoryId: null, estimatedAmount: $extraDiscountEstFare);
@@ -185,14 +206,25 @@ trait CommonTrait
                 $extraDiscountEstFare += $extraDiscountFareVat;
                 $extraVat = ($extraEstFare * $vat_percent) / 100;
                 $extraEstFare += $extraVat;
-            } else {
-                $coupon = $this->getEstimatedCouponDiscount(user: $user, zoneId: $zone_id, tripType: $tripRequest['type'], vehicleCategoryId: null, estimatedAmount: $discountEstFare);
+                $extraReturnFee = ($extraEstFare * $tripFare->fares[0]->return_fee) / 100;
+                $extraCancellationFee = ($extraEstFare * $tripFare->fares[0]->cancellation_fee) / 100;
             }
             $discountFareVat = ($discountEstFare * $vat_percent) / 100;
             $discountEstFare += $discountFareVat;
             $vat = ($est_fare * $vat_percent) / 100;
             $est_fare += $vat;
-            $points = (int)getSession('currency_decimal_point') ?? 0;
+            $reason = '';
+
+            if (!empty($surgePrice) && !empty($surgePrice['surge_pricing_customer_note'])) {
+                $surgeReason = strtolower(str_replace('.', '', '_' . $surgePrice['surge_pricing_customer_note']));
+                $reason .= $surgeReason;
+            }
+
+            if (!empty($extraFare) && !empty($extraFare['extraFareReason'])) {
+                $extraReason = strtolower($extraFare['extraFareReason']);
+                $reason .= ($reason ? ' and ' : '') . '_' . $extraReason;
+            }
+
             $estimated_fare = [
                 'id' => $tripFare->id,
                 'zone_id' => $zone->id,
@@ -217,40 +249,58 @@ trait CommonTrait
                 'extra_cancellation_fee' => $extraCancellationFee ?? 0,
                 'extra_fare_amount' => round(($extraEstFareAmount ?? 0), $points),
                 'extra_fare_fee' => $extraFare ? $extraFare['extraFareFee'] : 0,
-                'extra_fare_reason' => $extraFare ? $extraFare['extraFareReason'] : ""
+                'extra_fare_reason' => $reason ? translate($reason) : '',
+                'surge_multiplier' => $surgePrice['surge_multiplier'] ?? 0,
             ];
 
         } else {
-
-            $estimated_fare = $tripFare->map(function ($trip) use ($routes, $tripRequest, $area_id, $beforeCreate, $zone) {
+            $scheduleTripPercentage = businessConfig('schedule_trip_status')?->value && businessConfig('increase_fare')?->value && (businessConfig('increase_fare_amount')?->value > 0) ? businessConfig('increase_fare_amount')?->value : 0;
+            $estimated_fare = $tripFare->map(function ($trip) use ($routes, $tripRequest, $area_id, $beforeCreate, $zone, $scheduleTripPercentage, $surgePriceService) {
+                $user = auth('api')->user();
+                $extraFare = $this->checkZoneExtraFare($zone);
+                $surgePrice = $surgePriceService->checkSurgePricing(zoneId: $zone->id, tripType: $tripRequest['type'], vehicleCategoryId: $trip->vehicle_category_id, scheduledAt: $tripRequest['scheduled_at']);
+                $points = (int)getSession('currency_decimal_point') ?? 0;
+                $vat_percent = (double)get_cache('vat_percent') ?? 1;
+                $baseFarePerKm = $trip->base_fare_per_km;
+                $baseFare = $trip->base_fare;
+                $extraDiscount = null;
+                if ($tripRequest['ride_request_type'] == 'scheduled') {
+                    $baseFarePerKm = $trip->base_fare_per_km + ($trip->base_fare_per_km * $scheduleTripPercentage / 100);
+                    $baseFare = $trip->base_fare + ($trip->base_fare * $scheduleTripPercentage / 100);
+                }
                 foreach ($routes as $route) {
                     if ($route['drive_mode'] === 'DRIVE') {
                         $distance = $route['distance'];
-                        $drive_fare = $trip->base_fare_per_km * $distance;
+                        $drive_fare = $baseFarePerKm * $distance;
                         $drive_est_distance = (double)$routes[0]['distance'];
                         $drive_est_duration = $route['duration'];
                         $drive_polyline = $route['encoded_polyline'];
                     } elseif ($route['drive_mode'] === 'TWO_WHEELER') {
                         $distance = $route['distance'];
-                        $bike_fare = $trip->base_fare_per_km * $distance;
+                        $bike_fare = $baseFarePerKm * $distance;
                         $bike_est_distance = (double)$routes[0]['distance'];
                         $bike_est_duration = $route['duration'];
                         $bike_polyline = $route['encoded_polyline'];
                     }
                 }
-                $extraFare = $this->checkZoneExtraFare($zone);
-                $points = (int)getSession('currency_decimal_point') ?? 0;
-                $est_fare = $trip->vehicleCategory->type === 'car' ? round(($trip->base_fare + $drive_fare), $points) : round(($trip->base_fare + $bike_fare), $points);
-                if (!empty($extraFare)) {
+
+                $est_fare = $trip->vehicleCategory->type === 'car' ? round(($baseFare + $drive_fare), $points) : round(($baseFare + $bike_fare), $points);
+                $extraEstFareAmount = $surgePriceAmount = 0;
+                if (!empty($extraFare))
+                {
                     $extraEstFareAmount = ($est_fare * $extraFare['extraFareFee']) / 100;
-                    $extraEstFare = $extraEstFareAmount + $est_fare;
                 }
-                $user = auth('api')->user();
+
+                if (!empty($surgePrice))
+                {
+                    $surgePriceAmount = ($est_fare * $surgePrice['surge_multiplier']) / 100;
+                }
+                $extraEstFare = $est_fare + $extraEstFareAmount + $surgePriceAmount;
                 $discount = $this->getEstimatedDiscount(user: $user, zoneId: $zone->id, tripType: $tripRequest['type'], vehicleCategoryId: $trip->vehicleCategory->id, estimatedAmount: $est_fare, beforeCreate: $beforeCreate);
-                $vat_percent = (double)get_cache('vat_percent') ?? 1;
                 $discountEstFare = $est_fare - ($discount ? $discount['discount_amount'] : 0);
-                $extraDiscount = null;
-                if (!empty($extraFare)) {
+                $coupon = $this->getEstimatedCouponDiscount(user: $user, zoneId: $zone->id, tripType: $tripRequest['type'], vehicleCategoryId: $trip->vehicleCategory->id, estimatedAmount: $discountEstFare);
+
+                if (!empty($extraFare) || !empty($surgePrice)) {
                     $extraDiscount = $this->getEstimatedDiscount(user: $user, zoneId: $zone->id, tripType: $tripRequest['type'], vehicleCategoryId: $trip->vehicleCategory->id, estimatedAmount: $extraEstFare, beforeCreate: $beforeCreate);
                     $extraDiscountEstFare = $extraEstFare - ($extraDiscount ? $extraDiscount['discount_amount'] : 0);
                     $coupon = $this->getEstimatedCouponDiscount(user: $user, zoneId: $zone->id, tripType: $tripRequest['type'], vehicleCategoryId: $trip->vehicleCategory->id, estimatedAmount: $extraDiscountEstFare);
@@ -258,20 +308,30 @@ trait CommonTrait
                     $extraDiscountEstFare += $extraDiscountFareVat;
                     $extraVat = ($extraEstFare * $vat_percent) / 100;
                     $extraEstFare += $extraVat;
-                } else {
-                    $coupon = $this->getEstimatedCouponDiscount(user: $user, zoneId: $zone->id, tripType: $tripRequest['type'], vehicleCategoryId: $trip->vehicleCategory->id, estimatedAmount: $discountEstFare);
                 }
                 $discountFareVat = ($discountEstFare * $vat_percent) / 100;
                 $discountEstFare += $discountFareVat;
                 $vat = ($est_fare * $vat_percent) / 100;
                 $est_fare += $vat;
+                $reason = '';
+
+                if (!empty($surgePrice) && !empty($surgePrice['surge_pricing_customer_note'])) {
+                    $surgeReason = strtolower(str_replace('.', '', '_' . $surgePrice['surge_pricing_customer_note']));
+                    $reason .= $surgeReason;
+                }
+
+                if (!empty($extraFare) && !empty($extraFare['extraFareReason'])) {
+                    $extraReason = strtolower($extraFare['extraFareReason']);
+                    $reason .= ($reason ? ' and ' : '') . '_' . $extraReason;
+                }
+
                 return [
                     "id" => $trip->id,
                     "zone_id" => $zone->id,
                     'area_id' => $area_id,
                     "vehicle_category_id" => $trip->vehicle_category_id,
-                    'base_fare' => $trip->base_fare,
-                    'base_fare_per_km' => $trip->base_fare_per_km,
+                    'base_fare' => $baseFare,
+                    'base_fare_per_km' => $baseFarePerKm,
                     'fare' => $trip->VehicleCategory->type === 'car' ? round($drive_fare, 2) : round($bike_fare, 2),
                     'estimated_distance' => $trip->VehicleCategory->type === 'car' ? $drive_est_distance : $bike_est_distance,
                     'estimated_duration' => $trip->VehicleCategory->type === 'car' ? $drive_est_duration : $bike_est_duration,
@@ -281,6 +341,7 @@ trait CommonTrait
                     'discount_amount' => round(($discount ? $discount['discount_amount'] : 0), $points),
                     'coupon_applicable' => $coupon,
                     'request_type' => $tripRequest['type'],
+                    'ride_request_type' => $tripRequest['ride_request_type'] ?? null,
                     'encoded_polyline' => $trip->VehicleCategory->type === 'car' ? $drive_polyline : $bike_polyline,
                     'return_fee' => 0,
                     'extra_estimated_fare' => round($extraEstFare ?? 0, $points),
@@ -290,11 +351,10 @@ trait CommonTrait
                     'extra_cancellation_fee' => 0,
                     'extra_fare_amount' => round(($extraEstFareAmount ?? 0), $points),
                     'extra_fare_fee' => $extraFare ? $extraFare['extraFareFee'] : 0,
-                    'extra_fare_reason' => $extraFare ? $extraFare['extraFareReason'] : ""
+                    'extra_fare_reason' => $reason ? translate($reason) : '',
+                    'surge_multiplier' => $surgePrice['surge_multiplier'] ?? 0,
                 ];
-
             });
-
         }
 
         return $estimated_fare;

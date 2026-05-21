@@ -20,7 +20,7 @@
                                 <div class="mb-4 selDiv">
                                     <label for="social_media_name" class="mb-2">{{translate('social_media_name')}}
                                         <span class="text-danger">*</span></label>
-                                    <select name="name" id="social_media_name" class="js-select" required>
+                                    <select name="name" id="social_media_name" class="js-select cmn_focus" required tabindex="1">
                                         <option value="" selected disabled>-- {{translate('Select_Social_Media')}}
                                             --
                                         </option>
@@ -36,15 +36,15 @@
                                     <label for="redirect_link" class="mb-2">{{translate('redirect_link')}} <span
                                             class="text-danger">*</span></label>
                                     <input name="link" type="text" id="redirect_link" class="form-control" required
-                                           placeholder="{{translate('Ex: https://www.facebook.com/6amtech')}}">
+                                           placeholder="{{translate('Ex: https://www.facebook.com/6amtech')}}" tabindex="2">
                                 </div>
                             </div>
                             <input type="hidden" id="id" name="id">
                             <div class="col-12">
                                 <div class="d-flex justify-content-end gap-3">
-                                    <button class="btn btn-primary" id="save-btn"
+                                    <button class="btn btn-primary cmn_focus" id="save-btn" tabindex="3"
                                             type="submit">{{translate('submit')}}</button>
-                                    <button class="btn btn-primary d-none" id="update-btn"
+                                    <button class="btn btn-primary cmn_focus d-none" id="update-btn" tabindex="3"
                                             type="submit">{{translate('update')}}</button>
                                 </div>
                             </div>
@@ -184,7 +184,7 @@
                                         <tr>
                                             <td colspan="14">
                                                 <div class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
-                                                    <img src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
+                                                    <img src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
                                                     <p class="text-center">{{translate('no_data_available')}}</p>
                                                 </div>
                                             </td>
@@ -208,7 +208,7 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/business-management/pages/social-media.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/business-management/pages/social-media.js') }}"></script>
 
     <script>
         "use strict";

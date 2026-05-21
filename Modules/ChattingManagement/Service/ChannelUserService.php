@@ -5,9 +5,9 @@ namespace Modules\ChattingManagement\Service;
 use App\Repository\EloquentRepositoryInterface;
 use App\Service\BaseService;
 use Modules\ChattingManagement\Repository\ChannelUserRepositoryInterface;
-use Modules\ChattingManagement\Service\Interface\ChannelUserServiceInterface;
+use Modules\ChattingManagement\Service\Interfaces\ChannelUserServiceInterface;
 
-class ChannelUserService extends BaseService implements Interface\ChannelUserServiceInterface
+class ChannelUserService extends BaseService implements Interfaces\ChannelUserServiceInterface
 {
     protected $channelUserRepository;
     public function __construct(ChannelUserRepositoryInterface $channelUserRepository)

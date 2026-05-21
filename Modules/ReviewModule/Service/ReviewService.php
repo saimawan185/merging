@@ -6,7 +6,7 @@ use App\Service\BaseService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\ReviewModule\Repository\ReviewRepositoryInterface;
-use Modules\ReviewModule\Service\Interface\ReviewServiceInterface;
+use Modules\ReviewModule\Service\Interfaces\ReviewServiceInterface;
 
 class ReviewService extends BaseService implements ReviewServiceInterface
 {
@@ -18,7 +18,7 @@ class ReviewService extends BaseService implements ReviewServiceInterface
         $this->reviewRepository = $reviewRepository;
     }
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $data = $criteria;
         unset($data['status']);
@@ -87,7 +87,7 @@ class ReviewService extends BaseService implements ReviewServiceInterface
 
 
 
-    public function getWithAvg(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $withAvgRelation = [], array $whereBetweenCriteria = []): Collection|LengthAwarePaginator
+    public function getWithAvg(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $withAvgRelation = [], array $whereBetweenCriteria = []): Collection|LengthAwarePaginator
     {
 
        return  $this->reviewRepository->getWithAvg(criteria:$criteria,searchCriteria: $searchCriteria,whereInCriteria: $whereInCriteria,relations: $relations,orderBy: $orderBy,limit: $limit,offset: $offset,onlyTrashed: $onlyTrashed,withTrashed: $withTrashed,whereBetweenCriteria: $whereBetweenCriteria);

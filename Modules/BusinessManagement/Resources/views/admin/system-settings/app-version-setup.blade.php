@@ -34,7 +34,7 @@
                         <div class="card border-0">
                             <div class="card-body">
                                 <h5 class="fw-semibold d-flex align-items-center gap-2 mb-4">
-                                    <img src="{{ asset('public/assets/admin-module/img/svg/android.svg') }}" class="svg"
+                                    <img src="{{ dynamicAsset('public/assets/admin-module/img/svg/android.svg') }}" class="svg"
                                          alt="{{ translate('Android logo') }}">
                                     {{ translate('For Android') }}
                                 </h5>
@@ -52,7 +52,7 @@
                                                    value="{{ env('APP_MODE')!='demo'?(($customerAppVersionControlForAndroid && array_key_exists('minimum_app_version',$customerAppVersionControlForAndroid)) ? $customerAppVersionControlForAndroid['minimum_app_version'] : old('minimum_customer_app_version_for_android')) : ''}}"
                                                    id="minimum_customer_app_version_for_android"
                                                    class="form-control" placeholder="{{ translate('Ex: 14.2') }}"
-                                                   required>
+                                                   required tabindex="1">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -67,7 +67,7 @@
                                                    value="{{ env('APP_MODE')!='demo'?(($customerAppVersionControlForAndroid && array_key_exists('app_url',$customerAppVersionControlForAndroid)) ? $customerAppVersionControlForAndroid['app_url'] : old('customer_app_url_for_android')) : ''}}"
                                                    id="customer_app_url_for_android"
                                                    class="form-control"
-                                                   placeholder="{{ translate('Enter_download_link') }}" required>
+                                                   placeholder="{{ translate('Enter_download_link') }}" required tabindex="2">
                                         </div>
                                     </div>
                                 </div>
@@ -76,7 +76,7 @@
                         <div class="card border-0">
                             <div class="card-body">
                                 <h5 class="fw-semibold d-flex align-items-center gap-2 mb-4">
-                                    <img src="{{ asset('public/assets/admin-module/img/svg/apple.svg') }}" class="svg"
+                                    <img src="{{ dynamicAsset('public/assets/admin-module/img/svg/apple.svg') }}" class="svg"
                                          alt="{{ translate('iOS logo') }}">
                                     {{ translate('For iOS') }}
                                 </h5>
@@ -93,7 +93,7 @@
                                                    value="{{ env('APP_MODE')!='demo'?(($customerAppVersionControlForIos && array_key_exists('minimum_app_version',$customerAppVersionControlForIos)) ? $customerAppVersionControlForIos['minimum_app_version'] : old('minimum_customer_app_version_for_ios')) : ''}}"
                                                    id="minimum_customer_app_version_for_ios"
                                                    class="form-control" placeholder="{{ translate('Ex: 14.2') }}"
-                                                   required>
+                                                   required tabindex="3">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -108,7 +108,7 @@
                                                    value="{{ env('APP_MODE')!='demo'?(($customerAppVersionControlForIos && array_key_exists('app_url',$customerAppVersionControlForIos)) ? $customerAppVersionControlForIos['app_url'] : old('customer_app_url_for_ios')) : ''}}"
                                                    id="customer_app_url_for_ios"
                                                    class="form-control"
-                                                   placeholder="{{ translate('Enter_download_link') }}" required>
+                                                   placeholder="{{ translate('Enter_download_link') }}" required tabindex="4">
                                         </div>
                                     </div>
                                 </div>
@@ -130,7 +130,7 @@
                         <div class="card border-0">
                             <div class="card-body">
                                 <h5 class="fw-semibold d-flex align-items-center gap-2 mb-4">
-                                    <img src="{{ asset('public/assets/admin-module/img/svg/android.svg') }}" class="svg"
+                                    <img src="{{ dynamicAsset('public/assets/admin-module/img/svg/android.svg') }}" class="svg"
                                          alt="{{ translate('Android logo') }}">
                                     {{ translate('For_Android') }}
                                 </h5>
@@ -148,7 +148,7 @@
                                                    value="{{ env('APP_MODE')!='demo'?(($driverAppVersionControlForAndroid && array_key_exists('minimum_app_version',$driverAppVersionControlForAndroid)) ? $driverAppVersionControlForAndroid['minimum_app_version'] : old('minimum_driver_app_version_for_android')) : ''}}"
                                                    id="minimum_driver_app_version_for_android"
                                                    class="form-control" placeholder="{{ translate('Ex: 14.2') }}"
-                                                   required>
+                                                   required tabindex="5">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -163,7 +163,7 @@
                                                    value="{{ env('APP_MODE')!='demo'?(($driverAppVersionControlForAndroid && array_key_exists('app_url',$driverAppVersionControlForAndroid)) ? $driverAppVersionControlForAndroid['app_url'] : old('driver_app_url_for_android')) : ''}}"
                                                    id="driver_app_url_for_android"
                                                    class="form-control"
-                                                   placeholder="{{ translate('Enter_download_link') }}" required>
+                                                   placeholder="{{ translate('Enter_download_link') }}" required tabindex="6">
                                         </div>
                                     </div>
                                 </div>
@@ -172,7 +172,7 @@
                         <div class="card border-0">
                             <div class="card-body">
                                 <h5 class="fw-semibold d-flex align-items-center gap-2 mb-4">
-                                    <img src="{{ asset('public/assets/admin-module/img/svg/apple.svg') }}" class="svg"
+                                    <img src="{{ dynamicAsset('public/assets/admin-module/img/svg/apple.svg') }}" class="svg"
                                          alt="{{ translate('iOS logo') }}">
                                     {{ translate('For iOS') }}
                                 </h5>
@@ -189,7 +189,7 @@
                                                    value="{{ env('APP_MODE')!='demo'?(($driverAppVersionControlForIos && array_key_exists('minimum_app_version',$driverAppVersionControlForIos)) ? $driverAppVersionControlForIos['minimum_app_version'] : old('minimum_driver_app_version_for_ios')) : ''}}"
                                                    id="minimum_driver_app_version_for_ios"
                                                    class="form-control" placeholder="{{ translate('Ex: 14.2') }}"
-                                                   required>
+                                                   required tabindex="7">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -204,7 +204,7 @@
                                                    value="{{ env('APP_MODE')!='demo'?(($driverAppVersionControlForIos && array_key_exists('app_url',$driverAppVersionControlForIos)) ? $driverAppVersionControlForIos['app_url'] : old('driver_app_url_for_ios')) : ''}}"
                                                    id="driverAppUrlForIos"
                                                    class="form-control"
-                                                   placeholder="{{ translate('Enter_download_link') }}" required>
+                                                   placeholder="{{ translate('Enter_download_link') }}" required tabindex="8">
                                         </div>
                                     </div>
                                 </div>
@@ -215,7 +215,7 @@
             </div>
             <div class="d-flex justify-content-end mt-4">
                 <button type="{{env('APP_MODE')!='demo'?'submit':'button'}}"
-                        class="btn btn-primary text-uppercase btn-lg call-demo">{{ translate('save') }}</button>
+                        class="btn btn-primary text-uppercase btn-lg call-demo" tabindex="9">{{ translate('save') }}</button>
             </div>
         </form>
     </div>

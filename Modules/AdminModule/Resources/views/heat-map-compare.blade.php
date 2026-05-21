@@ -3,13 +3,13 @@
 @extends('adminmodule::layouts.master')
 
 @push('css_or_js')
-    <link rel="stylesheet" href="{{asset('public/assets/admin-module/plugins/daterangepicker/daterangepicker.css')}}">
-    <link rel="stylesheet" href="{{asset('public/assets/admin-module/plugins/apex/apexcharts.css')}}"/>
-    <link rel="stylesheet" href="{{asset('public/assets/admin-module/plugins/swiper@11/swiper-bundle.min.css')}}"/>
+    <link rel="stylesheet" href="{{dynamicAsset('public/assets/admin-module/plugins/daterangepicker/daterangepicker.css')}}">
+    <link rel="stylesheet" href="{{dynamicAsset('public/assets/admin-module/plugins/apex/apexcharts.css')}}"/>
+    <link rel="stylesheet" href="{{dynamicAsset('public/assets/admin-module/plugins/swiper@11/swiper-bundle.min.css')}}"/>
     {{-- callback=initLazyLoadedMaps --}}
     @php($map_key = businessConfig(GOOGLE_MAP_API)?->value['map_api_key'] ?? null)
     <script src="https://maps.googleapis.com/maps/api/js?key={{$map_key}}&libraries=places"></script>
-    <script src="{{asset('public/assets/admin-module/js/maps/markerclusterer.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/maps/markerclusterer.js')}}"></script>
 @endpush
 
 @section('content')
@@ -32,38 +32,59 @@
                 <div class="card-body">
                     <div class="zone-lists d-flex flex-wrap gap-3">
                         <div class="zone-lists__left">
-                            <h4 class="mb-2">{{translate("Filter")}}</h4>
+                            <h4 class="mb-20">{{translate("Filter")}}</h4>
                             <form class="mb-4" action="{{url()->full()}}" method="GET">
-                                <div class="mb-3">
-                                    <label for="zone" class="form-label">{{translate("Zone")}} <i
-                                            class="bi bi-info-circle-fill text-primary" data-bs-toggle="tooltip"
-                                            title="{{translate("Specify the zone for heatmap analysis")}}"></i></label>
-                                    <select class="form-select js-select" id="zone" name="zone_id" required>
-                                        <option selected disabled>{{translate("select_zone")}}</option>
-                                        @foreach($allZones as $allZone)
-                                            <option
-                                                value="{{$allZone?->id}}" {{$zone->id == $allZone?->id ? "selected" : ""}}>{{$allZone->name}}</option>
-                                        @endforeach
-                                    </select>
+                                <div class="mb-30">
+                                    <div class="floating-form-group">
+                                        <label for="zone" class="floating-form-label fs-12">{{translate("Select Zone")}} <i
+                                                class="bi bi-info-circle-fill fs-10 text-primary" data-bs-toggle="tooltip"
+                                                title="{{translate("Specify the zone for heatmap analysis")}}"></i></label>
+                                        <select class="form-select js-select" id="zone" name="zone_id" required>
+                                            <option selected disabled>{{translate("select_zone")}}</option>
+                                            @foreach($allZones as $allZone)
+                                                <option
+                                                    value="{{$allZone?->id}}" {{$zone->id == $allZone?->id ? "selected" : ""}}>{{$allZone->name}}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="mb-3">
-                                    <label for="date" class="form-label">{{translate("Select Time Frame")}} <i
-                                            class="bi bi-info-circle-fill text-primary" data-bs-toggle="tooltip"
-                                            title="{{translate("Choose the timeframe to display the heatmap")}}"></i></label>
-                                    <div class="position-relative">
-                                        <input type="text" class="form-control date-range-picker"
-                                               value="{{$dateRange}}" name="date_range"
-                                               id="dateRange" required autocomplete="off">
-                                        <span class="icon-calendar">
-                                            <i class="bi bi-calendar-event"></i>
-                                        </span>
+                                <div class="mb-30">
+                                    <div class="floating-form-group ">
+                                        <label for="times" class="floating-form-label fs-12">{{translate("Select Time Frame")}} <i
+                                                class="bi bi-info-circle-fill fs-10 text-primary" data-bs-toggle="tooltip"
+                                                title="{{translate("Select Time Frame")}}"></i></label>
+                                        <select class="form-select js-select select-time-frame" id="times" name="time_frame" required>
+                                            <option value="{{ ALL_TIME }}"
+                                                @selected(!request()->has('time_frame') || request()->input('time_frame') == ALL_TIME)>
+                                                {{translate("All Time")}}
+                                            </option>
+                                            <option value="{{ THIS_WEEK }}" @selected((request()->input('time_frame') ?? '') == THIS_WEEK)>{{translate("This Week")}}</option>
+                                            <option value="{{ THIS_MONTH }}" @selected((request()->input('time_frame') ?? '') == THIS_MONTH)>{{translate("This Month")}}</option>
+                                            <option value="{{ THIS_YEAR }}" @selected((request()->input('time_frame') ?? '') == THIS_YEAR)>{{translate("This Year")}}</option>
+                                            <option value="{{ CUSTOM }}" @selected((request()->input('time_frame') ?? '') == CUSTOM)>{{translate("Custom")}}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-30 d-none">
+                                    <div class="floating-form-group">
+                                        <label for="date" class="floating-form-label fs-12">{{translate("Date Range")}} <i
+                                                class="bi bi-info-circle-fill fs-10 text-primary" data-bs-toggle="tooltip"
+                                                title="{{translate("Choose the timeframe to display the heatmap")}}"></i></label>
+                                        <div class="position-relative">
+                                            <input type="text" class="form-control date-range-picker"
+                                                   value="{{$dateRange}}" name="date_range"
+                                                   id="dateRange" required autocomplete="off">
+                                            <span class="icon-calendar">
+                                                <i class="bi bi-calendar-event"></i>
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="d-flex justify-content-end gap-3">
-                                    <button class="btn btn-secondary flex-grow-1 justify-content-center text-uppercase"
-                                            type="reset">{{translate("Reset")}}
-                                    </button>
-                                    <button class="btn btn-primary flex-grow-1 justify-content-center text-uppercase"
+                                    <a href="{{ route('admin.heat-map-compare') }}" class="btn btn-secondary flex-grow-1 justify-content-center text-uppercase"
+                                            >{{translate("Reset")}}
+                                    </a>
+                                    <button class="btn btn-primary cmn_focus flex-grow-1 justify-content-center text-uppercase"
                                             type="submit">{{translate("Submit")}}
                                     </button>
                                 </div>
@@ -105,7 +126,7 @@
                                 @empty
                                     <div class="card gap-3 p-4">
                                         <div class="d-flex justify-content-center"><img
-                                                src="{{asset("public/assets/admin-module/img/zone_empty.png")}}"
+                                                src="{{dynamicAsset("public/assets/admin-module/img/zone_empty.png")}}"
                                                 alt=""></div>
                                         <div
                                             class="text-capitalize d-flex justify-content-center">{{translate("no_result_found")}}</div>
@@ -213,13 +234,13 @@
 @endsection
 
 @push('script')
-    <script src="{{asset('public/assets/admin-module/plugins/apex/apexcharts.min.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/plugins/apex/apexcharts.min.js')}}"></script>
     <script type="text/javascript"
-            src="{{asset('public/assets/admin-module/plugins/daterangepicker/moment.min.js')}}"></script>
-    <script src="{{asset('public/assets/admin-module/plugins/daterangepicker/daterangepicker.min.js')}}"></script>
-    <script src="{{asset('public/assets/admin-module/plugins/swiper@11/swiper-bundle.min.js')}}"></script>
-    <script src="{{asset('public/assets/admin-module/js/date-range-picker.js')}}"></script>
-    <script src="{{asset('public/assets/admin-module/js/maps/map-init.js')}}"></script>
+            src="{{dynamicAsset('public/assets/admin-module/plugins/daterangepicker/moment.min.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/plugins/daterangepicker/daterangepicker.min.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/plugins/swiper@11/swiper-bundle.min.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/date-range-picker.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/maps/map-init.js')}}"></script>
 
     <script>
         $(document).ready(function () {
@@ -350,14 +371,52 @@
 
         function toggleRelatedInput(checkbox) {
             const checkboxValue = checkbox.value;
-            console.log(checkboxValue)
             if (checkbox.checked) {
-                console.log("checked");
                 $("#slider" + checkboxValue).removeClass("d-none"); // Hide the related input
             } else {
-                console.log("unchecked");
                 $("#slider" + checkboxValue).addClass("d-none"); // Hide the related input
             }
         }
+
+        function toggleDateRangePicker() {
+            const selectedValue = $('.select-time-frame').val();
+            const $dateRangePicker = $('.date-range-picker');
+
+            if (selectedValue == 'custom') {
+                $dateRangePicker.closest('.mb-30').removeClass('d-none');
+            } else {
+                $dateRangePicker.closest('.mb-30').addClass('d-none');
+                let start, end;
+                if (selectedValue === 'all_time') {
+                    start = moment('2023-10-01');
+                    end = moment();
+                } else if (selectedValue === 'this_year') {
+                    start = moment().startOf('year');
+                    end = moment().endOf('year');
+                } else if (selectedValue === 'this_week') {
+                    start = moment().subtract(6, 'days');
+                    end = moment();
+                } else if (selectedValue === 'this_month') {
+                    start = moment().startOf('month');
+                    end = moment().endOf('month');
+                } else {
+                    start = moment('2023-10-01');
+                    end = moment();
+                }
+                $dateRangePicker.val(start.format('MM/DD/YYYY') + ' - ' + end.format('MM/DD/YYYY'));
+            }
+        }
+
+        $('.select-time-frame').on('change', function () {
+            toggleDateRangePicker();
+        });
+
+        $(document).ready(function () {
+            toggleDateRangePicker();
+            $('form').on('reset', function () {
+                setTimeout(toggleDateRangePicker, 0);
+            });
+        });
+
     </script>
 @endpush

@@ -1,7 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\ReviewModule\Http\Controllers\Api\New\ReviewController;
+use Modules\ReviewModule\Http\Controllers\Api\ReviewController;
+
 Route::group(['prefix' => 'customer'], function () {
     Route::group(['prefix' => 'review', 'middleware' => ['auth:api', 'maintenance_mode']], function () {
         Route::controller(ReviewController::class)->group(function () {

@@ -10,11 +10,11 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\PromotionManagement\Repository\CouponSetupRepositoryInterface;
-use Modules\PromotionManagement\Service\Interface\CouponSetupServiceInterface;
+use Modules\PromotionManagement\Service\Interfaces\CouponSetupServiceInterface;
 use Modules\TransactionManagement\Traits\TransactionTrait;
 use Modules\TripManagement\Repository\ParcelRefundRepositoryInterface;
 
-class ParcelRefundService extends BaseService implements Interface\ParcelRefundServiceInterface
+class ParcelRefundService extends BaseService implements Interfaces\ParcelRefundServiceInterface
 {
     use TransactionTrait;
 
@@ -28,7 +28,7 @@ class ParcelRefundService extends BaseService implements Interface\ParcelRefundS
         $this->couponSetupService = $couponSetupService;
     }
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $data = [];
         if (array_key_exists('type', $criteria)) {

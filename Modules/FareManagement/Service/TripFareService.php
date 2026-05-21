@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\FareManagement\Entities\TripFare;
 use Modules\FareManagement\Repository\TripFareRepositoryInterface;
 use Modules\FareManagement\Repository\ZoneWiseDefaultTripFareRepositoryInterface;
-use Modules\FareManagement\Service\Interface\TripFareServiceInterface;
+use Modules\FareManagement\Service\Interfaces\TripFareServiceInterface;
 
 class TripFareService extends BaseService implements TripFareServiceInterface
 {

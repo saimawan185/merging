@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{{asset('public/assets/admin-module/css/bootstrap.min.css')}}"/>
-    <link rel="stylesheet" href="{{asset('public/assets/admin-module/css/style.css')}}"/>
+    <link rel="stylesheet" href="{{dynamicAsset('public/assets/admin-module/css/bootstrap.min.css')}}"/>
+    <link rel="stylesheet" href="{{dynamicAsset('public/assets/admin-module/css/style.css')}}"/>
     <style>
         .invoice-container {
             background-color: var(--bs-white);
@@ -37,6 +37,7 @@
             <th class="text-uppercase text-primary">{{translate('transaction_to')}}</th>
             <th class="text-uppercase text-primary">{{translate('credit')}}</th>
             <th class="text-uppercase text-primary">{{translate('balance')}}</th>
+            <th class="text-uppercase text-primary">{{translate('explanation')}}</th>
         </tr>
         </thead>
         <tbody>
@@ -50,6 +51,7 @@
                 <td>{{$d['transaction_to']}}</td>
                 <td>{{$d['credit']}}</td>
                 <td>{{$d['balance']}}</td>
+                <td>{{$d['trx_type'] ?? 'N/A'}}</td>
             </tr>
         @endforeach
 

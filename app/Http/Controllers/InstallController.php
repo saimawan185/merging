@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Traits\ActivationClass;
+use App\Traits\InstallUpdateTrait;
 use App\Traits\UnloadedHelpers;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -15,10 +16,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\FirebasePushNotificationServiceInterface;
-use Modules\BusinessManagement\Service\Interface\NotificationSettingServiceInterface;
-use Modules\PromotionManagement\Service\Interface\CouponSetupServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\FirebasePushNotificationServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\NotificationSettingServiceInterface;
+use Modules\PromotionManagement\Service\Interfaces\CouponSetupServiceInterface;
 use Modules\UserManagement\Entities\User;
 use Modules\UserManagement\Entities\UserAccount;
 use Modules\UserManagement\Entities\UserLevel;
@@ -26,7 +27,7 @@ use Ramsey\Uuid\Uuid;
 
 class InstallController extends Controller
 {
-    use ActivationClass, UnloadedHelpers;
+    use ActivationClass, UnloadedHelpers, InstallUpdateTrait;
 
 
     protected $businessSetting;
@@ -224,6 +225,19 @@ Parcel ID is {ParcelId} You can track this parcel from this link {TrackingLink}"
         foreach ($modules as $module) {
             Artisan::call('module:enable', ['module' => $module]);
         }
+
+        #version 2.5
+        $this->setupScheduleTripSettingsData();
+
+        #version 2.7
+        $this->setupVersion2Point7Data();
+
+        #version 3.0
+        $this->setupDriverFaceVerificationData();
+
+        #version3.1
+        $this->setupThreePointOneData();
+
         return view('installation.step6');
     }
 
@@ -299,7 +313,7 @@ Parcel ID is {ParcelId} You can track this parcel from this link {TrackingLink}"
                     BUYER_USERNAME=' . session('username') . '
                     SOFTWARE_ID=MTAwMDAwMDA=
 
-                    SOFTWARE_VERSION=2.4
+                    SOFTWARE_VERSION=3.1
                     ';
             $file = fopen(base_path('.env'), 'w');
             fwrite($file, $output);

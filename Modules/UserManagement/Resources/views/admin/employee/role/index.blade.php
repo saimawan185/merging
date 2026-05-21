@@ -19,7 +19,7 @@
                         <div class="bg-fafafa p-4 rounded mb-4">
                             <label for="role-name" class="mb-2">{{translate('role_name')}}</label>
                             <input type="text" id="role-name" name="name" class="form-control"
-                                   placeholder="{{translate('Ex: Business Analyst')}}" required>
+                                   placeholder="{{translate('Ex: Business Analyst')}}" required tabindex="1">
                         </div>
 
                         <h6 class="fw-bold mb-3 text-capitalize">{{translate('Select Modules for Access')}}</h6>
@@ -43,9 +43,9 @@
                         @can('user_add')
                             <div class="d-flex gap-3 flex-wrap justify-content-end mt-5">
                                 <button
-                                    class="btn btn-secondary h-40px min-w-100px justify-content-center text-uppercase"
+                                    class="btn btn-secondary h-40px min-w-100px justify-content-center text-uppercase" tabindex="2"
                                     type="reset">{{ translate('Reset') }}</button>
-                                <button type="submit"
+                                <button type="submit" tabindex="3"
                                         class="btn btn-primary h-40px min-w-100px justify-content-center text-uppercase">{{ translate('Save') }}</button>
                             </div>
                         @endcan
@@ -89,15 +89,15 @@
                                                 </span>
                                             <input type="search" value="{{request()->get('search')}}" id="search"
                                                    class="theme-input-style search-form__input"
-                                                   placeholder="{{ translate('Search_here_by_Role_Name') }} ">
+                                                   placeholder="{{ translate('Search_here_by_Role_Name') }} " tabindex="4">
                                         </div>
-                                        <button type="submit" class="btn btn-primary search-submit"
+                                        <button type="submit" class="btn btn-primary search-submit" tabindex="5"
                                                 data-url="{{ url()->full() }}">{{translate('search')}}</button>
                                     </form>
 
                                     <div class="d-flex flex-wrap gap-3">
                                         @can('user_log')
-                                            <a href="{{route('admin.employee.role.log')}}"
+                                            <a href="{{route('admin.employee.role.log')}}" tabindex="6"
                                                class="btn btn-outline-primary px-3" data-bs-toggle="tooltip"
                                                data-bs-title="{{ translate('view_Log') }}">
                                                 <i class="bi bi-clock-fill"></i>
@@ -105,7 +105,7 @@
                                         @endcan
                                         @can('user_export')
                                             <div class="dropdown">
-                                                <button type="button" class="btn btn-outline-primary"
+                                                <button type="button" class="btn btn-outline-primary" tabindex="7"
                                                         data-bs-toggle="dropdown">
                                                     <i class="bi bi-download"></i>
                                                     {{translate('download')}}
@@ -201,7 +201,7 @@
                                                     <div
                                                         class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
                                                         <img
-                                                            src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
+                                                            src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
                                                             alt="" width="100">
                                                         <p class="text-center">{{translate('no_data_available')}}</p>
                                                     </div>

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\AdminModule\Entities\ActivityLog;
+use Modules\FareManagement\Entities\SurgePricingServiceCategory;
 use Modules\FareManagement\Entities\TripFare;
 
 class VehicleCategory extends Model
@@ -46,6 +47,11 @@ class VehicleCategory extends Model
     public function tripFares()
     {
         return $this->hasMany(TripFare::class, 'vehicle_category_id');
+    }
+
+    public function surgePricings()
+    {
+        return $this->morphMany(SurgePricingServiceCategory::class, 'service_category');
     }
 
     public function logs ()

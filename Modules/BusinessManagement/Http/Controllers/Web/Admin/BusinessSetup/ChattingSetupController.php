@@ -14,10 +14,10 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 use Modules\BusinessManagement\Http\Requests\SupportSavedReplyStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\QuestionAnswerServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\QuestionAnswerServiceInterface;
 use Modules\BusinessManagement\Http\Requests\QuestionAnswerStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\SupportSavedReplyServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\SupportSavedReplyServiceInterface;
 
 class ChattingSetupController extends BaseController
 {

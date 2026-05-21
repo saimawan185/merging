@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 use Modules\BusinessManagement\Http\Requests\CustomerSettingStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
 
 class CustomerSettingController extends BaseController
 {
@@ -28,7 +28,8 @@ class CustomerSettingController extends BaseController
         $this->authorize('business_view');
 
         $settings = $this->businessSettingService->getBy(criteria: ['settings_type' => CUSTOMER_SETTINGS]);
-        return view('businessmanagement::admin.business-setup.customer', compact('settings'));
+        $customerVerificationStatus = $this->businessSettingService->findOneBy(criteria: ['key_name'  => 'customer_verification'])?->value ?? 0;
+        return view('businessmanagement::admin.business-setup.customer', compact('settings', 'customerVerificationStatus'));
     }
 
     public function store(CustomerSettingStoreOrUpdateRequest $request): RedirectResponse|Renderable

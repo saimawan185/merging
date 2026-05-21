@@ -13,6 +13,7 @@ const CANCELLED = 'cancelled';
 const COMPLETED = 'completed';
 const RETURNING = 'returning';
 const RETURNED = 'returned';
+const OUT_FOR_PICKUP = 'out_for_pickup';
 const APPROVED = 'approved';
 const DENIED = 'denied';
 const REFUNDED = 'refunded';
@@ -32,8 +33,7 @@ const EXPIRED = 'expired';
 
 const BUSINESS_START_DATE = "2023-10-01";
 const DATE_FORMAT = "d/m/Y";
-const DASHBOARD_RECENT_TRANSACTIONS_DATE_FORMAT = "d M h:i a";
-const DASHBOARD_RECENT_TRIP_ACTIVITY_DATE_FORMAT = "m-d-Y, h:i A";
+const DASHBOARD_DATE_FORMAT = "d M h:i a";
 const ALL = 'all';
 const CUSTOM = 'custom';
 const PARCEL = 'parcel';
@@ -2724,6 +2724,7 @@ const MODULES = [
     'transaction_management' => ['view', 'export'],
     'business_management' => ['view', 'update', 'delete'],
     'help_and_support' => ['view'],
+    'blog_management' => ['view', 'add', 'update', 'delete', 'log', 'export'],
 ];
 
 const TELEPHONE_CODES = [
@@ -3008,6 +3009,8 @@ const GOVT_EMERGENCY_NUMBER_TYPE = [
 ];
 
 const NOTIFICATION_SUBTITLE = [
+    'customer_schedule_trip' => 'Setup push notifications for the schedule trip status updates to customers.',
+    'driver_schedule_trip' => 'Setup push notifications for the schedule trip status updates to customers.',
     'customer_regular_trip' => 'Setup push notifications for the regular trip status updates to customers.',
     'driver_regular_trip' => 'Setup push notifications for the regular trip status updates to drivers.',
     'customer_parcel' => 'Setup push notifications for the parcel status updates to customers.',
@@ -3022,4 +3025,61 @@ const NOTIFICATION_SUBTITLE = [
     'withdraw_request_others' => 'Setup notifications to users for Withdraw updates. ' ,
     'safety_alert_others' => 'Setup the safety alert notification for safety alert and problem solved.',
     'business_page_others' => 'Setup notification to users when updating any of the business pages.',
+    'cash_in_hand_others' => 'Send notification when driver exceeds the limit to hold cash.',
+    'face_verification_others' => 'Send notification to drivers about verification status'
 ];
+
+const IMAGE_ACCEPTED_EXTENSIONS = ".png, .jpg, .jpeg, .webp, .gif";
+const FILE_ACCEPTED_EXTENSIONS = ".csv, .xlsx, .pdf, .doc, .docx, .zip";
+
+const APPLICATION_IMAGE_FORMAT = "webp";
+
+const FACE_VERIFICATION_SETTINGS = "face_verification_settings";
+
+const AWS_REGIONS = [
+    'us-east-1'      => 'US East (N. Virginia)',
+    'us-east-2'      => 'US East (Ohio)',
+    'us-west-1'      => 'US West (N. California)',
+    'us-west-2'      => 'US West (Oregon)',
+
+    'af-south-1'     => 'Africa (Cape Town)',
+
+    'ap-east-1'      => 'Asia Pacific (Hong Kong)',
+    'ap-south-1'     => 'Asia Pacific (Mumbai)',
+    'ap-south-2'     => 'Asia Pacific (Hyderabad)',
+    'ap-northeast-1' => 'Asia Pacific (Tokyo)',
+    'ap-northeast-2' => 'Asia Pacific (Seoul)',
+    'ap-northeast-3' => 'Asia Pacific (Osaka)',
+    'ap-southeast-1' => 'Asia Pacific (Singapore)',
+    'ap-southeast-2' => 'Asia Pacific (Sydney)',
+    'ap-southeast-3' => 'Asia Pacific (Jakarta)',
+    'ap-southeast-4' => 'Asia Pacific (Melbourne)',
+    'ap-east-2'      => 'Asia Pacific (Taipei)',
+    'ap-southeast-5' => 'Asia Pacific (Malaysia)',
+    'ap-southeast-6' => 'Asia Pacific (New Zealand)',
+    'ap-southeast-7' => 'Asia Pacific (Thailand)',
+
+    'ca-central-1'   => 'Canada (Central)',
+    'ca-west-1'      => 'Canada West (Calgary)',
+
+    'eu-central-1'   => 'Europe (Frankfurt)',
+    'eu-central-2'   => 'Europe (Zurich)',
+    'eu-west-1'      => 'Europe (Ireland)',
+    'eu-west-2'      => 'Europe (London)',
+    'eu-west-3'      => 'Europe (Paris)',
+    'eu-north-1'     => 'Europe (Stockholm)',
+    'eu-south-1'     => 'Europe (Milan)',
+    'eu-south-2'     => 'Europe (Spain)',
+
+    'il-central-1'   => 'Israel (Tel Aviv)',
+
+    'me-south-1'     => 'Middle East (Bahrain)',
+    'me-central-1'   => 'Middle East (UAE)',
+
+    'mx-central-1'   => 'Mexico (Central)',
+
+    'sa-east-1'      => 'South America (São Paulo)',
+];
+
+const SUSPEND = 'suspend';
+const REACTIVATE = 'reactivate';

@@ -49,14 +49,22 @@ class LandingCTAStoreOrUpdateRequest extends FormRequest
             ],
             'image' => [
                 'image',
-                'mimes:jpg,png,jpeg,webp',
-                'max:5200'
+                'mimes:' . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS),
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))
             ],
             'background_image' => [
                 'image',
-                'mimes:jpg,png,jpeg,webp',
-                'max:5200'
+                'mimes:' . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS),
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))
             ],
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'image.max' => translate(key: 'The Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]),
+            'background_image.max' => translate(key: 'The Background Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]),
         ];
     }
 
@@ -68,5 +76,10 @@ class LandingCTAStoreOrUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

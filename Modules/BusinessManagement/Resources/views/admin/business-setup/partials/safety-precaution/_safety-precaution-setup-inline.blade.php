@@ -1,4 +1,4 @@
-<ul class="nav d-inline-flex nav--tabs p-1 rounded bg-white mb-3">
+<ul class="nav d-inline-flex nav--tabs nav--tabs__style2 p-1 rounded bg-transparent mb-3">
     <li class="nav-item text-capitalize">
         <a href="{{route('admin.business.setup.safety-precaution.index',SAFETY_ALERT)}}"
            class="nav-link {{Request::is('admin/business/setup/safety-precaution/safety-alert') ? 'active' : ''}}">{{translate("Safety Alert")}}</a>

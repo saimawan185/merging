@@ -35,7 +35,7 @@
                                 </div>
 
                                 <div class="d-flex justify-content-end gap-3">
-                                    <button type="submit" class="btn btn-primary">{{ translate('submit') }}</button>
+                                    <button type="submit" class="btn btn-primary cmn_focus">{{ translate('submit') }}</button>
                                 </div>
                             </div>
                         </div>
@@ -184,7 +184,7 @@
                                                     <tr class="">
                                                         <td colspan="4">
                                                             <div class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
-                                                                <img src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
+                                                                <img src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
                                                                 <p class="text-center">{{translate('no_data_available')}}</p>
                                                             </div>
                                                         </td>

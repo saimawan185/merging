@@ -27,14 +27,28 @@ class CustomerStoreOrUpdateRequest extends FormRequest
                     return $this->password != null;
                 }),
                 'same:password'],
-            'profile_image' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp|max:10000',
+            'profile_image' => 'nullable|image|mimes:'  . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS) . '|max:' . convertBytesToKiloBytes(maxUploadSize('image')),
             'identification_type' => 'nullable|in:passport,driving_license,nid',
             'identification_number' => 'nullable',
             'identity_images' => 'nullable|array',
             'existing_documents' => 'nullable|array',
-            'other_documents' => 'array',
-            'identity_images.*' => 'image|mimes:jpeg,jpg,png,gif,webp|max:10000',
+            'other_documents' => 'sometimes|array',
+            'other_documents.*' => 'mimes:'
+                . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS)
+                . ','
+                . str_replace(['.', ' '], '', FILE_ACCEPTED_EXTENSIONS)
+                . '|max:' . convertBytesToKiloBytes(maxUploadSize('file')),
+            'identity_images.*' => 'image|mimes:'  . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS) . '|max:' . convertBytesToKiloBytes(maxUploadSize('image')),
             'existing_identity_images' => 'nullable|array',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'profile_image.max' => translate(key: 'The Driver Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]),
+            'identity_images.*.max' => translate(key: 'Each Identity Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')]),
+            'other_documents.*.max' => translate(key: 'Each Document must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('file')]),
         ];
     }
 
@@ -46,5 +60,10 @@ class CustomerStoreOrUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

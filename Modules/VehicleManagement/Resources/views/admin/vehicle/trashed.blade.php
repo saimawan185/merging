@@ -68,8 +68,8 @@
                                                                 <div class="avatar bg-transparent rounded">
                                                                     <img src="{{ onErrorImage(
                                                                         $vehicle?->model?->image,
-                                                                        asset('storage/app/public/vehicle/model') . '/' . $vehicle?->model?->image,
-                                                                        asset('public/assets/admin-module/img/media/car.png'),
+                                                                        dynamicStorage('storage/app/public/vehicle/model') . '/' . $vehicle?->model?->image,
+                                                                        dynamicAsset('public/assets/admin-module/img/media/car.png'),
                                                                         'vehicle/model/',
                                                                     ) }}"
                                                                         class="dark-support fit-object-contain rounded"
@@ -124,7 +124,7 @@
                                                     <tr>
                                                         <td colspan="14">
                                                             <div class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
-                                                                <img src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
+                                                                <img src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
                                                                 <p class="text-center">{{translate('no_data_available')}}</p>
                                                             </div>
                                                         </td>

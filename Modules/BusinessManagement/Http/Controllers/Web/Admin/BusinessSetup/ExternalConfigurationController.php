@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 use Modules\BusinessManagement\Http\Requests\ExternalConfigurationStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\ExternalConfigurationServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\ExternalConfigurationServiceInterface;
 
 class ExternalConfigurationController extends BaseController
 {

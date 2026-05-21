@@ -19,6 +19,9 @@
                         enctype="multipart/form-data" method="POST">
                         @csrf
                         @method('PUT')
+                        @php
+                            $maxSize = readableUploadMaxFileSize('image');
+                        @endphp
                         <div class="card">
                             <div class="card-body">
                                 <h5 class="text-primary text-uppercase mb-4">{{ translate('category_edit') }}</h5>
@@ -27,15 +30,15 @@
                                     <div class="col-md-6">
                                         <div class="mb-4">
                                             <label for="category_name"
-                                                class="mb-2">{{ translate('category_name') }}</label>
+                                                class="mb-2">{{ translate('category_name') }}<span class="text-danger">*</span></label>
                                             <input type="text" id="category_name" required name="category_name"
                                                 class="form-control" value="{{ $category->name }}"
                                                 placeholder="Ex: Category">
                                         </div>
                                         <div class="mb-4">
                                             <label for="category_type"
-                                                class="mb-2">{{ translate('category_type') }}</label>
-                                            <select id="category_type" name="type" class="form-control js-select"
+                                                class="mb-2">{{ translate('category_type') }}<span class="text-danger">*</span></label>
+                                            <select id="category_type" name="type" class="form-control js-select cmn_focus"
                                                 data-toggle="tooltip" data-placement="top" title="Tooltip on top">
                                                 <option value="car" {{ $category['type'] == 'car' ? 'selected' : '' }}>
                                                     {{ translate('car') }}</option>
@@ -46,7 +49,7 @@
                                         </div>
                                         <div class="mb-4">
                                             <label for="short_desc"
-                                                class="mb-2">{{ translate('short_description') }}</label>
+                                                class="mb-2">{{ translate('short_description') }}<span class="text-danger">*</span></label>
                                             <div class="character-count">
                                                     <textarea id="short_desc" rows="5" name="short_desc"
                                                               class="form-control character-count-field" maxlength="800"
@@ -58,12 +61,12 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="card-body d-flex flex-column gap-3">
-                                            <h5 class="text-center text-capitalize">{{ translate('category_image') }}
+                                            <h5 class="text-center text-capitalize">{{ translate('category_image') }}<span class="text-danger">*</span>
                                             </h5>
 
                                             <div class="d-flex justify-content-center">
                                                 <div class="upload-file auto profile-image-upload-file">
-                                                    <input type="file" class="upload-file__input" accept=".png" name="category_image">
+                                                    <input type="file" class="upload-file__input" accept=".png" name="category_image" data-max-upload-size="{{ $maxSize }}">
                                                     <span class="edit-btn">
                                                         <i class="bi bi-pencil-square text-primary"></i>
                                                     </span>
@@ -73,8 +76,8 @@
                                                             id="image_id"
                                                             src="{{ onErrorImage(
                                                                 $category?->image,
-                                                                asset('storage/app/public/vehicle/category') . '/' . $category?->image,
-                                                                asset('public/assets/admin-module/img/media/upload-file.png'),
+                                                                dynamicStorage('storage/app/public/vehicle/category') . '/' . $category?->image,
+                                                                dynamicAsset('public/assets/admin-module/img/media/upload-file.png'),
                                                                 'vehicle/category/',
                                                             ) }}"
                                                              loading="lazy" alt="">
@@ -83,15 +86,16 @@
                                             </div>
 
                                             <p class="opacity-75 mx-auto text-center max-w220">
-                                                {{ translate('5MB_image_note') }}</p>
+                                                {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => '.png', 'imageSize' => $maxSize]) }}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="d-flex justify-content-end gap-3">
                                     <button type="reset" id="reset_btn"
-                                        class="btn btn-secondary">{{ translate('reset') }}</button>
-                                    <button type="submit" class="btn btn-primary">{{ translate('update') }}</button>
+                                        class="btn btn-secondary cmn_reset">{{ translate('reset') }}</button>
+                                    <button type="submit" class="btn btn-primary cmn_focus">{{ translate('update') }}</button>
                                 </div>
                             </div>
                         </div>
@@ -109,7 +113,7 @@
         "use strict";
         // Assuming you have a reset button with ID 'reset-button'
         let resetButton = $('#reset_btn');
-        let defaultImageSrc = '{{ asset('public/assets/admin-module/img/media/upload-file.png') }}';
+        let defaultImageSrc = '{{ dynamicAsset('public/assets/admin-module/img/media/upload-file.png') }}';
         let imageElement = $('#image_id');
         let fileInput = $('.upload-file__input');
 

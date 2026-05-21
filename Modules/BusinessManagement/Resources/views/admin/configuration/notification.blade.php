@@ -111,7 +111,7 @@
                             @endforelse
                         </div>
                         <div class="d-flex justify-content-end">
-                            <button class="btn btn-primary" type="submit">{{ translate('submit') }}</button>
+                            <button class="btn btn-primary cmn_focus" type="submit">{{ translate('submit') }}</button>
                         </div>
                     </form>
                 </div>

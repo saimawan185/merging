@@ -1,6 +1,6 @@
 {{--Custom Modal Start--}}
 <div class="modal fade" id="customModal">
-    <div class="modal-dialog status-warning-modal">
+    <div class="modal-dialog status-warning-modal modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header border-0">
                 <button type="button" class="btn-close" data-bs-toggle="modal">
@@ -11,7 +11,7 @@
                     <div>
                         <div class="text-center">
                             <img alt="" class="mb-4" id="icon"
-                                 src="{{asset('public/assets/admin-module/img/svg/blocked_customer.svg')}}">
+                                 src="{{dynamicAsset('public/assets/admin-module/img/svg/blocked_customer.svg')}}">
                             <h5 class="modal-title mb-3" id="title">{{translate("Are you sure?")}}</h5>
                         </div>
                         <div class="text-center mb-4 pb-2">
@@ -34,7 +34,7 @@
 
 {{--Customer Level Setting Warning Modal Start--}}
 <div class="modal fade" id="customerLevelSettingWarningModal">
-    <div class="modal-dialog status-warning-modal">
+    <div class="modal-dialog modal-dialog-centered status-warning-modal">
         <div class="modal-content">
             <div class="modal-header border-0">
                 <button type="button" class="btn-close" data-bs-toggle="modal">
@@ -45,7 +45,7 @@
                     <div>
                         <div class="text-center">
                             <img alt="" class="mb-4" id="icon"
-                                 src="{{asset('public/assets/admin-module/img/warning.png')}}">
+                                 src="{{dynamicAsset('public/assets/admin-module/img/warning.png')}}">
                             <h5 class="modal-title mb-3"
                                 id="title">{{translate("This feature is turned off from settings")}}</h5>
                         </div>
@@ -70,7 +70,7 @@
 {{--Customer Level Setting Warning Modal End--}}
 {{--Driver Level Setting Warning Modal Start--}}
 <div class="modal fade" id="driverLevelSettingWarningModal">
-    <div class="modal-dialog status-warning-modal">
+    <div class="modal-dialog modal-dialog-centered status-warning-modal">
         <div class="modal-content">
             <div class="modal-header border-0">
                 <button type="button" class="btn-close" data-bs-toggle="modal">
@@ -81,7 +81,7 @@
                     <div>
                         <div class="text-center">
                             <img alt="" class="mb-4" id="icon"
-                                 src="{{asset('public/assets/admin-module/img/warning.png')}}">
+                                 src="{{dynamicAsset('public/assets/admin-module/img/warning.png')}}">
                             <h5 class="modal-title mb-3"
                                 id="title">{{translate("This feature is turned off from settings")}}</h5>
                         </div>
@@ -117,7 +117,7 @@
                     <div>
                         <div class="text-center">
                             <img alt="" class="mb-4" id="icon"
-                                 src="{{asset('public/assets/admin-module/img/sms_config_modal.png')}}">
+                                 src="{{dynamicAsset('public/assets/admin-module/img/sms_config_modal.png')}}">
                             <h5 class="modal-title mb-3" id="title">{{translate("Set Up SMS Configuration First")}}</h5>
                         </div>
                         <div class="text-center mb-4 pb-2">
@@ -270,9 +270,9 @@
 
                     </div>
                     <div class="d-flex gap-10px justify-content-end">
-                        <button class="btn btn-secondary" data-bs-dismiss="modal"
+                        <button class="btn btn-secondary cmn_reset" data-bs-dismiss="modal"
                                 type="button">{{ translate('Cancel') }}</button>
-                        <button class="btn btn-primary"
+                        <button class="btn btn-primary cmn_focus"
                                 type="submit">{{ translate('Make Refund') }}</button>
                     </div>
                 </form>
@@ -291,7 +291,7 @@
      {{--     data-bs-backdrop="static"--}}
      {{--     data-bs-keyboard="false"--}}
      aria-modal="true" role="dialog">
-    <div class="modal-dialog status-warning-modal">
+    <div class="modal-dialog status-warning-modal modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header border-0">
                 <button type="button" class="btn-close" data-bs-toggle="modal">
@@ -337,7 +337,7 @@
                 </button>
             </div>
             <div class="modal-body text-center">
-                <img width="80" height="80" src="{{ asset('public/assets/admin-module/img/modal/mark.png') }}"
+                <img width="80" height="80" src="{{ dynamicAsset('public/assets/admin-module/img/modal/mark.png') }}"
                      alt="">
                 <h5 class="title-color mt-4 mb-2 "
                     id="vehicleRequestApprovalTitle"> {{ translate('Are you sure you want to approve the vehicle') }}?
@@ -373,7 +373,7 @@
             <div class="modal-body">
                 <div class="text-center">
                     <img width="80" height="80"
-                         src="{{ asset('public/assets/admin-module/img/modal/delete.png') }}" alt="">
+                         src="{{ dynamicAsset('public/assets/admin-module/img/modal/delete.png') }}" alt="">
                     <h5 class="title-color mt-4 mb-2"> {{ translate('Are you sure you want to deny the vehicle') }}?
                     </h5>
                     <p>{{ translate('Please review the information carefully before confirming.') }}
@@ -421,7 +421,7 @@
             <div class="modal-body">
                 <div class="text-center">
                     <img width="80" height="80"
-                         src="{{ asset('public/assets/admin-module/img/modal/delete.png') }}" alt="">
+                         src="{{ dynamicAsset('public/assets/admin-module/img/modal/delete.png') }}" alt="">
                     <h5 class="title-color mt-4 mb-2"> {{ translate('Are you sure you want to deny the vehicle') }}?
                     </h5>
                     <p>{{ translate('Please review the information carefully before confirming.') }}
@@ -448,7 +448,7 @@
 
 {{--deleteModal--}}
 <div class="modal fade" id="deleteModal">
-    <div class="modal-dialog status-warning-modal">
+    <div class="modal-dialog status-warning-modal modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header border-0">
                 <button type="button" class="btn-close" data-bs-toggle="modal">
@@ -459,7 +459,7 @@
                     <div>
                         <div class="text-center">
                             <img alt="" class="mb-4" id="deleteIcon"
-                                 src="{{asset('public/assets/admin-module/img/modal/trash.png')}}">
+                                 src="{{dynamicAsset('public/assets/admin-module/img/modal/trash.png')}}">
                             <h5 class="modal-title mb-3" id="deleteTitle">{{translate("Are you sure?")}}</h5>
                         </div>
                         <div class="text-center mb-4 pb-2">
@@ -484,6 +484,40 @@
     </div>
 </div>
 
+{{--deleteBlogCategoryModal--}}
+<div class="modal fade" id="deleteBlogCategoryModal">
+    <div class="modal-dialog status-warning-modal modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <button type="button" class="btn-close" data-bs-toggle="modal">
+                </button>
+            </div>
+            <div class="modal-body pb-5 pt-0">
+                <div class="max-349 mx-auto">
+                    <div>
+                        <div class="text-center">
+                            <img alt="" class="mb-4" id="deleteBlogCategoryModalIcon"
+                                 src="{{dynamicAsset('public/assets/admin-module/img/modal/trash.png')}}">
+                            <h5 class="modal-title mb-3" id="deleteBlogCategoryTitle">{{translate("Are you sure?")}}</h5>
+                        </div>
+                        <div class="text-center mb-4 pb-2">
+                            <p id="deleteBlogCategorySubTitle">{{translate("Want to delete")}}</p>
+                        </div>
+                    </div>
+                    <div class="btn--container justify-content-center">
+                        <button type="button" class="btn btn-danger min-w-120"
+                                id="deleteBlogCategoryModalConfirmBtn">{{translate('Ok')}}</button>
+                        <button type="button" class="btn btn-secondary min-w-120" id="deleteBlogCategoryModalCancelBtn"
+                                data-bs-toggle="modal">
+                            {{translate('Cancel')}}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 {{--safetyAlertNotificationModal--}}
 <div class="modal fade" id="safetyAlertNotificationModal" aria-modal="true" role="dialog">
@@ -498,7 +532,7 @@
                     <div>
                         <div class="text-center">
                             <img alt="" class="mb-4" id="deleteIcon"
-                                 src="{{asset('public/assets/admin-module/img/safety-alert-shield-modal-icon-red.svg')}}">
+                                 src="{{dynamicAsset('public/assets/admin-module/img/safety-alert-shield-modal-icon-red.svg')}}">
                             <h5 class="modal-title mb-3" id="safetyAlertNotificationTitle"></h5>
                         </div>
                         <div class="text-center mb-4 pb-2">
@@ -533,8 +567,9 @@
                     <div>
                         <div class="text-center">
                             <img alt="" class="mb-4" id="icon"
-                                 src="{{asset('public/assets/admin-module/img/svg/read-instruction-letter.svg')}}">
-                            <h4 class="modal-title mb-3" id="title">{{translate("Add dynamic value to the message")}}</h4>
+                                 src="{{dynamicAsset('public/assets/admin-module/img/svg/read-instruction-letter.svg')}}">
+                            <h4 class="modal-title mb-3"
+                                id="title">{{translate("Add dynamic value to the message")}}</h4>
                         </div>
                         <div class="text-start mb-4 pb-2">
                             <p id="subTitle">{{translate("You can add variables mentioned in the below to include dynamic content. Here are some examples of placeholders you can use:")}}</p>
@@ -545,11 +580,14 @@
                                 <li><b>{tripId} =</b> The unique identifier for the trip.</li>
                                 <li><b>{otp} =</b> One-Time Password used for verification.</li>
                                 <li><b>{levelName} =</b> The name or description of the user level.</li>
-                                <li><b>{walletAmount} =</b> The balance in the user's wallet before or after a transaction.</li>
+                                <li><b>{walletAmount} =</b> The balance in the user's wallet before or after a
+                                    transaction.
+                                </li>
                                 <li><b>{withdrawNote} =</b> A note or description for the withdrawal transaction.</li>
                                 <li><b>{referralRewardAmount} =</b> The reward amount earned through a referral.</li>
                                 <li><b>{parcelId} =</b> The unique identifier for a parcel or shipment.</li>
-                                <li><b>{approximateAmount} =</b> The estimated amount for the transaction or service.</li>
+                                <li><b>{approximateAmount} =</b> The estimated amount for the transaction or service.
+                                </li>
                             </ul>
                         </div>
                     </div>
@@ -560,81 +598,114 @@
 </div>
 {{--Read Instruction Modal End--}}
 
-{{--Read Instruction for push notification Modal with slider Start--}}
-<div class="modal fade" id="ReadInstructionSliderModal">
-    <div class="modal-dialog">
+{{--Surge Price Ovelap Modal Start--}}
+<div class="modal fade z-3" id="surgePriceOverlapModal">
+    <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
-            <div class="modal-header px-4 border-0">
-                <h6 class="d-flex gap-3 align-items-center flex-grow-1">
-                    <i class="bi bi-exclamation-circle-fill text-danger"></i>
-                    {{translate("Notification Message ")}}
-                </h6>
+            <div class="modal-header border-0">
                 <button type="button" class="btn-close" data-bs-toggle="modal">
                 </button>
             </div>
-            <div class="modal-body px-0 pt-0 pb-4">
-                <div class="swiper instruction-carousel instruction-carousel_new">
-                    <div class="swiper-wrapper">
-                        <div class="swiper-slide px-4">
-                            <div class="bg-white border rounded p-3">
-                                <div class="mb-3">
-                                    <h6 class="mb-3">{{translate("Regular Trip")}}</h6>
-                                    <p class="fs-12">{{translate("Setup notifications for the regular trip status updates to customers & drivers")}}. {{translate("Here are some examples of placeholders you can use")}}:</p>
-                                </div>
-                                <div class="bg-F6F6F6 p-3 rounded fs-12 title-color">
-                                    <div class="d-flex flex-column gap-3">
-                                        <div><b>{paidAmount} =</b> {{translate("The total amount paid by the customer")}}.</div>
-                                        <div><b>{methodName} =</b> {{translate("The payment method used (e.g., credit card, PayPal)")}}.</div>
-                                        <div><b>{tipsAmount} =</b> {{translate("The total amount of tips paid by the customer")}}.</div>
-                                        <div><b>{tripId} =</b> {{translate("The unique identifier for the trip")}}.</div>
-                                    </div>
-                                </div>
-                            </div>
+            <div class="modal-body pb-5 pt-0">
+                <div class="max-349 mx-auto">
+                    <div>
+                        <div class="text-center">
+                            <img alt="" class="mb-4" id="icon"
+                                 src="{{dynamicAsset('public/assets/admin-module/img/modal/zone-time-overlapping.png')}}"
+                                 height="62" width="63">
+                            <h5 class="modal-title mb-3" id="title">{{translate("Surge Price Setup Overlap")}}</h5>
                         </div>
-                        <div class="swiper-slide px-4">
-                            <div class="bg-white border rounded p-3">
-                                <div class="mb-3">
-                                    <h6 class="mb-3">{{translate("parcel")}}</h6>
-                                    <p class="fs-12">{{translate("Setup notifications for the parcel status updates to customers & drivers")}}. {{translate("Here are some examples of placeholders you can use")}}:</p>
-                                </div>
-                                <div class="bg-F6F6F6 p-3 rounded fs-12 title-color">
-                                    <div class="d-flex flex-column gap-3">
-                                        <div><b>{otp} =</b> {{translate("One-Time Password used for verification.")}}.</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="swiper-slide px-4">
-                            <div class="bg-white border rounded p-3">
-                                <div class="mb-3">
-                                    <h6 class="mb-3">{{translate("others")}}</h6>
-                                    <p class="fs-12">{{translate("Set up notifications to keep users informed and engaged across all features")}}. {{translate("Here are some examples of placeholders you can use")}}:</p>
-                                </div>
-                                <div class="bg-F6F6F6 p-3 rounded fs-12 title-color">
-                                    <div class="d-flex flex-column gap-3">
-                                        <div><b>{userName} =</b> {{translate("The name of the customer or user")}}.</div>
-                                        <div><b>{levelName} =</b> {{translate(" The name or description of the user level.")}}.</div>
-                                        <div><b>{walletAmount} =</b> {{translate("The balance in the user's wallet before or after a transaction")}}.</div>
-                                        <div><b>{withdrawNote} =</b> {{translate("A note or description for the withdrawal transaction")}}.</div>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="text-center mb-4 pb-2">
+                            <p id="subTitle">{{ translate('This surge price overlaps with another. Please change the module or reschedule to fix it.') }}</p>
                         </div>
                     </div>
-
-                    <div class="swiper-button-next hover_show"></div>
-                    <div class="swiper-button-prev hover_show"></div>
-                </div>
-
-                <div class="pt-3">
-                    <div class="bottom_arrow">
-                        <div class="swiper-button-prev"></div>
-                        <div class="instruction-pagination-custom_new"></div>
-                        <div class="swiper-button-next"></div>
+                    <div class="btn--container justify-content-center">
+                        <button type="reset"
+                                class="btn btn-primary min-w-120"
+                                data-bs-dismiss="modal"
+                                id="">{{translate('okay')}}</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-{{--Read Instruction Modal with slider End--}}
+{{--Surge Price Ovelap Modal End--}}
+
+{{--surge price change modal--}}
+<div class="modal fade" id="surgePriceModalForStatus"
+     aria-modal="true" role="dialog">
+    <div class="modal-dialog status-warning-modal">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <button type="button" class="btn-close" data-bs-toggle="modal">
+                </button>
+            </div>
+            <div class="modal-body pb-5 pt-0">
+                <div class="max-349 mx-auto">
+                    <div>
+                        <div class="text-center">
+                            <img alt="" class="mb-4" id="iconForSurgePriceStatus"
+                                 src="">
+                            <div class="swal2-icon swal2-warning swal2-animate-warning-icon d-flex"><span
+                                    class="swal2-icon-text">!</span></div>
+                            <h5 class="modal-title mb-3"
+                                id="titleForSurgePriceStatus">{{translate("Are you sure?")}}</h5>
+                        </div>
+                        <div class="text-center mb-4 pb-2">
+                            <p id="subTitleForSurgePriceStatus">{{translate("Want to change status")}}</p>
+                        </div>
+                    </div>
+                    <div class="btn--container justify-content-center">
+                        <button type="button" class="btn btn-secondary min-w-120"
+                                id="modalCancelBtnForSurgePriceStatus">
+                            {{translate('Cancel')}}
+                        </button>
+                        <button type="button" class="btn btn-primary min-w-120"
+                                id="modalConfirmBtnForSurgePriceStatus">{{translate('Ok')}}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{--surge price modal ends--}}
+
+{{--surge price change modal--}}
+<div class="modal fade" id="walletBonusModalForStatus"
+     aria-modal="true" role="dialog">
+    <div class="modal-dialog status-warning-modal modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <button type="button" class="btn-close" data-bs-toggle="modal">
+                </button>
+            </div>
+            <div class="modal-body pb-5 pt-0">
+                <div class="max-349 mx-auto">
+                    <div>
+                        <div class="text-center">
+                            <img alt="" class="mb-4" id="iconForWalletBonusStatus"
+                                 src="">
+                            <div class="swal2-icon swal2-warning swal2-animate-warning-icon d-flex"><span
+                                    class="swal2-icon-text">!</span></div>
+                            <h5 class="modal-title mb-3"
+                                id="titleForWalletBonusStatus">{{translate("Are you sure?")}}</h5>
+                        </div>
+                        <div class="text-center mb-4 pb-2">
+                            <p id="subTitleForWalletBonusStatus">{{translate("Want to change status")}}</p>
+                        </div>
+                    </div>
+                    <div class="btn--container justify-content-center">
+                        <button type="button" class="btn btn-secondary min-w-120"
+                                id="modalCancelBtnForWalletBonusStatus">
+                            {{translate('Cancel')}}
+                        </button>
+                        <button type="button" class="btn min-w-120"
+                                id="modalConfirmBtnForWalletBonusStatus">{{translate('Ok')}}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{--surge price modal ends--}}

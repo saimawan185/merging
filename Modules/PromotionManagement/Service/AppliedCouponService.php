@@ -6,10 +6,10 @@ use App\Service\BaseService;
 use Illuminate\Database\Eloquent\Model;
 use Modules\PromotionManagement\Repository\AppliedCouponRepositoryInterface;
 use Modules\PromotionManagement\Repository\CouponSetupRepositoryInterface;
-use Modules\PromotionManagement\Service\Interface\CouponSetupServiceInterface;
+use Modules\PromotionManagement\Service\Interfaces\CouponSetupServiceInterface;
 use Modules\TripManagement\Repository\TripRequestRepositoryInterface;
 
-class AppliedCouponService extends BaseService implements Interface\AppliedCouponServiceInterface
+class AppliedCouponService extends BaseService implements Interfaces\AppliedCouponServiceInterface
 {
     protected $appliedCouponRepository;
 

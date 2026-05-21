@@ -24,7 +24,7 @@
                                     <input required type="text" name="mailer_name"
                                            value="{{$setting['mailer_name'] ?? ''}}"
                                            class="form-control" id="mailer_name"
-                                           placeholder="{{translate('Ex: John Doe')}}">
+                                           placeholder="{{translate('Ex: John Doe')}}" tabindex="1">
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -33,7 +33,7 @@
                                     <input required type="text" name="host"
                                            value="{{$setting['host'] ?? ''}}"
                                            class="form-control" id="host"
-                                           placeholder="{{translate('email.example.com')}}">
+                                           placeholder="{{translate('email.example.com')}}" tabindex="2">
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -42,7 +42,7 @@
                                     <input required type="text" name="driver"
                                            value="{{$setting['driver'] ?? ''}}"
                                            class="form-control" id="driver"
-                                           placeholder="{{translate('Ex: SMTP')}}">
+                                           placeholder="{{translate('Ex: SMTP')}}" tabindex="3">
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -50,7 +50,7 @@
                                     <label for="port" class="mb-2">{{translate('port')}}</label>
                                     <input required type="text" name="port"
                                            value="{{$setting['port'] ?? ''}}"
-                                           class="form-control" id="port" placeholder="{{translate('Ex: Port')}}">
+                                           class="form-control" id="port" placeholder="{{translate('Ex: Port')}}" tabindex="4">
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -59,8 +59,8 @@
                                     <input required type="text" name="username"
                                            value="{{$setting['username'] ?? ''}}"
                                            class="form-control" id="username"
-                                           placeholder="{{translate('demo@example.com')}}">
-                                </div>
+                                           placeholder="{{translate('demo@example.com')}}" tabindex="5">
+                                </div> 
                             </div>
                             <div class="col-sm-6">
                                 <div class="mb-4">
@@ -68,7 +68,7 @@
                                     <input required type="text" name="email_id"
                                            value="{{$setting['email_id'] ?? ''}}"
                                            class="form-control" id="email_id"
-                                           placeholder="{{translate('demo@example.com')}}">
+                                           placeholder="{{translate('demo@example.com')}}" tabindex="6">
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -76,7 +76,7 @@
                                     <label for="encryption" class="mb-2">{{translate('encryption')}}</label>
                                     <input required type="text" name="encryption"
                                            value="{{$setting['encryption']  ?? ''}}"
-                                           class="form-control" id="encryption" placeholder="{{translate('tls')}}">
+                                           class="form-control" id="encryption" placeholder="{{translate('tls')}}" tabindex="7">
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -84,11 +84,11 @@
                                     <label for="password" class="mb-2">{{translate('password')}}</label>
                                     <input required type="text" name="password"
                                            value="{{$setting['password'] ?? ''}}"
-                                           class="form-control" id="password" placeholder="Ex: 12345678">
+                                           class="form-control" id="password" placeholder="Ex: 12345678" tabindex="8">
                                 </div>
                             </div>
                             <div class="col-12 d-flex justify-content-end">
-                                <button type="submit" class="btn btn-primary">{{translate('submit')}}</button>
+                                <button type="submit" class="btn btn-primary cmn_focus" tabindex="9">{{translate('submit')}}</button>
                             </div>
                         </div>
                     </form>

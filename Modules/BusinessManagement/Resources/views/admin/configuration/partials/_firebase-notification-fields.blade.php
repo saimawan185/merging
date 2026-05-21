@@ -16,7 +16,10 @@
                                 class="d-flex justify-content-between gap-3 align-items-center mb-3">
                                 <label for="{{ $group . '_' . $notification->name }}"
                                        class="light-text">{{ translate($notification->name) }}
-                                </label>
+                                    @if(!is_null($notification->dynamic_values))
+                                        <i class="bi bi-info-circle-fill text-primary cursor-pointer" data-bs-toggle="tooltip" data-bs-title="{{ translate('Use the following keywords to insert the dynamic values in this field: ') . implode(', ', $notification->dynamic_values)}}"></i>
+                                    @endif
+                                     </label>
 
                                 <label class="switcher">
                                     <input class="switcher_input" type="checkbox"
@@ -26,7 +29,7 @@
                                 </label>
                             </div>
                             <textarea
-                                name="notification[{{ $group . '_' . $notification->name }}][value]"
+                                name="notification[{{ $group . '_' . $notification->name }}][value]" tabindex="1"
                                 id="{{ $group . '_' . $notification->name }}" rows="4"
                                 class="form-control color-border-focus {{ $notification?->value ? 'color-border' : '' }} fw-medium"
                                 placeholder="Type Here ...">{{ $notification?->value }}</textarea>

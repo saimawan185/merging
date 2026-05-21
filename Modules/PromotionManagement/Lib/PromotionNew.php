@@ -6,7 +6,7 @@ use Modules\UserManagement\Entities\AppNotification;
 use Illuminate\Support\Facades\Cache;
 
 if (!function_exists('sendDeviceNotification')) {
-    function sendDeviceNotification($fcm_token, $title, $description, $status, $image = null, $ride_request_id = null, $type = null, $action = null, $user_id = null, $user_name = null, array $notificationData = []): bool|string
+    function sendDeviceNotification($fcm_token, $title, $description, $status, $image = null, $ride_request_id = null, $type = null, $notification_type = null, $action = null, $user_id = null, $user_name = null, array $notificationData = []): bool|string
     {
         if ($user_id) {
             AppNotification::create([
@@ -15,7 +15,9 @@ if (!function_exists('sendDeviceNotification')) {
                 'title' => $title ?? 'Title Not Found',
                 'description' => $description ?? 'Description Not Found',
                 'type' => $type,
+                'notification_type' => $notification_type,
                 'action' => $action,
+                'is_read' => 0,
             ]);
         }
         $imageUrl = $image ? asset("storage/app/public/push-notification/$image") : null;
@@ -49,7 +51,7 @@ if (!function_exists('sendDeviceNotification')) {
                     'priority' => 'high',
                     "notification" => [
                         "channel_id" => "hexaride",
-                        "sound" => "notification",
+                        "sound" => "notification.wav",
                         "icon" => "notification_icon",
                     ]
                 ],
@@ -70,10 +72,10 @@ if (!function_exists('sendDeviceNotification')) {
 }
 
 if (!function_exists('sendTopicNotification')) {
-    function sendTopicNotification($topic, $title, $description, $image = null, $ride_request_id = null, $type = null, $sentBy = null, $tripReferenceId = null, $route = null): bool|string
+    function sendTopicNotification($topic, $title, $description, $image = null, $ride_request_id = null, $type = null, $sentBy = null, $tripReferenceId = null, $route = null, $action = null, $status = null): bool|string
     {
 
-        $image = asset('storage/app/public/push-notification') . '/' . $image;
+        $imageURL = $image ? asset('storage/app/public/push-notification/' . $image) : null;
         $postData = [
             'message' => [
                 'topic' => $topic,
@@ -84,24 +86,24 @@ if (!function_exists('sendTopicNotification')) {
                     "type" => (string)$type,
                     "title_loc_key" => (string)$ride_request_id,
                     "body_loc_key" => (string)$type,
-                    "image" => (string)$image,
+                    "image" => (string)$imageURL,
                     "sound" => "notification.wav",
                     "android_channel_id" => "hexaride",
                     "sent_by" => (string)$sentBy,
                     "trip_reference_id" => (string)$tripReferenceId,
                     "route" => (string)$route,
+                    "action" => (string)$action,
+                    'status' => (string)$status,
                 ],
                 'notification' => [
                     'title' => (string)$title,
                     'body' => (string)$description,
-                    "image" => (string)$image,
+                    "image" => (string)$imageURL,
                 ],
                 "android" => [
                     'priority' => 'high',
                     "notification" => [
-                        "channelId" => "hexaride",
-                        "sound" => "notification",
-                        "icon" => "notification_icon",
+                        "channelId" => "hexaride"
                     ]
                 ],
                 "apns" => [
@@ -178,13 +180,8 @@ function sendNotificationToHttp(array|null $data): bool|string|null
             return true;
         }
         return false;
-        // $response = Http::withHeaders($headers)->post($url, $data);
-        // // Log everything
-        // \Log::debug('FCM HTTP status: '.$response->status());
-        // \Log::debug('FCM response body: '.$response->body());
-        // return $response->successful() ? $response->body() : false;
     } catch (\Exception $exception) {
-                \Log::error('FCM HTTP exception: '.$e->getMessage());
+        \Illuminate\Support\Facades\Log::error('FCM Push failed', ['exception' => $exception]);
         return false;
     }
 }
@@ -216,8 +213,9 @@ function getAccessToken($key): array|string
         'exp' => time() + 3600,
         'iat' => time(),
     ];
-    $jwtHeader = base64_encode(json_encode(['alg' => 'RS256', 'typ' => 'JWT']));
-    $jwtPayload = base64_encode(json_encode($jwtToken));
+
+    $jwtHeader = base64UrlEncode(json_encode(['alg' => 'RS256', 'typ' => 'JWT']));
+    $jwtPayload = base64UrlEncode(json_encode($jwtToken));
     $unsignedJwt = $jwtHeader . '.' . $jwtPayload;
     openssl_sign($unsignedJwt, $signature, $key->private_key, OPENSSL_ALGO_SHA256);
     $jwt = $unsignedJwt . '.' . base64_encode($signature);
@@ -237,4 +235,9 @@ function getAccessToken($key): array|string
         'status' => true,
         'data' => $response->json('access_token')
     ];
+}
+
+function base64UrlEncode($data)
+{
+    return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
 }

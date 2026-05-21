@@ -5,8 +5,8 @@ namespace Modules\TripManagement\Lib;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\PromotionManagement\Entities\DiscountSetup;
-use Modules\PromotionManagement\Service\Interface\DiscountSetupServiceInterface;
-use Modules\TripManagement\Service\Interface\TripRequestServiceInterface;
+use Modules\PromotionManagement\Service\Interfaces\DiscountSetupServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestServiceInterface;
 
 trait DiscountCalculationTrait
 {

@@ -96,6 +96,7 @@
                             "description": "{{ $data->payment_amount }}",
                             "image": "{{ $business_logo }}",
                             "order_id": orderData.order_id,
+                            "callback_url": "{{ route('razor-pay.callback') }}",
                             "handler": function (response) {
                                 console.log("Payment successful!", response);
                                 window.location.href = "{{ route('razor-pay.verify-payment') }}?" + new URLSearchParams({
@@ -112,7 +113,13 @@
                             },
                             "theme": {
                                 "color": "#ff7529"
-                            }
+                            },
+                            "method": {
+                                "netbanking": true,
+                                "card": true,
+                                "upi": true,
+                                "wallet": true
+                            },
                         });
 
                         rzpButton.onclick = function (e) {

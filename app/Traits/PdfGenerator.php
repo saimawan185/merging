@@ -4,7 +4,7 @@ namespace App\Traits;
 
 trait PdfGenerator
 {
-    public static function generatePdf($view, $filePrefix, $filePostfix): string
+    public static function generatePdf($view, $filePrefix, $filePostfix)
     {
         $mpdf = new \Mpdf\Mpdf(['default_font' => 'Inter', 'mode' => 'utf-8', 'format' => [190, 250], 'autoLangToFont' => true]);
         $mpdf->autoScriptToLang = true;

@@ -12,19 +12,22 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 use Modules\BusinessManagement\Http\Requests\CancellationReasonStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\TripFareSettingStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\CancellationReasonServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\CancellationReasonServiceInterface;
+use Modules\VehicleManagement\Service\Interfaces\VehicleCategoryServiceInterface;
 
 class TripFareSettingController extends BaseController
 {
     protected $businessSettingService;
     protected $cancellationReasonService;
+    protected $vehicleCategoryService;
 
-    public function __construct(BusinessSettingServiceInterface $businessSettingService, CancellationReasonServiceInterface $cancellationReasonService)
+    public function __construct(BusinessSettingServiceInterface $businessSettingService, CancellationReasonServiceInterface $cancellationReasonService, VehicleCategoryServiceInterface $vehicleCategoryService)
     {
         parent::__construct($businessSettingService);
         $this->businessSettingService = $businessSettingService;
         $this->cancellationReasonService = $cancellationReasonService;
+        $this->vehicleCategoryService = $vehicleCategoryService;
     }
 
     public function index(?Request $request, string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
@@ -37,7 +40,7 @@ class TripFareSettingController extends BaseController
     public function tripIndex(Request $request)
     {
         $this->authorize('business_view');
-        $settings = $this->businessSettingService->getBy(criteria: ['settings_type' => TRIP_SETTINGS]);
+        $settings = $this->businessSettingService->getBy(whereInCriteria: ['settings_type' => [TRIP_SETTINGS, SCHEDULE_TRIP_SETTINGS]]);
         $cancellationReasons = $this->cancellationReasonService->getBy(orderBy: ['created_at'=>'desc'], limit: paginationLimit(),offset: $request?->page??1);
         return view('businessmanagement::admin.business-setup.trips', compact('settings','cancellationReasons'));
     }
@@ -58,21 +61,23 @@ class TripFareSettingController extends BaseController
         Toastr::success(translate('Cancellation message stored successfully'));
         return redirect()->back();
     }
+
     public function editCancellationReason($id)
     {
         $this->authorize('business_edit');
         $cancellationReason = $this->cancellationReasonService->findOne(id: $id);
-        if (!$cancellationReason){
+        if (!$cancellationReason) {
             Toastr::error(translate('Cancellation reason not found'));
             return redirect()->back();
         }
         return view('businessmanagement::admin.business-setup.edit-cancellation-reason', compact('cancellationReason'));
     }
+
     public function updateCancellationReason($id, CancellationReasonStoreOrUpdateRequest $request)
     {
         #TODO
         $this->authorize('business_edit');
-        $this->cancellationReasonService->update(id: $id,data: $request->validated());
+        $this->cancellationReasonService->update(id: $id, data: $request->validated());
         Toastr::success(translate('Cancellation message updated successfully'));
         return redirect()->back();
     }

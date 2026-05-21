@@ -32,7 +32,7 @@
                         <div class="col-md-8">
                             <div class="floating-form-group mt-1">
                                 <label for="" class="floating-form-label">{{ translate('Select_Language') }}</label>
-                                <select class="js-select form-select" id="defaultLanguage" name="code" required>
+                                <select class="js-select form-select cmn_focus" id="defaultLanguage" name="code" required tabindex="1">
                                     @foreach($language->value as $key => $data)
                                         <option
                                             value="{{$data['code']}}" {{ array_key_exists('default', $data) && $data['default'] ? 'selected' : '' }}>{{ $allLanguages->firstWhere('code', $data['code'])['name'] }}</option>
@@ -43,7 +43,7 @@
                     </div>
                     <div class="d-flex justify-content-end mt-4">
                         <button type="submit"
-                                class="btn btn-primary text-uppercase btn-lg">{{ translate('save') }}</button>
+                                class="btn btn-primary text-uppercase btn-lg" tabindex="2">{{ translate('save') }}</button>
                     </div>
                 </form>
             </div>
@@ -60,8 +60,8 @@
                 <div class="d-flex flex-wrap gap-10 justify-content-between mb-3">
                     <h2 class="fs-18 mb-3 text-capitalize">{{ translate('language_list') }}</h2>
 
-                    <a href="{{ route('admin.vehicle.create') }}" type="button" data-bs-toggle="modal"
-                       data-bs-target="#lang-modal" class="btn btn-primary text-capitalize">
+                    <a href="{{ route('admin.vehicle.create') }}" type="button" data-bs-toggle="modal" tabindex="3"
+                       data-bs-target="#lang-modal" class="btn btn-primary text-capitalize cmn_focus">
                         <i class="bi bi-plus fs-16"></i> {{ translate('add_new_language') }}
                     </a>
                 </div>
@@ -100,7 +100,7 @@
                                             <a class="btn btn-outline-primary btn-action d-flex"
                                                href="{{ route('admin.business.languages.translate', [$data['code']]) }}">
                                                 <img
-                                                    src="{{ asset('public/assets/admin-module/img/svg/translate.svg') }}"
+                                                    src="{{ dynamicAsset('public/assets/admin-module/img/svg/translate.svg') }}"
                                                     alt="" class="svg">
                                             </a>
                                             @if ($data['code'] != 'en')
@@ -109,7 +109,7 @@
                                                             id="dropdownMenuButton" data-bs-toggle="dropdown"
                                                             aria-expanded="false">
                                                         <img
-                                                            src="{{ asset('public/assets/admin-module/img/svg/settings.svg') }}"
+                                                            src="{{ dynamicAsset('public/assets/admin-module/img/svg/settings.svg') }}"
                                                             alt="" class="svg">
                                                     </button>
                                                     <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
@@ -180,9 +180,9 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                        <button type="button" class="btn btn-secondary cmn_reset" data-bs-dismiss="modal"
                                 aria-label="Close">{{ translate('close') }}</button>
-                        <button type="submit" class="btn btn-primary">{{ translate('Add') }}</button>
+                        <button type="submit" class="btn btn-primary cmn_focus">{{ translate('Add') }}</button>
                     </div>
                 </form>
             </div>
@@ -236,10 +236,10 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                                <button type="button" class="btn btn-secondary cmn_reset" data-bs-dismiss="modal"
                                         aria-label="Close">{{ translate('close') }}</button>
 
-                                <button type="submit" class="btn btn-primary">{{ translate('update') }} <i
+                                <button type="submit" class="btn btn-primary cmn_focus">{{ translate('update') }} <i
                                         class="fa fa-plus"></i></button>
                             </div>
                         </form>
@@ -252,7 +252,7 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/business-management/language/index.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/business-management/language/index.js') }}"></script>
     <!-- Page level custom scripts -->
     <script>
         "use strict";

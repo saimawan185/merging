@@ -1,21 +1,22 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\UserManagement\Http\Controllers\Api\New\Customer\AddressController;
-use Modules\UserManagement\Http\Controllers\Api\New\Customer\CustomerController;
-use Modules\UserManagement\Http\Controllers\Api\New\Customer\CustomerLevelController;
-use Modules\UserManagement\Http\Controllers\Api\New\Customer\LoyaltyPointController;
-use Modules\UserManagement\Http\Controllers\Api\New\Customer\WalletTransferController;
-
-use Modules\UserManagement\Http\Controllers\Api\New\Driver\TimeTrackController;
-use Modules\UserManagement\Http\Controllers\Api\New\Driver\DriverActivityController;
-use Modules\UserManagement\Http\Controllers\Api\New\Driver\DriverController;
-use Modules\UserManagement\Http\Controllers\Api\New\Driver\DriverLevelController;
-use Modules\UserManagement\Http\Controllers\Api\New\Driver\LoyaltyPointController as DriverLoyaltyPointController;
-use Modules\UserManagement\Http\Controllers\Api\New\Driver\WithdrawController;
-use Modules\UserManagement\Http\Controllers\Api\New\Driver\WithdrawMethodInfoController;
-use Modules\UserManagement\Http\Controllers\Api\New\User\LocationController;
-use Modules\UserManagement\Http\Controllers\Api\New\AppNotificationController;
+use Modules\UserManagement\Http\Controllers\Api\AppNotificationController;
+use Modules\UserManagement\Http\Controllers\Api\Customer\AddressController;
+use Modules\UserManagement\Http\Controllers\Api\Customer\CustomerController;
+use Modules\UserManagement\Http\Controllers\Api\Customer\CustomerLevelController;
+use Modules\UserManagement\Http\Controllers\Api\Customer\LoyaltyPointController;
+use Modules\UserManagement\Http\Controllers\Api\Customer\WalletController;
+use Modules\UserManagement\Http\Controllers\Api\Customer\WalletTransferController;
+use Modules\UserManagement\Http\Controllers\Api\Driver\DriverActivityController;
+use Modules\UserManagement\Http\Controllers\Api\Driver\DriverController;
+use Modules\UserManagement\Http\Controllers\Api\Driver\DriverLevelController;
+use Modules\UserManagement\Http\Controllers\Api\Driver\IdentityVerificationController;
+use Modules\UserManagement\Http\Controllers\Api\Driver\LoyaltyPointController as DriverLoyaltyPointController;
+use Modules\UserManagement\Http\Controllers\Api\Driver\TimeTrackController;
+use Modules\UserManagement\Http\Controllers\Api\Driver\WithdrawController;
+use Modules\UserManagement\Http\Controllers\Api\Driver\WithdrawMethodInfoController;
+use Modules\UserManagement\Http\Controllers\Api\User\LocationController;
 
 Route::group(['prefix' => 'customer'], function () {
     Route::group(['middleware' => ['auth:api', 'maintenance_mode']], function () {
@@ -55,6 +56,10 @@ Route::group(['prefix' => 'customer'], function () {
                 Route::post('transfer-drivemond-to-mart', 'transferDrivemondToMartWallet');
                 Route::post('transfer-drivemond-from-mart', 'transferDrivemondFromMartWallet')->withoutMiddleware('auth:api');
             });
+            Route::controller(WalletController::class)->group(function () {
+                Route::get('bonus-list', 'bonusList');
+                Route::get('add-fund-digitally', 'addFundDigitally')->withoutMiddleware('auth:api');
+            });
         });
     });
 
@@ -80,6 +85,7 @@ Route::group(['prefix' => 'driver'], function () {
             Route::get('income-statement', 'incomeStatement');
             Route::put('update/profile', 'updateProfile');
             Route::get('referral-details', 'referralDetails');
+            Route::get('pay-digitally', 'payDigitally')->withoutMiddleware('auth:api');
         });
         Route::group(['prefix' => 'level'], function () {
             Route::controller(DriverLevelController::class)->group(function () {
@@ -109,6 +115,12 @@ Route::group(['prefix' => 'driver'], function () {
                 Route::post('delete/{id}', 'destroy');
             });
         });
+        Route::group(['prefix' => 'face-verification', 'as' => 'face-verification.'], function (){
+            Route::controller(IdentityVerificationController::class)->group(function (){
+                Route::get('skip', 'skipVerification');
+                Route::post('verify', 'verify');
+            });
+        });
     });
 
 });
@@ -119,6 +131,9 @@ Route::group(['prefix' => 'user'], function () {
         Route::post('get-live-location', 'getLastLocation');
     });
 
+    Route::controller(AppNotificationController::class)->group(function () {
+        Route::put('read-notification',  'readNotification');
+    });
 });
 
 

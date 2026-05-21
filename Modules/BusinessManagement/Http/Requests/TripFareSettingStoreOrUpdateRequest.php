@@ -23,15 +23,14 @@ class TripFareSettingStoreOrUpdateRequest extends FormRequest
             'delay_fee' => [Rule::requiredIf(function () {
                 return $this->input('type') === TRIP_FARE_SETTINGS;
             }), 'gt:0'],
-            'add_intermediate_points' => [Rule::requiredIf(function () {
-                return $this->input('type') === TRIP_SETTINGS;
-            }), 'boolean'],
+            'add_intermediate_points' => "nullable|string|in:on",
             'trip_request_active_time' => [Rule::requiredIf(function () {
                 return $this->input('type') === TRIP_SETTINGS;
             }), 'gt:0', 'lte:30'],
             'trip_push_notification' => 'sometimes',
             'bidding_push_notification' => 'sometimes',
             "driver_otp_confirmation_for_trip" => "nullable|string|in:on",
+            "enable_real_time_location_sharing" => "nullable|string|in:on",
         ];
     }
 

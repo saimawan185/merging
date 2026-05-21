@@ -7,7 +7,6 @@
     <!-- Main Content -->
     <div class="main-content">
         <div class="container-fluid">
-
             <h2 class="fs-22 text-capitalize">{{ translate('employee_list') }}</h2>
 
             <div class="d-flex flex-wrap justify-content-between align-items-center my-3 gap-3">
@@ -89,7 +88,7 @@
                                     @endcan
                                     @can('user_add')
                                         <a href="{{ route('admin.employee.create') }}" type="button"
-                                           class="btn btn-primary text-capitalize">
+                                           class="btn btn-primary text-capitalize cmn_focus">
                                             <i class="bi bi-plus fs-16"></i> {{ translate('add_employee') }}
                                         </a>
                                     @endcan
@@ -124,8 +123,8 @@
                                                     <div class="custom-box-size" style="--size: 36px">
                                                         <img src="{{ onErrorImage(
                                                                     $employee?->profile_image,
-                                                                    asset('storage/app/public/employee/profile') . '/' . $employee?->profile_image,
-                                                                    asset('public/assets/admin-module/img/avatar/avatar.png'),
+                                                                    dynamicStorage('storage/app/public/employee/profile') . '/' . $employee?->profile_image,
+                                                                    dynamicAsset('public/assets/admin-module/img/avatar/avatar.png'),
                                                                     'employee/profile/',
                                                                 ) }}"
                                                              class="dark-support fit-object" alt="">
@@ -199,7 +198,7 @@
                                                 <div
                                                     class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
                                                     <img
-                                                        src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
+                                                        src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
                                                         alt="" width="100">
                                                     <p class="text-center">{{translate('no_data_available')}}</p>
                                                 </div>

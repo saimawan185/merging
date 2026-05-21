@@ -9,17 +9,17 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\ExternalConfigurationServiceInterface;
-use Modules\BusinessManagement\Service\Interface\FirebasePushNotificationServiceInterface;
-use Modules\BusinessManagement\Service\Interface\NotificationSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\ExternalConfigurationServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\FirebasePushNotificationServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\NotificationSettingServiceInterface;
 use Modules\Gateways\Traits\SmsGateway;
 use Modules\PromotionManagement\Entities\CouponSetup;
-use Modules\PromotionManagement\Service\Interface\CouponSetupServiceInterface;
+use Modules\PromotionManagement\Service\Interfaces\CouponSetupServiceInterface;
 use Modules\UserManagement\Entities\User;
 use Modules\UserManagement\Entities\WithdrawRequest;
-use Modules\UserManagement\Service\Interface\EmployeeRoleServiceInterface;
-use Modules\UserManagement\Service\Interface\EmployeeServiceInterface;
+use Modules\UserManagement\Service\Interfaces\EmployeeRoleServiceInterface;
+use Modules\UserManagement\Service\Interfaces\EmployeeServiceInterface;
 
 class DemoController extends Controller
 {
@@ -162,7 +162,7 @@ Parcel ID is {ParcelId} You can track this parcel from this link {TrackingLink}"
         $appId = businessConfig(key: 'app_id',settingsType: NOTIFICATION_SETTINGS)?->value ?? '';
         $measurementId = businessConfig(key: 'measurement_id',settingsType: NOTIFICATION_SETTINGS)?->value ?? '';
 
-        $filePath = base_path('firebase-messaging-sw.js');
+        $filePath = DOMAIN_POINTED_DIRECTORY == 'root' ? base_path('firebase-messaging-sw.js') : base_path('public/firebase-messaging-sw.js');
 
         try {
             if (file_exists($filePath) && !is_writable($filePath)) {

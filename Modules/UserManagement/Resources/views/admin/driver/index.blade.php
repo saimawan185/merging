@@ -109,7 +109,7 @@
                                             @endcan
                                             @can('user_add')
                                                 <a href="{{ route('admin.driver.create') }}" type="button"
-                                                   class="btn btn-primary text-capitalize">
+                                                   class="btn btn-primary text-capitalize cmn_focus">
                                                     <i class="bi bi-plus fs-16"></i> {{ translate('add_driver') }}
                                                 </a>
                                             @endcan
@@ -139,18 +139,31 @@
                                                     <td>{{ $key + $drivers->firstItem() }}</td>
                                                     <td class="name">
                                                         <a href="{{ route('admin.driver.show', ['id' => $driver->id]) }}"
-                                                           class="media align-items-center gap-10">
+                                                           class="media d-inline-flex align-items-center gap-10">
                                                             <img loading="lazy"
                                                                  src="{{ onErrorImage(
                                                                         $driver?->profile_image,
-                                                                        asset('storage/app/public/driver/profile') . '/' . $driver?->profile_image,
-                                                                        asset('public/assets/admin-module/img/avatar/avatar.png'),
+                                                                        dynamicStorage('storage/app/public/driver/profile') . '/' . $driver?->profile_image,
+                                                                        dynamicAsset('public/assets/admin-module/img/avatar/avatar.png'),
                                                                         'driver/profile/',
                                                                     ) }}"
                                                                  class="rounded custom-box-size" alt=""
                                                                  style="--size: 20px">
-                                                            <div class="media-body">{{ $driver?->first_name }}
-                                                                {{ $driver?->last_name }}</div>
+                                                            <span class="d-flex align-items-center gap-1">
+                                                                <span class="text-nowrap">{{ $driver?->first_name }} {{ $driver?->last_name }}</span>
+                                                                @if($driver->driverDetails->is_verified)
+                                                                    <span class="fs-14 lh-1" data-bs-toggle="tooltip" title="{{ translate('Verified') }}">
+                                                                        <i class="bi bi-patch-check-fill text-success"></i>
+                                                                    </span>
+                                                                @else
+                                                                    <span class="fs-14 lh-1" data-bs-toggle="tooltip" title="{{ translate('Unverified') }}">
+                                                                        <i class="bi bi-patch-exclamation-fill text-danger"></i>
+                                                                    </span>
+                                                                @endif
+                                                                @if($driver->driverDetails->is_suspended)
+                                                                    <img width="14" src="{{ dynamicAsset('public/assets/admin-module/img/svg/on-hold.svg') }}" alt="" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="{{ translate('on_hold') }}">
+                                                                @endif
+                                                            </span>
                                                         </a>
                                                     </td>
                                                     <td class="contact-info">
@@ -235,7 +248,7 @@
                                                         <div
                                                             class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
                                                             <img
-                                                                src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
+                                                                src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
                                                                 alt="" width="100">
                                                             <p class="text-center">{{translate('no_data_available')}}</p>
                                                         </div>

@@ -28,7 +28,7 @@
                             <div class="row align-items-end">
                                 <div class="col-md-6">
                                     <div
-                                        class="form-control gap-2 align-items-center d-flex justify-content-between mb-4">
+                                        class="form-control gap-2 align-items-center d-flex justify-content-between mb-4 cmn_focus">
                                         <span class="pr-1 d-flex gap-2 fw-medium align-items-center">
                                             <span class="line--limit-1">
                                                 {{ translate('Firebase_OTP_Verification_Status') }}
@@ -37,7 +37,7 @@
                                                   data-bs-toggle="tooltip" data-placement="right"
                                                   data-bs-title="{{ translate('If_this_field_is_active_customers_get_the_OTP_through_Firebase.') }}">
                                                   <img
-                                                      src="{{ asset('/public/assets/admin-module/img/svg/info-circle.svg') }}"
+                                                      src="{{ dynamicAsset('public/assets/admin-module/img/svg/info-circle.svg') }}"
                                                       class="svg"
                                                       alt="{{ translate('firebase_otp_verification') }}"> <span
                                                     class="text-danger">*</span>
@@ -46,13 +46,13 @@
                                         <div class="position-relative">
                                             <div class="position-relative">
                                                 <label class="switcher">
-                                                    <input type="checkbox"
+                                                    <input type="checkbox" tabindex="1"
                                                            data-id="firebase_otp_verification"
                                                            data-type="toggle"
                                                            data-button-on="{{ translate("Turn On") }}"
                                                            data-button-off="{{ translate("Turn Off") }}"
-                                                           data-image-on="{{ asset('/public/assets/admin-module/img/order-delivery-verification-on.png') }}"
-                                                           data-image-off="{{ asset('/public/assets/admin-module/img/order-delivery-verification-off.png') }}"
+                                                           data-image-on="{{ dynamicAsset('public/assets/admin-module/img/order-delivery-verification-on.png') }}"
+                                                           data-image-off="{{ dynamicAsset('public/assets/admin-module/img/order-delivery-verification-off.png') }}"
                                                            data-title-on="<strong>{{translate('Want to enable Firebase OTP Verification?')}}</strong>"
                                                            data-title-off="<strong>{{translate('Want to disable Firebase OTP Verification?')}}</strong> "
                                                            data-text-on="<p>{{ translate('With Firebase OTP enabled, verification codes will be sent through Firebase.') .' </p>' .'  <p>   <strong>
@@ -74,15 +74,16 @@
                                     <div class="mb-4">
                                         <label for="firebase_web_api_key"
                                                class="mb-2">{{ translate('Web_API_key') }}</label>
-                                        <input type="text" name="firebase_otp_web_api_key"
-                                               value="{{$firebaseOtpValues->firstWhere('key_name','firebase_otp_web_api_key')?->value}}"
+                                        <input type="text" name="firebase_otp_web_api_key" tabindex="2"
+                                               value="{{env('APP_MODE') == 'demo' ? '------' : $firebaseOtpValues->firstWhere('key_name','firebase_otp_web_api_key')?->value ??''}}"
+                                               {{ env('APP_MODE') == 'demo' ? 'disabled' : '' }}
                                                class="form-control" id="firebase_web_api_key" placeholder="API Key">
                                     </div>
                                 </div>
                             </div>
                             <div class="d-flex flex-wrap gap-3 justify-content-end mt-3">
-                                <button type="reset" class="btn btn-light">{{ translate('reset') }}</button>
-                                <button type="{{ env('APP_MODE') != 'demo' ? 'submit' : 'button' }}"
+                                <button type="reset" class="btn btn-light" tabindex="3">{{ translate('reset') }}</button>
+                                <button type="{{ env('APP_MODE') != 'demo' ? 'submit' : 'button' }}" tabindex="4"
                                         class="btn btn-primary call-demo">{{ translate('save_information') }}</button>
                             </div>
                         </form>
@@ -104,7 +105,7 @@
                 </div>
                 <div class="modal-body">
                     <div class="text-center my-5">
-                        <img src="{{ asset('public/assets/admin-module/img/bell.png') }}">
+                        <img src="{{ dynamicAsset('public/assets/admin-module/img/bell.png') }}">
                     </div>
                     <h5 class="modal-title my-3" id="instructionsModalLabel">{{ translate('Instructions') }}</h5>
                     <p>{{ translate('For configuring OTP in the Firebase, you must create a Firebase project first. If you haven’t created any project for your application yet, please create a project first.') }}

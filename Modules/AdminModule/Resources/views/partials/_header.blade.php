@@ -29,7 +29,7 @@
                                            value="{{externalConfig('mart_token')?->value ?? null}}">
                                     <button type="submit" class="btn btn-primary gap-2 cl-mart">
                                         <img
-                                            src="{{externalConfig('mart_business_logo')?->value?? asset('/public/assets/admin-module/img/mart-icon.png')}}"
+                                            src="{{externalConfig('mart_business_logo')?->value?? dynamicAsset('public/assets/admin-module/img/mart-icon.png')}}"
                                             alt="" width="15" height="15">
                                         {{ (externalConfig('mart_business_name')?->value ?? "6amMart").' '.translate('Admin Panel')}}
                                     </button>
@@ -49,7 +49,7 @@
                                 @php($languages = businessConfig(SYSTEM_LANGUAGE)?->value ?? [['code' => 'en']])
                                 <a href="#" class="header-icon count-btn" data-bs-toggle="dropdown">
                                     <img class="dark-support" loading="lazy"
-                                         src="{{ asset('public/assets/admin-module/img/language.png') }}" height="24px"
+                                         src="{{ dynamicAsset('public/assets/admin-module/img/language.png') }}" height="24px"
                                          width="24px" alt="language">
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-right">
@@ -81,8 +81,8 @@
                                 <a href="#" class="avatar avatar-sm rounded-circle" data-bs-toggle="dropdown">
                                     <img src="{{ onErrorImage(
                                         auth()->user()?->profile_image,
-                                        asset('storage/app/public/employee/profile') . '/' . auth()->user()->profile_image,
-                                        asset('public/assets/admin-module/img/user.png'),
+                                        dynamicStorage('storage/app/public/employee/profile') . '/' . auth()->user()->profile_image,
+                                        dynamicAsset('public/assets/admin-module/img/user.png'),
                                         'employee/profile/',
                                     ) }}"
                                          loading="lazy" class="fit-object dark-support rounded-circle" alt="">
@@ -95,8 +95,8 @@
                                             <img class="fit-object dark-support rounded-circle" loading="lazy"
                                                  src="{{ onErrorImage(
                                                     auth()->user()?->profile_image,
-                                                    asset('storage/app/public/employee/profile') . '/' . auth()->user()->profile_image,
-                                                    asset('public/assets/admin-module/img/user.png'),
+                                                    dynamicStorage('storage/app/public/employee/profile') . '/' . auth()->user()->profile_image,
+                                                    dynamicAsset('public/assets/admin-module/img/user.png'),
                                                     'employee/profile/',
                                                 ) }}"
                                                  alt="admin_image">

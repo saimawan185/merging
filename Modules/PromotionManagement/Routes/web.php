@@ -1,8 +1,10 @@
 <?php
+
 use Illuminate\Support\Facades\Route;
-use Modules\PromotionManagement\Http\Controllers\Web\New\Admin\BannerSetupController;
-use Modules\PromotionManagement\Http\Controllers\Web\New\Admin\CouponSetupController;
-use Modules\PromotionManagement\Http\Controllers\Web\New\Admin\DiscountSetupController;
+use Modules\PromotionManagement\Http\Controllers\Web\Admin\BannerSetupController;
+use Modules\PromotionManagement\Http\Controllers\Web\Admin\CouponSetupController;
+use Modules\PromotionManagement\Http\Controllers\Web\Admin\DiscountSetupController;
+use Modules\PromotionManagement\Http\Controllers\Web\Admin\SendNotificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -66,6 +68,20 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
                 Route::get('restore/{id}', 'restore')->name('restore');
                 Route::delete('permanent-delete/{id}', 'permanentDelete')->name('permanent-delete');
                 Route::get('test', 'test')->name('test');
+            });
+        });
+        Route::group(['prefix' => 'send-notification' , 'as' => 'send-notification.'], function (){
+            Route::controller(SendNotificationController::class)->group(function (){
+                Route::get('/', 'index')->name('index');
+                Route::get('create', 'create')->name('create');
+                Route::post('store', 'store')->name('store');
+                Route::get('edit/{id}', 'edit')->name('edit');
+                Route::put('update/{id}', 'update')->name('update');
+                Route::get('view/{id}', 'view')->name('view');
+                Route::delete('delete/{id}', 'destroy')->name('delete');
+                Route::get('status', 'status')->name('status');
+                Route::get('resend/{notificationId}', 'resend')->name('resend');
+                Route::get('export', 'export')->name('export');
             });
         });
     });

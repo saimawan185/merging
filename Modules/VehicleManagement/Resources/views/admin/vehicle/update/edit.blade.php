@@ -27,7 +27,7 @@
                                         <div class="mb-4 text-capitalize">
                                             <label for="brand_id" class="mb-2">{{ translate('vehicle_brand') }} <span
                                                     class="text-danger">*</span></label>
-                                            <select class="js-select-ajax" name="brand_id" id="brand_id"
+                                            <select class="js-select-ajax cmn_focus" name="brand_id" id="brand_id"
                                                     onchange="ajax_models('{{ url('/') }}/admin/vehicle/attribute-setup/model/ajax-models/'+this.value)"
                                                     required>
                                                 @if (isset($vehicle->brand))
@@ -57,7 +57,7 @@
                                             <label for="vehicle_category"
                                                    class="mb-2">{{ translate('vehicle_category') }} <span
                                                     class="text-danger">*</span></label>
-                                            <select class="js-select-ajax" id="vehicle_category" name="category_id"
+                                            <select class="js-select-ajax cmn_focus" id="vehicle_category" name="category_id"
                                                     required>
                                                 <option value="0" selected disabled>
                                                     {{ translate('select_vehicle_category') }}</option>
@@ -124,7 +124,7 @@
                                         <div class="mb-4 text-capitalize">
                                             <label for="fuel_type" class="mb-2">{{ translate('fuel_type') }} <span
                                                     class="text-danger">*</span></label>
-                                            <select class="js-select" id="fuel_type" name="fuel_type" required>
+                                            <select class="js-select cmn_focus" id="fuel_type" name="fuel_type" required>
                                                 @foreach(FUEL_TYPES as $key => $value)
                                                     <option value="{{$key}}" {{ $key == $vehicle->fuel_type ? 'selected' : '' }}>{{ translate($key) }}</option>
                                                 @endforeach
@@ -136,7 +136,7 @@
                                         <div class="mb-4 text-capitalize">
                                             <label for="ownership" class="mb-2">{{ translate('ownership') }} <span
                                                     class="text-danger">*</span></label>
-                                            <select class="js-select" id="ownership" name="ownership" required>
+                                            <select class="js-select cmn_focus" id="ownership" name="ownership" required>
                                                 <option value="0" selected disabled>{{ translate('select_owner') }}
                                                 </option>
                                                 <option value="admin"
@@ -152,7 +152,7 @@
                                         <div class="mb-4 text-capitalize">
                                             <label for="driver" class="mb-2">{{ translate('driver') }} <span
                                                     class="text-danger">*</span></label>
-                                            <select class="js-select" id="driver" name="driver_id" required>
+                                            <select class="js-select cmn_focus" id="driver" name="driver_id" required>
                                                 <option value="0" selected disabled>{{ translate('select_driver') }}
                                                 </option>
                                                 @if (isset($vehicle->driver))
@@ -185,7 +185,7 @@
                                                 <div class="file__value--remove fw-bold"
                                                      data-id="{{$document}}">
                                                     <img
-                                                        src="{{ asset('public/assets/admin-module/img/icons/close-circle.svg') }}"
+                                                        src="{{ dynamicAsset('public/assets/admin-module/img/icons/close-circle.svg') }}"
                                                         alt="">
                                                 </div>
                                                 <input type="hidden" name="existing_documents[]"
@@ -225,7 +225,7 @@
                 <div class="d-flex justify-content-end gap-3 mt-4">
                     <button class="btn btn-secondary min-w-100px justify-content-center"
                             type="reset">{{ translate('Reset') }}</button>
-                    <button class="btn btn-primary min-w-100px justify-content-center"
+                    <button class="btn btn-primary cmn_focus min-w-100px justify-content-center"
                             type="submit">{{ translate('Update & Approve') }}</button>
                 </div>
             </form>
@@ -235,7 +235,7 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/vehicle-management/vehicle/create.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/vehicle-management/vehicle/create.js') }}"></script>
 
     <script>
         "use strict";
@@ -353,7 +353,6 @@
             selectedFiles.forEach((file, index) => {
                 // Create a new div for the file display
                 const fileDiv = document.createElement("div");
-                console.log(fileDiv);
                 fileDiv.classList.add("show-image");
 
                 // Create the file value container
@@ -375,7 +374,7 @@
                 const removeButton = document.createElement("div");
                 removeButton.classList.add("file__value--remove", "fw-bold");
                 removeButton.setAttribute("data-id", file.name);
-                removeButton.innerHTML = `<img src="{{ asset('public/assets/admin-module/img/icons/close-circle.svg') }}" alt="">`;
+                removeButton.innerHTML = `<img src="{{ dynamicAsset('public/assets/admin-module/img/icons/close-circle.svg') }}" alt="">`;
 
                 // Append everything to the file value div
                 fileValueDiv.appendChild(fileIcon);

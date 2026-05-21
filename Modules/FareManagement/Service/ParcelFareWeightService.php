@@ -4,7 +4,7 @@ namespace Modules\FareManagement\Service;
 
 use App\Service\BaseService;
 use Modules\FareManagement\Repository\ParcelFareWeightRepositoryInterface;
-use Modules\FareManagement\Service\Interface\ParcelFareWeightServiceInterface;
+use Modules\FareManagement\Service\Interfaces\ParcelFareWeightServiceInterface;
 
 class ParcelFareWeightService extends BaseService implements ParcelFareWeightServiceInterface
 {

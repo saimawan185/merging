@@ -66,8 +66,8 @@
                                                                 class="media gap-2 gap-xl-3 align-items-center max-content">
                                                                 <img src="{{ onErrorImage(
                                                                     $level?->image,
-                                                                    asset('storage/app/public/driver/level') . '/' . $level?->image,
-                                                                    asset('public/assets/admin-module/img/media/level5.png'),
+                                                                    dynamicStorage('storage/app/public/driver/level') . '/' . $level?->image,
+                                                                    dynamicAsset('public/assets/admin-module/img/media/level5.png'),
                                                                     'driver/level/',
                                                                 ) }}"
                                                                      class="dark-support custom-box-size" alt=""
@@ -136,7 +136,7 @@
                                                     <tr>
                                                         <td colspan="14">
                                                             <div class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
-                                                                <img src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
+                                                                <img src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
                                                                 <p class="text-center">{{translate('no_data_available')}}</p>
                                                             </div>
                                                         </td>

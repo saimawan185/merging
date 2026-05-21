@@ -17,7 +17,7 @@
                         <div class="card-body">
                             <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
                                 <h5 class="d-flex align-items-center gap-2 text-capitalize">
-                                    <img width="20" src="{{asset('public/assets/admin-module/img/icons/google.png')}}"
+                                    <img width="20" src="{{dynamicAsset('public/assets/admin-module/img/icons/google.png')}}"
                                          alt="" class="dark-support">
                                     {{translate('google_login')}}
                                 </h5>
@@ -45,7 +45,7 @@
                                     </div>
                                 </div>
                                 <div class="d-flex justify-content-end">
-                                    <button type="submit" class="btn btn-primary">{{translate('save')}}</button>
+                                    <button type="submit" class="btn btn-primary cmn_focus">{{translate('save')}}</button>
                                 </div>
                             </form>
                         </div>
@@ -56,7 +56,7 @@
                         <div class="card-body">
                             <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
                                 <h5 class="d-flex align-items-center gap-2 text-capitalize">
-                                    <img width="20" src="{{asset('public/assets/admin-module/img/icons/facebook.png')}}"
+                                    <img width="20" src="{{dynamicAsset('public/assets/admin-module/img/icons/facebook.png')}}"
                                          alt="" class="dark-support">
                                     {{translate('facebook_login')}}
                                 </h5>
@@ -84,7 +84,7 @@
                                     </div>
                                 </div>
                                 <div class="d-flex justify-content-end">
-                                    <button type="submit" class="btn btn-primary">{{translate('save')}}</button>
+                                    <button type="submit" class="btn btn-primary cmn_focus">{{translate('save')}}</button>
                                 </div>
                             </form>
 
@@ -129,7 +129,7 @@
                     </ol>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary"
+                    <button type="button" class="btn btn-primary cmn_focus"
                             data-bs-dismiss="modal">{{translate('close')}}</button>
                 </div>
             </div>
@@ -188,7 +188,7 @@
                     </ol>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary"
+                    <button type="button" class="btn btn-primary cmn_focus"
                             data-bs-dismiss="modal">{{translate('close')}}</button>
                 </div>
             </div>

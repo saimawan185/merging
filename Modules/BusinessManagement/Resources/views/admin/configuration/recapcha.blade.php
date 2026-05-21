@@ -13,7 +13,7 @@
                 <div class="card-body">
                     <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
                         <h5 class="text-capitalize">{{translate('google_recaptcha_information')}}</h5>
-                        <a target="_blank" href="https://www.google.com/recaptcha/admin/create"
+                        <a target="_blank" href="https://www.google.com/recaptcha/admin/create" tabindex="1"
                            class="btn btn-outline-primary text-capitalize">
                             {{translate('credential_setup_page')}}
                         </a>
@@ -33,13 +33,13 @@
                             <div class="col-12">
                                 <h6 class="mb-3">{{translate('status')}}</h6>
                                 <div class="d-flex align-items-center gap-4 gap-xl-5 mb-30">
-                                    <div class="custom-radio">
-                                        <input type="radio" id="senang_pay-active" name="status"
+                                    <div class="custom-radio cmn_focus rounded-pill pe-1">
+                                        <input type="radio" id="senang_pay-active" name="status" tabindex="2"
                                                value="1" {{($setting['status'] ?? 0) == 1? 'checked' : ''}}>
                                         <label for="senang_pay-active">{{translate('active')}}</label>
                                     </div>
-                                    <div class="custom-radio">
-                                        <input type="radio" id="senang_pay-inactive" name="status"
+                                    <div class="custom-radio cmn_focus rounded-pill pe-1">
+                                        <input type="radio" id="senang_pay-inactive" name="status" tabindex="2"
                                                value="0" {{($setting['status'] ?? 0) == 0? 'checked' : ''}}>
                                         <label for="senang_pay-inactive">{{translate('inactive')}}</label>
                                     </div>
@@ -49,14 +49,14 @@
                                 <div class="mb-4">
                                     <label for="site_key" class="mb-2">{{translate('site_key')}}</label>
                                     <input required type="text" name="site_key" value="{{env('APP_MODE') == 'demo' ? "":$setting['site_key']??''}}"
-                                           class="form-control" id="site_key" placeholder="Site Key">
+                                           class="form-control" id="site_key" placeholder="Site Key" tabindex="3">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-4">
                                     <label for="secret_key" class="mb-2">{{translate('secret_key')}}</label>
                                     <input required type="text" name="secret_key" value="{{env('APP_MODE') == 'demo' ? "": $setting['secret_key']??''}}"
-                                           class="form-control" id="secret_key" placeholder="Secret Key">
+                                           class="form-control" id="secret_key" placeholder="Secret Key" tabindex="4">
                                 </div>
                             </div>
                             <div class="col-12">
@@ -90,7 +90,7 @@
                                     </li>
                                 </ol>
                                 <div class="d-flex justify-content-end">
-                                    <button type="{{ env('APP_MODE') != 'demo' ? 'submit' : 'button' }}" class="btn btn-primary call-demo">{{translate('save')}}</button>
+                                    <button type="{{ env('APP_MODE') != 'demo' ? 'submit' : 'button' }}" class="btn btn-primary call-demo" tabindex="5">{{translate('save')}}</button>
                                 </div>
                             </div>
                         </div>

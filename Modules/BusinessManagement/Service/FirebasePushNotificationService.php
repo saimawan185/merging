@@ -4,7 +4,7 @@ namespace Modules\BusinessManagement\Service;
 
 use App\Service\BaseService;
 use Modules\BusinessManagement\Repository\FirebasePushNotificationRepositoryInterface;
-use Modules\BusinessManagement\Service\Interface\FirebasePushNotificationServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\FirebasePushNotificationServiceInterface;
 
 class FirebasePushNotificationService extends BaseService implements FirebasePushNotificationServiceInterface
 {

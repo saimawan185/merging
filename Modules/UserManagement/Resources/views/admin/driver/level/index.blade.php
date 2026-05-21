@@ -112,7 +112,7 @@
                                             @endcan
                                             @can('user_add')
                                                 <a href="{{ route('admin.driver.level.create') }}" type="button"
-                                                   class="btn btn-primary text-capitalize">
+                                                   class="btn btn-primary text-capitalize cmn_focus">
                                                     <i class="bi bi-plus fs-16"></i> {{ translate('add_level') }}
                                                 </a>
                                             @endcan
@@ -168,8 +168,8 @@
                                                             class="media gap-2 gap-xl-3 align-items-center max-content">
                                                             <img src="{{ onErrorImage(
                                                                     $level?->image,
-                                                                    asset('storage/app/public/driver/level') . '/' . $level?->image,
-                                                                    asset('public/assets/admin-module/img/media/level5.png'),
+                                                                    dynamicStorage('storage/app/public/driver/level') . '/' . $level?->image,
+                                                                    dynamicAsset('public/assets/admin-module/img/media/level5.png'),
                                                                     'driver/level/',
                                                                 ) }}"
                                                                  class="dark-support custom-box-size" alt=""
@@ -216,8 +216,8 @@
                                                                        type="checkbox"
                                                                        {{ $level->is_active == 1 ? 'checked' : '' }}
                                                                        data-url="{{ route('admin.driver.level.update-status') }}"
-                                                                       data-icon="{{$level->is_active == 0 ? asset('public/assets/admin-module/img/level-up-on.png') : asset('public/assets/admin-module/img/level-up-off.png')}}"
-                                                                       data-title="{{$level->is_active == 0?translate('Turn on ').$level->name .'?' : translate('Turn off ').$level->name}}.'?'"
+                                                                       data-icon="{{$level->is_active == 0 ? dynamicAsset('public/assets/admin-module/img/level-up-on.png') : dynamicAsset('public/assets/admin-module/img/level-up-off.png')}}"
+                                                                       data-title="{{$level->is_active == 0 ? translate('Turn on {level}', replace: ['level' => $level->name]) : translate('Turn off {level}', replace: ['level' => $level->name]) }}?"
                                                                        data-sub-title="{{$level->is_active == 0?translate('If you activate this level, drivers will be able to see this level in the app. Make sure setup its priority and other data in order to function properly.') : translate('If you deactivate this level, all driver under this level will not be able to see the level details in their profile.')}}"
                                                                        id="{{ $level->id }}" {{$level->users_count > 0 ? "disabled" : ($level->sequence == 1 ? "disabled" : "")}}>
                                                                 @if($level->users_count > 0 || $level->sequence == 1)
@@ -271,7 +271,7 @@
                                                         <div
                                                             class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
                                                             <img
-                                                                src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
+                                                                src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
                                                                 alt="" width="100">
                                                             <p class="text-center">{{translate('no_data_available')}}</p>
                                                         </div>

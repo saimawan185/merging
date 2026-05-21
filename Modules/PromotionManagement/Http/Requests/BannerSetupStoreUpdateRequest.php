@@ -2,12 +2,22 @@
 
 namespace Modules\PromotionManagement\Http\Requests;
 
+use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Redirect;
 use Illuminate\Validation\Rule;
+use JetBrains\PhpStorm\NoReturn;
 
 class BannerSetupStoreUpdateRequest extends FormRequest
 {
+
+    public function __construct(array $query = [], array $request = [], array $attributes = [], array $cookies = [], array $files = [], array $server = [], $content = null)
+    {
+        parent::__construct($query, $request, $attributes, $cookies, $files, $server, $content);
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -26,8 +36,15 @@ class BannerSetupStoreUpdateRequest extends FormRequest
             'banner_image' => [
                 Rule::requiredIf(empty($id)),
                 'image',
-                'mimes:png,jpg,jpeg,webp',
-                'max:5000']
+                'mimes:' . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS),
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))]
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'banner_image.max' => translate('The Banner Image must be less than ' . readableUploadMaxFileSize('image'))
         ];
     }
 
@@ -39,5 +56,10 @@ class BannerSetupStoreUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

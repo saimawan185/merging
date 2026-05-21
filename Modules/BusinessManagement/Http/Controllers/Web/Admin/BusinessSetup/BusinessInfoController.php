@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 use Modules\BusinessManagement\Http\Requests\BusinessInfoStoreOrUpdateRequest;
 use Modules\BusinessManagement\Http\Requests\BusinessSettingStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\BusinessSettingServiceInterface;
-use Modules\BusinessManagement\Service\Interface\ExternalConfigurationServiceInterface;
-use Modules\ZoneManagement\Service\Interface\ZoneServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\BusinessSettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\ExternalConfigurationServiceInterface;
+use Modules\ZoneManagement\Service\Interfaces\ZoneServiceInterface;
 
 class BusinessInfoController extends BaseController
 {
@@ -52,7 +52,7 @@ class BusinessInfoController extends BaseController
         $martBaseUrl = externalConfig('mart_base_url');
         if ($activationMode && $activationMode->value == 1 && $martBaseUrl && $martBaseUrl->value != null) {
             $name = businessConfig('business_name', BUSINESS_INFORMATION)?->value ?? "DriveMond";
-            $logo = businessConfig('header_logo', BUSINESS_INFORMATION)?->value ? asset(businessConfig('header_logo', BUSINESS_INFORMATION)?->value) : asset('public/assets/admin-module/img/logo.png');
+            $logo = businessConfig('header_logo', BUSINESS_INFORMATION)?->value ? asset(businessConfig('header_logo', BUSINESS_INFORMATION)?->value) : dynamicAsset('public/assets/admin-module/img/logo.png');
             $cta = $this->businessSettingService->findOneBy(criteria: ['key_name' => CTA, 'settings_type' => LANDING_PAGES_SETTINGS]);
 
             try {
@@ -90,6 +90,11 @@ class BusinessInfoController extends BaseController
                 $this->zoneService->updatedBy(whereInCriteria: $whereInCriteria, data: ['extra_fare_status' => false]);
             }
         }
+
+        if ($request['name'] == 'schedule_trip_status' && $request['value'] == 1) {
+            enableCronJobs(commands: ['app:process-scheduled-trips']);
+        }
+
         return response()->json($data);
     }
 
@@ -125,6 +130,11 @@ class BusinessInfoController extends BaseController
             }
 
             return response()->json($data);
+        }
+        if (array_key_exists('maintenance_mode', $request->all()) && !(array_key_exists('driver_app', $request->all()) || array_key_exists('user_app', $request->all())))
+        {
+            Toastr::error('Please select at least one app for maintenance mode.');
+            return back();
         }
         $this->businessSettingService->advanceMaintenance(data: $request->all());
         $checkMaintenanceMode = checkMaintenanceMode();

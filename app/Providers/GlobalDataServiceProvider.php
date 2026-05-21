@@ -4,8 +4,8 @@ namespace App\Providers;
 
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use Modules\TripManagement\Service\Interface\ParcelRefundServiceInterface;
-use Modules\TripManagement\Service\Interface\TripRequestServiceInterface;
+use Modules\TripManagement\Service\Interfaces\ParcelRefundServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestServiceInterface;
 
 class GlobalDataServiceProvider extends ServiceProvider
 {
@@ -50,9 +50,9 @@ class GlobalDataServiceProvider extends ServiceProvider
         return [
             'all' => $tripService->index()->count(),
             'completed' => $tripService->getBy(criteria:['current_status' => COMPLETED])->count(),
-            'scheduled' => $tripService->getBy(criteria:['current_status' => SCHEDULED])->count(),
-            'pending' => $tripService->getBy(criteria:['current_status' => PENDING])->count(),
-            'accepted' => $tripService->getBy(criteria:['current_status' => ACCEPTED])->count(),
+            'pending' => $tripService->getBy(criteria:['current_status' => PENDING], whereInCriteria: ['ride_request_type' => ['regular', null]])->count(),
+            'scheduled' => $tripService->getBy(criteria:['current_status' => PENDING, 'ride_request_type' => 'scheduled'])->count(),
+            'accepted' => $tripService->getBy(whereInCriteria:['current_status' => [ACCEPTED, OUT_FOR_PICKUP]])->count(),
             'ongoing' => $tripService->getBy(criteria:['current_status' => ONGOING])->count(),
             'cancelled' => $tripService->getBy(criteria:['current_status' => CANCELLED])->count(),
             'returning' => $tripService->getBy(criteria:['current_status' => RETURNING])->count(),

@@ -14,26 +14,24 @@ class ReferralEarningSettingStoreOrUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'customer_referral_earning_status' => 'nullable',
-            'customer_share_code_earning' => [Rule::requiredIf(function () {
-                return $this->customer_referral_earning_status ?? false;
-            })],'numeric','min:0','max:99999999',
+            'user_type' => 'required|in:' . DRIVER . ',' . CUSTOMER,
+            'customer_share_code_earning' => [Rule::requiredIf(fn() => $this->user_type == CUSTOMER ?? false), 'numeric','min:0','max:99999999'],
             'customer_first_ride_discount_status' => 'nullable',
-            'customer_discount_amount' => [Rule::requiredIf(function () {
-                return $this->customer_first_ride_discount_status ?? false;
-            })],'numeric','min:0','max:99999999',
-            'customer_discount_amount_type' => [Rule::requiredIf(function () {
-                return $this->customer_first_ride_discount_status ?? false;
-            })],
-            'customer_discount_validity' => 'nullable',
-            'customer_discount_validity_type' => 'nullable',
-            'driver_referral_earning_status' => 'nullable',
-            'driver_share_code_earning' => [Rule::requiredIf(function () {
-                return $this->driver_referral_earning_status ?? false;
-            })],'numeric','min:0','max:99999999',
-            'driver_use_code_earning' => [Rule::requiredIf(function () {
-                return $this->driver_referral_earning_status ?? false;
-            })],'numeric','min:0','max:99999999',
+            'customer_discount_amount' => [Rule::requiredIf(fn() => $this->customer_first_ride_discount_status ?? false),
+                'numeric',
+                'min:0',
+                function ($attribute, $value, $fail) {
+                    if ($this->customer_discount_amount_type === 'percentage' && $value > 100)
+                    {
+                        $fail(translate('The Discount Amount cannot be more than 100 when Discount Type is Percentage'));
+                    }
+                },
+                'max:99999999'],
+            'customer_discount_amount_type' => [Rule::requiredIf(fn() => $this->customer_first_ride_discount_status ?? false), 'in:amount,percentage'],
+            'customer_discount_validity' => 'nullable|min:0',
+            'customer_discount_validity_type' => 'nullable|in:day,week,month,year',
+            'driver_share_code_earning' => [Rule::requiredIf(fn() => $this->user_type == DRIVER ?? false), 'numeric','min:0','max:99999999'],
+            'driver_use_code_earning' => [Rule::requiredIf(fn() => $this->user_type == DRIVER ?? false), 'numeric','min:0','max:99999999'],
         ];
     }
 

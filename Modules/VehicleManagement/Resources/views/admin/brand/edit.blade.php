@@ -19,6 +19,9 @@
                         enctype="multipart/form-data" method="POST">
                         @csrf
                         @method('PUT')
+                        @php
+                            $maxSize = readableUploadMaxFileSize('image');
+                        @endphp
                         <div class="card">
                             <div class="card-body">
                                 <h5 class="text-primary text-uppercase mb-4">{{ translate('brand_edit') }}</h5>
@@ -27,16 +30,16 @@
                                     <div class="col-md-6">
                                         <div class="mb-4">
                                             <label for="brand_name"
-                                                class="mb-2">{{ translate('brand_name') }}</label>
+                                                class="mb-2">{{ translate('brand_name') }}<span class="text-danger">*</span></label>
                                             <input type="text" id="brand_name" name="brand_name" class="form-control"
-                                                value="{{ $brand->name }}" placeholder="Ex: Brand">
+                                                value="{{ $brand->name }}" placeholder="Ex: Brand" tabindex="1">
                                         </div>
                                         <div class="mb-4">
                                             <label for="short_desc"
-                                                class="mb-2">{{ translate('short_description') }}</label>
+                                                class="mb-2">{{ translate('short_description') }}<span class="text-danger">*</span></label>
                                             <div class="character-count">
                                                     <textarea id="short_desc" rows="5" name="short_desc"
-                                                              class="form-control character-count-field" maxlength="800"
+                                                              class="form-control character-count-field" maxlength="800" tabindex="2"
                                                               data-max-character="800" placeholder="Ex: Description"
                                                               required>{{ $brand->description }}</textarea>
                                                 <span>{{translate('0/800')}}</span>
@@ -45,30 +48,10 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="card-body d-flex flex-column gap-3">
-                                            <h5 class="text-center text-capitalize">{{ translate('brand_logo') }}</h5>
-
-                                            {{-- <div class="d-flex justify-content-center">
-                                                <div class="upload-file">
-                                                    <input type="file" class="upload-file__input" accept=".png" name="brand_logo">
-                                                    <span class="edit-btn">
-                                                        <i class="bi bi-pencil-square text-primary"></i>
-                                                    </span>
-                                                    <div class="upload-file__img w-auto h-auto">
-                                                        <img width="150"
-                                                            src="{{ onErrorImage(
-                                                                $brand?->image,
-                                                                asset('storage/app/public/vehicle/brand') . '/' . $brand?->image,
-                                                                asset('public/assets/admin-module/img/media/upload-file.png'),
-                                                                'vehicle/brand/',
-                                                            ) }}"
-                                                            alt="" id="image_id">
-                                                    </div>
-                                                </div>
-                                            </div> --}}
-
+                                            <h5 class="text-center text-capitalize">{{ translate('brand_logo') }}<span class="text-danger">*</span></h5>
                                             <div class="d-flex justify-content-center">
-                                                <div class="upload-file auto profile-image-upload-file">
-                                                    <input type="file" class="upload-file__input" accept=".png" name="brand_logo">
+                                                <div class="upload-file border-light-mode auto profile-image-upload-file cmn_focus rounded-10">
+                                                    <input type="file" class="upload-file__input" accept=".png" name="brand_logo" tabindex="3" data-max-upload-size="{{ $maxSize }}">
                                                     <span class="edit-btn">
                                                         <i class="bi bi-pencil-square text-primary"></i>
                                                     </span>
@@ -77,8 +60,8 @@
                                                         <img class="upload-file__img__img h-100 d-block"
                                                             src="{{ onErrorImage(
                                                                 $brand?->image,
-                                                                asset('storage/app/public/vehicle/brand') . '/' . $brand?->image,
-                                                                asset('public/assets/admin-module/img/media/upload-file.png'),
+                                                                dynamicStorage('storage/app/public/vehicle/brand') . '/' . $brand?->image,
+                                                                dynamicAsset('public/assets/admin-module/img/media/upload-file.png'),
                                                                 'vehicle/brand/',
                                                             ) }}"
                                                              loading="lazy" alt="" id="image_id">
@@ -87,15 +70,16 @@
                                             </div>
 
                                             <p class="opacity-75 mx-auto text-center max-w220">
-                                                {{ translate('5MB_image_note') }}</p>
+                                                {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => '.png', 'imageSize' => $maxSize]) }}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="d-flex justify-content-end gap-3">
                                     <button type="reset" id="reset_btn"
-                                        class="btn btn-secondary">{{ translate('reset') }}</button>
-                                    <button type="submit" class="btn btn-primary">{{ translate('update') }}</button>
+                                        class="btn btn-secondary cmn_reset" tabindex="4">{{ translate('reset') }}</button>
+                                    <button type="submit" class="btn btn-primary cmn_focus" tabindex="5">{{ translate('update') }}</button>
                                 </div>
                             </div>
                         </div>
@@ -112,7 +96,7 @@
         "use strict";
         // Assuming you have a reset button with ID 'reset-button'
         let resetButton = $('#reset_btn');
-        let defaultImageSrc = '{{ asset('public/assets/admin-module/img/media/upload-file.png') }}';
+        let defaultImageSrc = '{{ dynamicAsset('public/assets/admin-module/img/media/upload-file.png') }}';
         let imageElement = $('#image_id');
         let fileInput = $('.upload-file__input');
 

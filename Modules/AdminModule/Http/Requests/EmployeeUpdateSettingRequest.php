@@ -30,8 +30,8 @@ class EmployeeUpdateSettingRequest extends FormRequest
             'profile_image' => [
                 Rule::requiredIf(empty($id)),
                 'image',
-                'mimes:jpeg,jpg,png,gif,webp',
-                'max:10000'
+                'mimes:' . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS),
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))
             ],
         ];
     }
@@ -44,5 +44,17 @@ class EmployeeUpdateSettingRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    public function messages()
+    {
+        return [
+            'profile_image.max' => translate(key: 'The Profile Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')])
+        ];
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

@@ -1,13 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\AdminModule\Http\Controllers\Web\New\Admin\ActivityLogController;
-use Modules\AdminModule\Http\Controllers\Web\New\Admin\DashboardController;
-use Modules\AdminModule\Http\Controllers\Web\New\Admin\FirebaseSubscribeController;
-use Modules\AdminModule\Http\Controllers\Web\New\Admin\ReportController;
-use Modules\AdminModule\Http\Controllers\Web\New\Admin\SettingController;
-use Modules\AdminModule\Http\Controllers\Web\New\Admin\SharedController;
-use Modules\AdminModule\Http\Controllers\Web\New\Admin\FleetMapViewController;
+use Modules\AdminModule\Http\Controllers\Web\Admin\ActivityLogController;
+use Modules\AdminModule\Http\Controllers\Web\Admin\DashboardController;
+use Modules\AdminModule\Http\Controllers\Web\Admin\FirebaseSubscribeController;
+use Modules\AdminModule\Http\Controllers\Web\Admin\FleetMapViewController;
+use Modules\AdminModule\Http\Controllers\Web\Admin\SettingController;
+use Modules\AdminModule\Http\Controllers\Web\Admin\SharedController;
 
 /*
 |--------------------------------------------------------------------------

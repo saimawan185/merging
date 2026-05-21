@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Modules\FareManagement\Repository\ParcelFareRepositoryInterface;
 
-class ParcelFareService extends BaseService implements Interface\ParcelFareServiceInterface
+class ParcelFareService extends BaseService implements Interfaces\ParcelFareServiceInterface
 {
     protected $parcelFareRepository;
 
@@ -25,7 +25,7 @@ class ParcelFareService extends BaseService implements Interface\ParcelFareServi
             "zone_id" => $data['zone_id'],
             "base_fare" => $data['base_fare'],
             "return_fee" => $data['return_fee'],
-            "cancellation_fee" => $data['cancellation_fee'],
+            "cancellation_fee" => $data['cancellation_fee'] ?? 0,
             "base_fare_per_km" => 0,
             "cancellation_fee_percent" => 0,
             "min_cancellation_fee" => 0,

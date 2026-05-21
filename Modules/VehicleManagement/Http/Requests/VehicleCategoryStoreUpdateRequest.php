@@ -23,10 +23,15 @@ class VehicleCategoryStoreUpdateRequest extends FormRequest
                 Rule::requiredIf(empty($id)),
                 'image',
                 'mimes:png',
-                'max:5000']
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))],
         ];
     }
-
+    public function messages()
+    {
+        return [
+            'category_image.max' => translate(key: 'The Category Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')])
+        ];
+    }
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -35,5 +40,10 @@ class VehicleCategoryStoreUpdateRequest extends FormRequest
     public function authorize()
     {
         return true;
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

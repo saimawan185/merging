@@ -4,9 +4,9 @@ namespace Modules\UserManagement\Service;
 
 use App\Service\BaseService;
 use Modules\UserManagement\Repository\UserWithdrawMethodInfoRepositoryInterface;
-use Modules\UserManagement\Service\Interface\DriverWithdrawMethodInfoServiceInterface;
+use Modules\UserManagement\Service\Interfaces\DriverWithdrawMethodInfoServiceInterface;
 
-class DriverWithdrawMethodInfoService extends BaseService implements Interface\DriverWithdrawMethodInfoServiceInterface
+class DriverWithdrawMethodInfoService extends BaseService implements Interfaces\DriverWithdrawMethodInfoServiceInterface
 {
     protected $userWithdrawMethodInfoRepository;
 

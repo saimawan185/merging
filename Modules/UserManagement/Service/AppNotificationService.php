@@ -5,7 +5,7 @@ namespace Modules\UserManagement\Service;
 
 use App\Service\BaseService;
 use Modules\UserManagement\Repository\AppNotificationRepositoryInterface;
-use Modules\UserManagement\Service\Interface\AppNotificationServiceInterface;
+use Modules\UserManagement\Service\Interfaces\AppNotificationServiceInterface;
 
 class AppNotificationService extends BaseService implements AppNotificationServiceInterface
 {

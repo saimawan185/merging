@@ -24,6 +24,7 @@ class ParcelSettingStoreOrUpdateRequest extends FormRequest
             'return_fee_for_driver_time_exceed' => [Rule::requiredIf(function () {
                 return ($this->input('type') === PARCEL_SETTINGS && ($this->customer_referral_earning_status ?? false));
             }), 'numeric'],
+            'do_not_charge_customer_return_fee' => 'sometimes|in:on'
         ];
     }
 

@@ -22,8 +22,8 @@ class DiscountStoreOrUpdateRequest extends FormRequest
             'image' => [
                 Rule::requiredIf(empty($id)),
                 'image',
-                'mimes:png,jpg,jpeg,webp',
-                'max:5000'],
+                'mimes:' . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS),
+                'max:' . convertBytesToKiloBytes(maxUploadSize('image'))],
             'zone_discount_type'=>'required|array',
             'customer_level_discount_type'=>'required|array',
             'customer_discount_type'=>'required|array',
@@ -53,14 +53,15 @@ class DiscountStoreOrUpdateRequest extends FormRequest
             ],
             'min_trip_amount' => 'required|gt:0',
             'max_discount_amount' => $this->discount_amount_type === PERCENTAGE ? 'required|numeric|gt:0' : '',
-            'start_date' => 'required|after_or_equal:today,' . $id,
-            'end_date' => 'required|after_or_equal:start_date,' . $id
+            'start_date' => 'required',
+            'end_date' => 'required|after_or_equal:today'
         ];
     }
 
     public function messages(): array
     {
         return [
+            'image.max' => translate(key: 'The Discount Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')])
         ];
     }
 
@@ -72,5 +73,10 @@ class DiscountStoreOrUpdateRequest extends FormRequest
     public function authorize()
     {
         return Auth::check();
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

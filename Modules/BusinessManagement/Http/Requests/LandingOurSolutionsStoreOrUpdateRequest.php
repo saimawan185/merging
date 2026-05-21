@@ -15,9 +15,17 @@ class LandingOurSolutionsStoreOrUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => 'required',
-            'description' => 'required',
-            'image' => 'sometimes|image|mimes:jpg,png,jpeg,webp|max:5200'
+            'key_name' => 'required|string|in:' . SOLUTIONS,
+            'title' => 'required|string|max:51',
+            'description' => 'required|string|max:101',
+            'image' => 'sometimes|image|mimes:' . str_replace(['.', ' '], '', IMAGE_ACCEPTED_EXTENSIONS) . '|max:' . convertBytesToKiloBytes(maxUploadSize('image'))
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'image.max' => translate(key: 'The Icon/Image must be less than {maxSize}', replace: ['maxSize' => readableUploadMaxFileSize('image')])
         ];
     }
 
@@ -29,5 +37,10 @@ class LandingOurSolutionsStoreOrUpdateRequest extends FormRequest
     public function authorize(): bool
     {
         return Auth::check();
+    }
+
+    protected function prepareForValidation()
+    {
+        showValidationMessageForUploadMaxSize(files: $this->allFiles(), isAjax: $this->ajax(), doesExpectJson: $this->expectsJson());
     }
 }

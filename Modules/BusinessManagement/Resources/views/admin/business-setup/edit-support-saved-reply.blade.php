@@ -22,7 +22,7 @@
                                               maxlength="150"
                                               data-max-character="150"
                                               required>{{ $savedReply->topic }}</textarea>
-                    <span class="d-flex justify-content-end">{{ translate('0/150') }}</span>
+                    <span class="d-flex justify-content-end text-muted mt-1">{{ translate('0/150') }}</span>
                 </div>
             </div>
             <div class="mb-20">
@@ -32,17 +32,17 @@
                                               cols="30" rows="2"
                                               placeholder="{{ translate('Type answer here') }}" maxlength="250"
                                               data-max-character="250" required>{{ $savedReply->answer }}</textarea>
-                    <span class="d-flex justify-content-end">{{ translate('0/250') }}</span>
+                    <span class="d-flex justify-content-end text-muted mt-1">{{ translate('0/250') }}</span>
                 </div>
             </div>
         </div>
     </div>
     <div class="modal-footer">
         <div class="d-flex gap-3 justify-content-end">
-            <button class="btn btn-light h-40px min-w-100px justify-content-center fw-semibold"
+            <button class="btn btn-light h-40px min-w-120 justify-content-center fw-semibold cmn_focus"
                     data-bs-dismiss="modal" type="button">{{ translate('Cancel') }}</button>
             <button type="submit"
-                class="btn btn-primary h-40px min-w-100px justify-content-center fw-semibold">{{ translate('Update') }}</button>
+                class="btn btn-primary h-40px min-w-120 justify-content-center fw-semibold cmn_focus">{{ translate('Update') }}</button>
         </div>
     </div>
 </form>

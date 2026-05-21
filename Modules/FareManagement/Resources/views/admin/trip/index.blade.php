@@ -33,18 +33,18 @@
                     </div>
                     @forelse($zones as $zone)
 
-                        <div class="card bg-primary-light border-0 mb-3">
+                        <div class="card bg-fafafa border-0 mb-4">
                             <div class="card-body">
                                 <div class="row gy-4">
                                     <div class="col-lg-4">
                                         <div class="media flex-wrap gap-3">
                                             <span
-                                                class="fw-medium bg-primary text-white circle-24">{{ $loop->iteration }}</span>
+                                                class="fw-medium title-color-bg text-white circle-24">{{ $loop->iteration }}</span>
                                             <div class="media-body">
                                                 <h6 class="mb-3">{{ $zone->name }}</h6>
                                                 {{--                                                <h6 class="text-muted mb-2 text-capitalize">{{ translate('total_customer ')}} --}}
                                                 {{--                                                    : <span class="text-success">{{$zone->customers_count}}</span></h6> --}}
-                                                <h6 class="text-muted text-capitalize">{{ translate('total_driver') }}
+                                                <h6 class="rating-review__info text-capitalize">{{ translate('total_driver') }}
                                                     : <span class="text-primary">{{ $zone->drivers_count }}</span></h6>
                                             </div>
                                         </div>
@@ -52,7 +52,7 @@
                                     <div class="col-lg-4">
                                         <h6 class="mb-3 text-capitalize">
                                             {{ translate('available_vehicle_category_in_this_zone') }}</h6>
-                                        <div class="d-flex flex-wrap align-items-center gap-4">
+                                        <div class="vehicle-category-zone">
                                             @forelse($vehicleCategories as $vc)
                                                 @if ($fares->where('zone_id', $zone->id)->firstWhere('vehicle_category_id', $vc->id))
                                                     <div class="d-flex align-items-center gap-2">
@@ -62,7 +62,7 @@
                                                     </div>
                                                 @else
                                                     <div class="d-flex align-items-center gap-2">
-                                                        <span class="rounded-circle p-2 bg-grey"></span>
+                                                        <span class="rounded-circle p-2 bg-primary-light"></span>
                                                         {{ $vc->name }}
                                                     </div>
                                                 @endif
@@ -76,7 +76,7 @@
                                     <div class="col-lg-4">
                                         <div class="d-flex justify-content-lg-end">
                                             <a href="{{ route('admin.fare.trip.create', [$zone->id]) }}"
-                                                class="btn btn-primary text-capitalize">
+                                                class="btn btn-primary text-capitalize cmn_focus">
                                                 <i class="bi bi-gear-fill"></i> {{ translate('view_fare_setup') }}
                                             </a>
                                         </div>

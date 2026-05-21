@@ -5,7 +5,7 @@ namespace Modules\TripManagement\Service;
 
 use App\Service\BaseService;
 use Modules\TripManagement\Repository\TripRequestTimeRepositoryInterface;
-use Modules\TripManagement\Service\Interface\TripRequestTimeServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestTimeServiceInterface;
 
 class TripRequestTimeService extends BaseService implements TripRequestTimeServiceInterface
 {

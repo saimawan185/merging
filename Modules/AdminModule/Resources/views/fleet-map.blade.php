@@ -5,7 +5,7 @@
 @push('css_or_js')
     @php($map_key = businessConfig(GOOGLE_MAP_API)?->value['map_api_key'] ?? null)
     <script src="https://maps.googleapis.com/maps/api/js?key={{$map_key}}&libraries=places"></script>
-    <script src="{{asset('public/assets/admin-module/js/maps/markerclusterer.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/maps/markerclusterer.js')}}"></script>
 @endpush
 
 @section('content')
@@ -174,7 +174,7 @@
         {{-- Overlay --}}
         <div class="js-select-overlay">
             <div class="inner-div">
-                <select class="js-select">
+                <select class="js-select cmn_focus">
                     <option value="">{{count($zones)?$zones[0]?->name:translate("zone_not_found")}}</option>
                 </select>
                 <div class="mt-2">
@@ -202,7 +202,7 @@
                 if (shouldShowImage) {
                     var $state = $('<div class="d-flex align-items-center gap-2 justify-content-between">' +
                         state.text +
-                        '<img src="{{asset('/public/assets/admin-module/img/shield.svg')}}" class="svg" alt="" />' +
+                        '<img src="{{dynamicAsset('public/assets/admin-module/img/svg/shield-red.svg')}}" class="svg" alt="" />' +
                         '</div>');
                     return $state;
                 }
@@ -317,7 +317,7 @@
 
                     places.forEach(function (place) {
                         if (!place.geometry || !place.geometry.location) {
-                            console.log("Returned place contains no geometry");
+                            console.info("Returned place contains no geometry");
                             return;
                         }
 

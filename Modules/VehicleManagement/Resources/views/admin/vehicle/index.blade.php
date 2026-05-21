@@ -18,8 +18,8 @@
                                 <div class="d-flex justify-content-end mb-2">
                                     <img src="{{ onErrorImage(
                                         $category?->image,
-                                        asset('storage/app/public/vehicle/category') . '/' . $category?->image,
-                                        asset('public/assets/admin-module/img/media/car2.png'),
+                                        dynamicStorage('storage/app/public/vehicle/category') . '/' . $category?->image,
+                                        dynamicAsset('public/assets/admin-module/img/media/car2.png'),
                                         'vehicle/category/',
                                     ) }}"
                                         class="dark-support custom-box-size" alt="" style="--size: 40px">
@@ -119,7 +119,7 @@
                                                 </div>
                                             @endcan
                                             <a href="{{ route('admin.vehicle.create') }}" type="button"
-                                                class="btn btn-primary text-capitalize">
+                                                class="btn btn-primary text-capitalize cmn_focus">
                                                 <i class="bi bi-plus fs-16"></i> {{ translate('add_new_vehicle') }}
                                             </a>
                                         </div>
@@ -154,14 +154,14 @@
                                                 @forelse ($vehicles as $key => $vehicle)
                                                     <tr id="hide-row-{{ $vehicle->id }}" class="record-row">
                                                         <td class="sl">{{ $vehicles->firstItem() + $key }}</td>
-                                                        <td>#{{ $vehicle?->ref_id }}</td>
+                                                        <td><a href="{{ route('admin.vehicle.show', $vehicle->id) }}">#{{ $vehicle?->ref_id }}</a></td>
                                                         <td class="sl"><a href="{{$vehicle?->driver?->id ? route('admin.driver.show', $vehicle?->driver?->id) : ""}}">{{ $vehicle?->driver?->full_name ?? ($vehicle?->driver?->first_name? $vehicle?->driver?->first_name .' '. $vehicle?->driver?->last_name :"N/A") }}</a></td>
                                                         <td class="sl">
                                                             <div class="avatar bg-transparent rounded">
                                                                 <img src="{{ onErrorImage(
                                                                     $vehicle?->category?->image,
-                                                                    asset('storage/app/public/vehicle/category') . '/' . $vehicle?->category?->image,
-                                                                    asset('public/assets/admin-module/img/media/car.png'),
+                                                                    dynamicStorage('storage/app/public/vehicle/category') . '/' . $vehicle?->category?->image,
+                                                                    dynamicAsset('public/assets/admin-module/img/media/car.png'),
                                                                     'vehicle/category/',
                                                                 ) }}"
                                                                     class="dark-support rounded custom-box-size"
@@ -244,7 +244,7 @@
                                                     <tr>
                                                         <td colspan="14">
                                                             <div class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
-                                                                <img src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
+                                                                <img src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}" alt="" width="100">
                                                                 <p class="text-center">{{translate('no_data_available')}}</p>
                                                             </div>
                                                         </td>

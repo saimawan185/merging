@@ -28,10 +28,10 @@
                                         <div class="mb-4 text-capitalize">
                                             <label for="brand_id" class="mb-2">{{ translate('vehicle_brand') }}
                                                 <span class="text-danger">*</span></label>
-                                            <select class="js-select-ajax" name="brand_id" id="brand_id"
+                                            <select class="js-select-ajax cmn_focus" name="brand_id" id="brand_id"
                                                     data-placeholder="{{ translate('select_brand') }}"
                                                     onchange="ajax_models('{{ url('/') }}/admin/vehicle/attribute-setup/model/ajax-models/'+this.value)"
-                                                    required>
+                                                    required tabindex="1">
 
                                             </select>
                                         </div>
@@ -40,11 +40,11 @@
                                         <div class="mb-4" id="model-selector">
                                             <label for="model_id" class="mb-2">{{ translate('vehicle_model') }}
                                                 <span class="text-danger">*</span></label>
-                                            <select class="js-select-ajax theme-input-style w-100 form-control"
+                                            <select class="theme-input-style w-100 form-control js-select"
                                                     name="model_id"
                                                     id="model_id"
-                                                    data-placeholder="{{ translate('please_select_vehicle_model') }}"
-                                                    required>
+                                                    data-placeholder="{{ translate('First, select a brand') }}"
+                                                    required tabindex="2">
                                             </select>
                                         </div>
                                     </div>
@@ -53,9 +53,9 @@
                                             <label for="vehicle_category"
                                                    class="mb-2">{{ translate('vehicle_category') }} <span
                                                     class="text-danger">*</span></label>
-                                            <select id="vehicle_category" class="js-select-ajax" name="category_id"
+                                            <select id="vehicle_category" class="js-select-ajax cmn_focus" name="category_id"
                                                     data-placeholder="{{ translate('select_vehicle_category') }}"
-                                                    required>
+                                                    required tabindex="3">
 
                                             </select>
                                         </div>
@@ -68,7 +68,7 @@
                                             <input type="text" value="{{ old('licence_plate_number') }}"
                                                    id="licence_plate_number" class="form-control"
                                                    name="licence_plate_number"
-                                                   placeholder="Ex: DB-3212 " required>
+                                                   placeholder="Ex: DB-3212 " required tabindex="4">
                                         </div>
                                     </div>
                                     <div class="col-sm-6 col-xl-4">
@@ -77,7 +77,7 @@
                                                    class="mb-2">{{ translate('licence_expire_date') }} <span
                                                     class="text-danger">*</span></label>
                                             <input type="date" id="licence_expire_date" name="licence_expire_date"
-                                                   class="form-control" required>
+                                                   class="form-control" required tabindex="5">
                                         </div>
                                     </div>
                                     <div class="col-sm-6 col-xl-4">
@@ -88,7 +88,7 @@
                                             <input type="text" value="{{ old('vin_number') }}" id="vin_number"
                                                    class="form-control" name="vin_number"
                                                    placeholder="Ex: 1HGBH41JXMN109186"
-                                            >
+                                             tabindex="6">
                                         </div>
                                     </div>
                                     <div class="col-sm-6 col-xl-4">
@@ -96,7 +96,7 @@
                                             <label for="transmission" class="mb-2">{{ translate('transmission') }}
                                             </label>
                                             <input type="text" value="{{ old('transmission') }}" id="transmission"
-                                                   class="form-control" name="transmission" placeholder="Ex: AMT">
+                                                   class="form-control" name="transmission" placeholder="Ex: AMT" tabindex="7">
                                         </div>
                                     </div>
                                     <div class="col-sm-6 col-xl-4">
@@ -109,14 +109,14 @@
                                                    value="{{ old('parcel_weight_capacity') }}"
                                                    id="parcel_weight_capacity"
                                                    class="form-control" name="parcel_weight_capacity"
-                                                   placeholder="Ex: 10">
+                                                   placeholder="Ex: 10" tabindex="8">
                                         </div>
                                     </div>
                                     <div class="col-sm-6 col-xl-4">
                                         <div class="mb-4 text-capitalize">
                                             <label for="fuel_type" class="mb-2">{{ translate('fuel_type') }} <span
                                                     class="text-danger">*</span></label>
-                                            <select class="js-select" id="fuel_type" name="fuel_type" required>
+                                            <select class="js-select cmn_focus" id="fuel_type" name="fuel_type" required tabindex="9">
                                                 <option value="" selected disabled>
                                                     {{ translate('select_fuel_type') }}</option>
                                                 @foreach(FUEL_TYPES as $key => $value)
@@ -130,7 +130,7 @@
                                         <div class="mb-4 text-capitalize">
                                             <label for="ownership" class="mb-2">{{ translate('ownership') }} <span
                                                     class="text-danger">*</span></label>
-                                            <select class="js-select required" id="ownership" name="ownership" required>
+                                            <select class="js-select required cmn_focus" id="ownership" name="ownership" required tabindex="10">
                                                 <option value="" selected disabled>
                                                     {{ translate('select_owner') }}</option>
                                                 <option value="admin">{{ translate('admin') }}</option>
@@ -142,8 +142,8 @@
                                         <div class="mb-4 text-capitalize">
                                             <label for="driver" class="mb-2">{{ translate('driver') }} <span
                                                     class="text-danger">*</span></label>
-                                            <select required class="js-select-driver required" id="driver"
-                                                    name="driver_id">
+                                            <select required class="js-select-driver required cmn_focus" id="driver"
+                                                    name="driver_id" tabindex="11">
                                                 <option value="" selected disabled>
                                                     {{ translate('select_driver') }}</option>
 
@@ -164,9 +164,9 @@
                                     <div class="d-flex flex-wrap gap-3" id="selected-files-container1"></div>
                                     <div id="input-data"></div>
                                     <!-- Upload New Documents -->
-                                    <div class="upload-file file__input" id="file__input">
-                                        <input type="file" class="upload-file__input2 " multiple="multiple"
-                                        >
+                                    <div class="upload-file cmn_focus rounded-10 file__input" id="file__input">
+                                        <input type="file" class="upload-file__input2 " multiple="multiple" accept="{{ IMAGE_ACCEPTED_EXTENSIONS }}, {{ FILE_ACCEPTED_EXTENSIONS }}"
+                                         tabindex="12">
                                         <div class="upload-file__img2">
                                             <div class="upload-box rounded media gap-4 align-items-center p-4 px-lg-5">
                                                 <i class="bi bi-cloud-arrow-up-fill fs-20"></i>
@@ -184,7 +184,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-3 mt-3">
-                    <button class="btn btn-primary" type="submit">{{ translate('submit') }}</button>
+                    <button class="btn btn-primary cmn_focus" type="submit" tabindex="13">{{ translate('submit') }}</button>
                 </div>
             </form>
         </div>
@@ -193,7 +193,7 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/js/vehicle-management/vehicle/create.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/vehicle-management/vehicle/create.js') }}"></script>
     <script>
         "use strict";
 
@@ -205,7 +205,7 @@
                 beforeSend: function () {
                 },
                 success: function (response) {
-                    $('#model-selector').html(response.template);
+                    $('#model_id').html(response.template);
                 },
                 complete: function () {
 
@@ -288,7 +288,7 @@
         });
 
         $('#vehicle_form').on('submit', function (event) {
-            if ($('#model_id').val() === null) {
+            if ($('#model_id').val() === null || $('#model_id').val() === 'select_model') {
                 toastr.error('{{ translate('fill_up_vehicle_model') }}')
                 event.preventDefault()
             }

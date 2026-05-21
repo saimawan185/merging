@@ -20,10 +20,12 @@ class Transaction extends Model
         'debit',
         'credit',
         'balance',
+        'added_bonus',
         'user_id',
         'account',
         'transaction_type',
         'trx_ref_id',
+        'trx_type',
         'created_at',
         'updated_at',
         'reference'
@@ -32,7 +34,8 @@ class Transaction extends Model
     protected $casts = [
         'debit' => 'float',
         'credit' => 'float',
-        'balance' => 'float'
+        'balance' => 'float',
+        'added_bonus' => 'float'
     ];
 
     protected $guarded = [];

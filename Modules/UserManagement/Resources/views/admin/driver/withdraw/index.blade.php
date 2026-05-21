@@ -52,7 +52,7 @@
                         <div class="d-flex flex-wrap gap-3">
                             @can('user_add')
                                 <a href="{{route('admin.driver.withdraw-method.create')}}" type="button"
-                                   class="btn btn-primary text-capitalize">
+                                   class="btn btn-primary text-capitalize cmn_focus">
                                     <i class="bi bi-plus fs-16"></i> {{translate('add_method')}}
                                 </a>
                             @endcan
@@ -171,7 +171,7 @@
                                                                                     <div
                                                                                         class="d-flex gap-2 align-items-center">
                                                                                         <img class="text-primary"
-                                                                                             src="{{asset('public/assets/admin-module/img/svg/check.svg')}}"
+                                                                                             src="{{dynamicAsset('public/assets/admin-module/img/svg/check.svg')}}"
                                                                                              alt="" class="svg">
                                                                                         {{translate('Required')}}
                                                                                     </div>
@@ -251,7 +251,7 @@
                                         <div
                                             class="d-flex flex-column justify-content-center align-items-center gap-2 py-3">
                                             <img
-                                                src="{{ asset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
+                                                src="{{ dynamicAsset('public/assets/admin-module/img/empty-icons/no-data-found.svg') }}"
                                                 alt="" width="100">
                                             <p class="text-center">{{translate('no_data_available')}}</p>
                                         </div>

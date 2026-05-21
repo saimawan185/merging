@@ -198,21 +198,21 @@ class SslCommerzPaymentController extends Controller
             if (isset($data) && function_exists($data->hook)) {
                 call_user_func($data->hook, $data);
             }
-            return $this->payment_response($data, 'success');
+            return $this->paymentResponse($data, 'success');
         }
         $data = $this->payment::where(['id' => $request['payment_id']])->first();
-        return $this->payment_response($data, 'fail');
+        return $this->paymentResponse($data, 'fail');
     }
 
     public function failed(Request $request): JsonResponse|Redirector|RedirectResponse|Application
     {
         $data = $this->payment::where(['id' => $request['payment_id']])->first();
-        return $this->payment_response($data, 'fail');
+        return $this->paymentResponse($data, 'fail');
     }
 
     public function canceled(Request $request): JsonResponse|Redirector|RedirectResponse|Application
     {
         $data = $this->payment::where(['id' => $request['payment_id']])->first();
-        return $this->payment_response($data, 'cancel');
+        return $this->paymentResponse($data, 'cancel');
     }
 }

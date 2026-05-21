@@ -27,8 +27,8 @@
                                     <div class="avatar avatar-135 rounded">
                                         <img src="{{ onErrorImage(
                                             $vehicle?->model?->image,
-                                            asset('storage/app/public/vehicle/model') . '/' . $vehicle?->model?->image,
-                                            asset('public/assets/admin-module/img/media/upload-file.png'),
+                                            dynamicStorage('storage/app/public/vehicle/model') . '/' . $vehicle?->model?->image,
+                                            dynamicAsset('public/assets/admin-module/img/media/upload-file.png'),
                                             'vehicle/model/',
                                         ) }}"
                                              class="rounded dark-support fit-object-contain" alt="">
@@ -86,8 +86,8 @@
                                     <div class="avatar avatar-135 rounded">
                                         <img src="{{ onErrorImage(
                                             $vehicle?->driver?->profile_image,
-                                            asset('storage/app/public/driver/profile') . '/' . $vehicle?->driver?->profile_image,
-                                            asset('public/assets/admin-module/img/avatar/avatar.png'),
+                                            dynamicStorage('storage/app/public/driver/profile') . '/' . $vehicle?->driver?->profile_image,
+                                            dynamicAsset('public/assets/admin-module/img/avatar/avatar.png'),
                                             'driver/profile/',
                                         ) }}"
                                              class="rounded dark-support fit-object" alt="">
@@ -153,7 +153,7 @@
                         <div class="d-flex gap-3 flex-wrap">
                             @foreach($vehicle?->documents as $doc)
                                 <div class="mb-2">
-                                    <a href="{{ asset('storage/app/public/vehicle/document/') }}/{{ $doc }}"
+                                    <a href="{{ dynamicStorage('storage/app/public/vehicle/document/') }}/{{ $doc }}"
                                        download="{{ $doc }}"
                                        class="border border-C5D2D2 rounded p-3 d-flex align-items-center gap-3">
                                         <div class="d-flex align-items-center gap-2">

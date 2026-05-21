@@ -2,46 +2,41 @@
 
 namespace Modules\ParcelManagement\Http\Controllers\Api\Customer;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Validator;
-use Modules\ParcelManagement\Interfaces\ParcelCategoryInterface;
+use Modules\ParcelManagement\Service\Interfaces\ParcelCategoryServiceInterface;
 use Modules\ParcelManagement\Transformers\ParcelCategoryResource;
 
 class ParcelCategoryController extends Controller
 {
-    public function __construct(
-        private ParcelCategoryInterface $category)
-    {
+    protected $parcelCategoryService;
 
+    public function __construct(ParcelCategoryServiceInterface $parcelCategoryService)
+    {
+        $this->parcelCategoryService = $parcelCategoryService;
     }
 
-    public function categoryFareList(Request $request)
+    public function categoryFareList(Request $request): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'limit' => 'required|numeric|min:1|max:200',
-            'offset' => 'required|numeric|min:1|max:100000'
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(responseFormatter(DEFAULT_400, null, null, null, errorProcessor($validator)), 400);
-        }
-
         if (empty($request->header('zoneId'))) {
 
             return response()->json(responseFormatter(ZONE_404), 200);
         }
-
         $zoneId = $request->header('zoneId');
 
-        $relations = ['weightFares', 'weightFares.parcelFare', 'weightFares.parcel_weight'];
-        $attributes = ['column_name' => 'zone_id', 'column_value' => $zoneId, 'query' => 'is_active', 'value' => 'active', 'whereHas' => 'weightFares'];
-        $list = $this->category->get(limit: $request['limit'], offset: $request['offset'], dynamic_page: true, attributes: $attributes, relations: $relations);
-        $category_fare = ParcelCategoryResource::collection($list);
+        $criteria = [
+            'is_active' => 1,
+        ];
+        $whereHasRelation = [
+            'weightFares' => [
+                'zone_id' => $zoneId,
+            ]
+        ];
+        $relations = ['weightFares', 'weightFares.parcelFare', 'weightFares.parcelWeight'];
+        $categories = $this->parcelCategoryService->getBy(criteria: $criteria, whereHasRelations: $whereHasRelation, relations: $relations, orderBy: ['created_at' => 'desc'], limit: $request['limit'], offset: $request['offset']);
+        $category_fare = ParcelCategoryResource::collection($categories);
 
         return response()->json(responseFormatter(constant: DEFAULT_200, content: $category_fare, limit: $request['limit'], offset: $request['offset']));
-
     }
-
-
 }

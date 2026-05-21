@@ -12,9 +12,9 @@ use Modules\TransactionManagement\Repository\TransactionRepositoryInterface;
 use Modules\TripManagement\Repository\TripRequestRepositoryInterface;
 use Modules\UserManagement\Repository\UserLevelRepositoryInterface;
 use Modules\UserManagement\Repository\UserRepositoryInterface;
-use Modules\UserManagement\Service\Interface\CustomerServiceInterface;
+use Modules\UserManagement\Service\Interfaces\CustomerServiceInterface;
 
-class CustomerService extends BaseService implements Interface\CustomerServiceInterface
+class CustomerService extends BaseService implements Interfaces\CustomerServiceInterface
 {
     protected $userRepository;
     protected $userLevelRepository;
@@ -31,7 +31,7 @@ class CustomerService extends BaseService implements Interface\CustomerServiceIn
         $this->transactionRepository = $transactionRepository;
     }
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $data = [];
         if (array_key_exists('status', $criteria) && $criteria['status'] !== 'all') {
@@ -55,7 +55,7 @@ class CustomerService extends BaseService implements Interface\CustomerServiceIn
         $identityImages = [];
         if (array_key_exists('identity_images', $data)) {
             foreach ($data['identity_images'] as $image) {
-                $identityImages[] = fileUploader('customer/identity/', 'png', $image);
+                $identityImages[] = fileUploader('customer/identity/', APPLICATION_IMAGE_FORMAT, $image);
             }
         }
 
@@ -70,12 +70,49 @@ class CustomerService extends BaseService implements Interface\CustomerServiceIn
             'user_type' => CUSTOMER,
             'password' => array_key_exists('password', $data) ? bcrypt($data['password']) : null,
             'user_level_id' => $firstLevel?->id,
-            'profile_image' => array_key_exists('profile_image', $data) ? fileUploader('customer/profile/', 'png', $data['profile_image']) : null,
+            'profile_image' => array_key_exists('profile_image', $data) ? fileUploader('customer/profile/', APPLICATION_IMAGE_FORMAT, $data['profile_image']) : null,
             'other_documents' => $otherDocuments ?? null,
             'identification_image' => $identityImages ?? null,
             'is_active' => 1,
             'ref_code' => generateReferralCode(),
         ]);
+        DB::beginTransaction();
+
+        $customer = $this->userRepository->create($customerData);
+
+        $customer?->userAccount()->create();
+        DB::commit();
+        return $customer;
+    }
+    public function createAfterOtpMatch(array $data): ?Model {
+        $firstLevel = $this->userLevelRepository->findOneBy(criteria: ['user_type' => CUSTOMER, 'sequence' => 1]);
+        $identityImages = [];
+        if (array_key_exists('identity_images', $data)) {
+            foreach ($data['identity_images'] as $image) {
+                $identityImages[] = fileUploader('customer/identity/', APPLICATION_IMAGE_FORMAT, $image);
+            }
+        }
+
+        if (array_key_exists('other_documents', $data)) {
+            $otherDocuments = [];
+            foreach ($data['other_documents'] as $document) {
+                $otherDocuments[] = fileUploader('customer/document/', $document->getClientOriginalExtension(), $document);
+            }
+        }
+        $customerData =  [
+            'full_name' => $data['first_name'],
+            'user_level_id' => $firstLevel?->id,
+            'first_name' => $data['first_name'],
+            'phone' => $data['phone'],
+            'phone_verified_at' => now(),
+            'other_documents' => $otherDocuments ?? null,
+            'identification_image' => $identityImages ?? null,
+            'ref_code' => generateReferralCode(),
+            'user_type' => CUSTOMER,
+            'is_active' => 1,
+            'logged_in_via' => 'otp'
+        ];
+
         DB::beginTransaction();
 
         $customer = $this->userRepository->create($customerData);
@@ -119,7 +156,7 @@ class CustomerService extends BaseService implements Interface\CustomerServiceIn
 
         if (array_key_exists('identity_images', $data)) {
             foreach ($data['identity_images'] as $image) {
-                $newIdentityImages[] = fileUploader('customer/identity/', 'png', $image);
+                $newIdentityImages[] = fileUploader('customer/identity/', APPLICATION_IMAGE_FORMAT, $image);
             }
         }
         $identityImages = array_merge($oldIdentityImages ?? [], $newIdentityImages ?? []);
@@ -136,7 +173,7 @@ class CustomerService extends BaseService implements Interface\CustomerServiceIn
         }
         $customerData['other_documents'] = $documents;
         if (array_key_exists('profile_image', $data)) {
-            $profile_image = fileUploader('customer/profile/', 'png', $data['profile_image'], $customer?->profile_image);
+            $profile_image = fileUploader('customer/profile/', APPLICATION_IMAGE_FORMAT, $data['profile_image'], $customer?->profile_image);
         }
         if (array_key_exists('password', $data) && !is_null($data['password'])) {
             $password = bcrypt($data['password']);
@@ -367,7 +404,7 @@ class CustomerService extends BaseService implements Interface\CustomerServiceIn
         return $this->userRepository->loyalCustomer($loyalLevelId)->count();
     }
 
-    public function export(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function export(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
         return $this->index(criteria: $criteria, relations: $relations, orderBy: $orderBy)->map(function ($item) {
             $identificationData = $item['identification_type'] && $item['identification_number'] ? ucwords($item['identification_type']) . ': ' . $item['identification_number'] : '-';
@@ -385,7 +422,7 @@ class CustomerService extends BaseService implements Interface\CustomerServiceIn
         });
     }
 
-    public function trashedData(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator
+    public function trashedData(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator
     {
         $data['user_type'] = CUSTOMER;
         $searchData = [];

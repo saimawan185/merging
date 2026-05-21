@@ -12,12 +12,13 @@
 */
 
 use Illuminate\Support\Facades\Route;
+
 //new route
 Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], function () {
     Route::group(['prefix' => 'parcel', 'as' => 'parcel.'], function () {
         Route::group(['prefix' => 'attribute', 'as' => 'attribute.'], function () {
             Route::group(['prefix' => 'category', 'as' => 'category.'], function () {
-                Route::controller(\Modules\ParcelManagement\Http\Controllers\Web\New\Admin\ParcelCategoryController::class)->group(function (){
+                Route::controller(\Modules\ParcelManagement\Http\Controllers\Web\Admin\ParcelCategoryController::class)->group(function (){
                     Route::get('/',  'index')->name('index');
                     Route::post('store',  'store')->name('store');
                     Route::get('edit/{id}',  'edit')->name('edit');
@@ -33,7 +34,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => 'admin'], f
             });
 
             Route::group(['prefix' => 'weight', 'as' => 'weight.'], function () {
-                Route::controller(\Modules\ParcelManagement\Http\Controllers\Web\New\Admin\ParcelWeightController::class)->group(function (){
+                Route::controller(\Modules\ParcelManagement\Http\Controllers\Web\Admin\ParcelWeightController::class)->group(function (){
                     Route::get('/',  'index')->name('index');
                     Route::post('store',  'store')->name('store');
                     Route::get('edit/{id}',  'edit')->name('edit');

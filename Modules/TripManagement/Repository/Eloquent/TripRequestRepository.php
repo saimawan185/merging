@@ -78,10 +78,38 @@ class TripRequestRepository extends BaseRepository implements TripRequestReposit
 
     public function statusWiseTotalTripRecords(array $attributes): Collection
     {
-        return $this->model->query()
-            ->when($attributes['from'] ?? null, fn($query) => $query->whereBetween('created_at', [$attributes['from'], $attributes['to']]))
-            ->selectRaw('current_status, count(*) as total_records')
-            ->groupBy('current_status')->get();
+        $base = $this->model->when(
+            $attributes['from'] ?? null,
+            fn ($q) => $q->whereBetween('created_at', [$attributes['from'], $attributes['to']])
+        );
+
+        $byStatus = (clone $base)
+            ->where(function ($q) {
+                $q->where('current_status', '!=', 'pending')
+                    ->orWhere(function ($q2) {
+                        $q2->where('current_status', 'pending')
+                            ->where(function ($q3) {
+                                $q3->where('ride_request_type', '!=', 'scheduled')
+                                    ->orWhereNull('ride_request_type');
+                            });
+                    });
+            })
+            ->selectRaw("CASE
+                WHEN current_status IN ('accepted', 'out_for_pickup') THEN 'accepted'
+                ELSE current_status
+            END AS current_status, COUNT(*) AS total_records")
+            ->groupBy(DB::raw("
+            CASE
+                WHEN current_status IN ('accepted', 'out_for_pickup') THEN 'accepted'
+                ELSE current_status
+            END
+        "));
+        $scheduled = (clone $base)
+            ->where('ride_request_type', 'scheduled')
+            ->where('current_status', 'pending')
+            ->selectRaw(DB::raw("'scheduled' AS current_status, COUNT(*) AS total_records"));
+
+        return $byStatus->unionAll($scheduled)->get();
     }
 
 
@@ -144,7 +172,7 @@ class TripRequestRepository extends BaseRepository implements TripRequestReposit
     }
 
 
-    public function getWithAvg(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $withAvgRelation = [], array $whereBetweenCriteria = [], array $whereNotNullCriteria = []): Collection|LengthAwarePaginator
+    public function getWithAvg(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $withAvgRelation = [], array $whereBetweenCriteria = [], array $whereNotNullCriteria = []): Collection|LengthAwarePaginator
     {
 
         $model = $this->prepareModelForRelationAndOrder(relations: $relations, orderBy: $orderBy)
@@ -204,7 +232,7 @@ class TripRequestRepository extends BaseRepository implements TripRequestReposit
             ->paginate(perPage: $attributes['limit'], page: $attributes['offset']);
     }
 
-    public function getZoneWiseStatistics(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $whereBetweenCriteria = [], array $whereHasRelations = [], array $withAvgRelations = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $appends = []): Collection|LengthAwarePaginator
+    public function getZoneWiseStatistics(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $whereBetweenCriteria = [], array $whereHasRelations = [], array $withAvgRelations = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $appends = []): Collection|LengthAwarePaginator
     {
         $model = $this->prepareModelForRelationAndOrder(relations: $relations, orderBy: $orderBy)
             ->when(!empty($criteria), function ($whereQuery) use ($criteria) {
@@ -243,7 +271,7 @@ class TripRequestRepository extends BaseRepository implements TripRequestReposit
         return $model->get();
     }
 
-    public function getZoneWiseEarning(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $whereBetweenCriteria = [], array $whereHasRelations = [], array $withAvgRelations = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $appends = [], $startDate = null, $endDate = null, $startTime = null, $month = null, $year = null): Collection|LengthAwarePaginator
+    public function getZoneWiseEarning(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $whereBetweenCriteria = [], array $whereHasRelations = [], array $withAvgRelations = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $appends = [], $startDate = null, $endDate = null, $startTime = null, $month = null, $year = null): Collection|LengthAwarePaginator
     {
         $model = $this->prepareModelForRelationAndOrder(relations: $relations, orderBy: $orderBy)
             ->when(!empty($criteria), function ($whereQuery) use ($criteria) {
@@ -301,7 +329,7 @@ class TripRequestRepository extends BaseRepository implements TripRequestReposit
         return $model->get();
     }
 
-    public function getLeaderBoard(string $userType, array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $whereBetweenCriteria = [], array $whereHasRelations = [], array $withAvgRelations = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $appends = []): Collection|LengthAwarePaginator
+    public function getLeaderBoard(string $userType, array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $whereBetweenCriteria = [], array $whereHasRelations = [], array $withAvgRelations = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $appends = []): Collection|LengthAwarePaginator
     {
         $model = $this->prepareModelForRelationAndOrder(relations: $relations, orderBy: $orderBy)
             ->when(!empty($criteria), function ($whereQuery) use ($criteria) {
@@ -347,7 +375,7 @@ class TripRequestRepository extends BaseRepository implements TripRequestReposit
         return $this->model->whereNot('tips', 0)->groupBy('tips')->selectRaw('tips, count(*) as total')->orderBy('total', 'desc')->first();
     }
 
-    public function getTripHeatMapCompareDataBy(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $whereBetweenCriteria = [], array $whereHasRelations = [], array $withAvgRelations = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $appends = [], $startDate = null, $endDate = null): Collection|LengthAwarePaginator
+    public function getTripHeatMapCompareDataBy(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $whereBetweenCriteria = [], array $whereHasRelations = [], array $withAvgRelations = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $appends = [], $startDate = null, $endDate = null): Collection|LengthAwarePaginator
     {
         $startDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $startDate)->setTime(0, 0); // Start at 6 AM
         $endDateTime = $startDateTime->copy()->endOfDay(); // End of the same day
@@ -446,14 +474,14 @@ class TripRequestRepository extends BaseRepository implements TripRequestReposit
                 $whereQuery->where($criteria);
             })
             ->where(function ($query) {
-                $query->whereIn('current_status', ['ongoing', 'accepted'])
+                $query->whereIn('current_status', ['ongoing', 'accepted', 'out_for_pickup'])
                     ->orWhere(fn($query1) => $query1->where('current_status', 'completed')->where('payment_status', 'unpaid'))
                     ->orWhere(fn($query2) => $query2->where('current_status', 'cancelled')->where('payment_status', 'unpaid')->whereHas('fee', fn($query3) => $query3->where('cancelled_by', 'customer')));
             })
             ->get();
     }
 
-    public function getPendingParcel(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null): mixed
+    public function getPendingParcel(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null): mixed
     {
         return $this->prepareModelForRelationAndOrder(relations: $relations, orderBy: $orderBy)
             ->when(!empty($criteria), function ($whereQuery) use ($criteria) {
@@ -476,30 +504,43 @@ class TripRequestRepository extends BaseRepository implements TripRequestReposit
     }
 
 
-    public function getPendingRide(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], array $attributes = []): mixed
+    public function getPendingRide(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $withAvgRelations = [], array $orderBy = [], array $attributes = []): mixed
     {
         $model = $this->prepareModelForRelationAndOrder(relations: $relations, orderBy: $orderBy)
+            ->when(!empty($criteria) && isset($criteria['ride_request_type']), function ($query) use (&$criteria) {
+                $query->where(function($q) use ($criteria){
+                    $q->where('ride_request_type', $criteria['ride_request_type'])
+                        ->orWhereNull('ride_request_type');
+                });
+                unset($criteria['ride_request_type']);
+            })
             ->when(!empty($criteria), function ($whereQuery) use ($criteria) {
                 $whereQuery->where($criteria);
+            })
+            ->when(!empty($withAvgRelations), function ($query) use ($withAvgRelations) {
+                foreach ($withAvgRelations as $relation) {
+                    $query->withAvg($relation[0], $relation[1]);
+                }
             })
             ->when(!empty($whereHasRelations), function ($whereHasQuery) use ($whereHasRelations) {
                 foreach ($whereHasRelations as $relation => $conditions) {
                     $whereHasQuery->whereHas($relation, function ($query) use ($conditions) {
-                        foreach ($conditions as $field => $value) {
-                            if (is_array($value) && count($value) === 3) {
-                                // Handle complex conditions with custom operators
-                                [$field, $operator, $val] = $value;
-                                $query->where($field, $operator, $val);
-                            } elseif (is_array($value)) {
-                                // Handle OR conditions for arrays (e.g., ['ongoing', 'accepted', 'completed'])
-                                $query->where(function ($subQuery) use ($field, $value) {
-                                    foreach ($value as $v) {
-                                        $subQuery->orWhere($field, $v);
-                                    }
-                                });
-                            } else {
-                                // Handle single key-value pairs
-                                $query->where($field, $value);
+                        if (is_callable($conditions)) {
+                            $conditions($query); // It's a Closure
+                        } else {
+                            foreach ($conditions as $field => $value) {
+                                if (is_array($value) && count($value) === 3) {
+                                    [$field, $operator, $val] = $value;
+                                    $query->where($field, $operator, $val);
+                                } elseif (is_array($value)) {
+                                    $query->where(function ($subQuery) use ($field, $value) {
+                                        foreach ($value as $v) {
+                                            $subQuery->orWhere($field, $v);
+                                        }
+                                    });
+                                } else {
+                                    $query->where($field, $value);
+                                }
                             }
                         }
                     });
@@ -549,6 +590,13 @@ class TripRequestRepository extends BaseRepository implements TripRequestReposit
     public function getIncompleteRide(array $criteria = []): mixed
     {
         return $this->model
+            ->when(!empty($criteria) && isset($criteria['ride_request_type']), function ($query) use (&$criteria) {
+                $query->where(function($q) use ($criteria){
+                    $q->where('ride_request_type', $criteria['ride_request_type'])
+                        ->orWhereNull('ride_request_type');
+                });
+                unset($criteria['ride_request_type']);
+            })
             ->where(fn($query) => $query->whereNotIn('current_status', ['completed', 'cancelled'])
                 ->orWhere(fn($query) => $query->whereNotNull('driver_id')
                     ->whereHas('fee', function ($query) {
@@ -562,4 +610,204 @@ class TripRequestRepository extends BaseRepository implements TripRequestReposit
             })
             ->first();
     }
+
+    public function getRidesBy(array $data, array $whereBetweenCriteria = []): mixed
+    {
+        $query = $this->prepareModelForRelationAndOrder(relations: ['fee'])
+            ->when($data && isset($data['whereHasRelation']), function ($whereHasRelationQuery){
+                $whereHasRelationQuery->whereHas('fee', function($whereHasQuery){
+                    $whereHasQuery->whereNull('cancelled_by')
+                        ->orWhere('cancelled_by', '=', 'CUSTOMER');
+                });
+            })
+            ->when($data && isset($data['payment_status']), function($paymentStatusQuery){
+                $paymentStatusQuery->where('payment_status', PAID);
+            });
+        ;
+        if (!empty($data['type']) && $data['type'] == RIDE_REQUEST && isset($data['ride_request_type'])) {
+            $query->where('type', RIDE_REQUEST);
+
+            if (!empty($data['ride_request_type'])) {
+                if ($data['ride_request_type'] === 'regular') {
+                    $query->where(function ($q) {
+                        $q->where('ride_request_type', 'regular')
+                            ->orWhereNull('ride_request_type');
+                    });
+                } elseif ($data['ride_request_type'] === 'scheduled') {
+                    $query->where('ride_request_type', 'scheduled');
+                }
+            }
+        }
+        else if(!empty($data['type']) && $data['type'] == PARCEL) {
+            $query->where('type', PARCEL);
+        }
+
+        $query->when(!empty($whereBetweenCriteria), function ($whereBetweenQuery) use ($whereBetweenCriteria) {
+            foreach ($whereBetweenCriteria as $column => $range) {
+                $whereBetweenQuery->whereBetween($column, $range);
+            }
+        });
+
+        return $query->get();
+    }
+
+    public function getCustomerPendingRideList(array $data, array $relations, ?int $limit = null, ?int $offset = null): mixed
+    {
+        $model = $this->prepareModelForRelationAndOrder(relations: $relations)
+            ->when(!empty($data), function ($whereQuery) use ($data) {
+                $whereQuery->where($data);
+            })
+        ->where(fn($query) => $query->whereNotIn('current_status', ['completed', 'cancelled'])
+        ->orWhere(fn($query) => $query->whereNotNull('driver_id')
+            ->whereHas('fee', function ($query) {
+                $query->where('cancelled_by', '!=', 'driver');
+            })
+            ->whereIn('current_status', ['completed', 'cancelled'])
+            ->where('payment_status', 'unpaid')
+        ));
+        if ($limit) {
+            return !empty($appends) ? $model->paginate(perPage: $limit, page: $offset ?? 1)->appends($appends) : $model->paginate(perPage: $limit, page: $offset ?? 1);
+        }
+        return $model->get();
+    }
+    public function getBy(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $whereBetweenCriteria = [], array $whereHasRelations = [], array $withAvgRelations = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    {
+        $model = $this->prepareModelForRelationAndOrder(relations: $relations, orderBy: $orderBy)
+            ->when(array_key_exists('get_upcoming_trips', $criteria), function ($query) use (&$criteria) {
+                $query->where(function ($q) {
+                    $q->where(function ($subquery1) {
+                        $subquery1->where('type', PARCEL)
+                            ->where('current_status', ACCEPTED);
+                    })->orWhere(function ($subquery2) {
+                        $subquery2->where('type', RIDE_REQUEST)
+                            ->where('current_status', OUT_FOR_PICKUP);
+                    });
+                });
+                unset($criteria['get_upcoming_trips']);
+            })
+            ->when(!empty($criteria), function ($whereQuery) use ($criteria) {
+                $whereQuery->where($criteria);
+            })
+            ->when(!empty($whereInCriteria), function ($whereInQuery) use ($whereInCriteria) {
+                foreach ($whereInCriteria as $column => $values) {
+                    if ($values instanceof \Illuminate\Support\Collection) {
+                        $values = $values->toArray();
+                    }
+                    $whereInQuery->where(function ($q) use ($column, $values) {
+                        $nonNullValues = array_filter($values, fn($val) => !is_null($val));
+                        if (!empty($nonNullValues)) {
+                            $q->whereIn($column, $nonNullValues);
+                        }
+                        if (in_array(null, $values, true)) {
+                            $q->orWhereNull($column);
+                        }
+                    });
+                }
+            })->when(!empty($whereHasRelations), function ($whereHasQuery) use ($whereHasRelations) {
+                foreach ($whereHasRelations as $relation => $conditions) {
+
+                    $whereHasQuery->whereHas($relation, function ($query) use ($conditions) {
+                        foreach ($conditions as $field => $value) {
+                            if (is_array($value) && count($value) === 3) {
+                                // Handle complex conditions with custom operators
+                                [$field, $operator, $val] = $value;
+                                $query->where($field, $operator, $val);
+                            } elseif (is_array($value)) {
+                                // Handle OR conditions for arrays (e.g., ['ongoing', 'accepted', 'completed'])
+                                $query->where(function ($subQuery) use ($field, $value) {
+                                    foreach ($value as $v) {
+                                        $subQuery->orWhere($field, $v);
+                                    }
+                                });
+                            } else {
+                                // Handle single key-value pairs
+                                $query->where($field, $value);
+                            }
+                        }
+                    });
+                }
+            })->when(!empty($whereBetweenCriteria), function ($whereBetweenQuery) use ($whereBetweenCriteria) {
+                foreach ($whereBetweenCriteria as $column => $range) {
+                    $whereBetweenQuery->whereBetween($column, $range);
+                }
+            })->when(!empty($searchCriteria), function ($whereQuery) use ($searchCriteria) {
+                $this->searchQuery($whereQuery, $searchCriteria);
+            })->when(($onlyTrashed || $withTrashed), function ($query) use ($onlyTrashed, $withTrashed) {
+                $this->withOrWithOutTrashDataQuery($query, $onlyTrashed, $withTrashed);
+            })
+            ->when(!empty($withCountQuery), function ($query) use ($withCountQuery) {
+                $this->withCountQuery($query, $withCountQuery);
+            })->when(!empty($withAvgRelations), function ($query) use ($withAvgRelations) {
+                foreach ($withAvgRelations as $relation) {
+                    $query->withAvg($relation['relation'], $relation['column']);
+                }
+            })->when(!empty($groupBy), function ($query) use ($groupBy) {
+                $selectFields = []; // Prepare an array to hold select fields
+                foreach ($groupBy as $groupColumn) {
+                    if (str_ends_with($groupColumn, 'created_at')) {
+                        // Group by the date part of the created_at field
+                        $query->groupBy(DB::raw('DATE(' . $groupColumn . ')'));
+                        $selectFields[] = DB::raw('DATE(' . $groupColumn . ') as ' . $groupColumn); // Select the date part
+                    } else {
+                        $query->groupBy($groupColumn);
+                        $selectFields[] = $groupColumn; // Select the original group column
+                    }
+                }
+
+                // Update the select statement to include the group columns
+                $query->select($selectFields);
+            });
+        if ($limit) {
+            return !empty($appends) ? $model->paginate(perPage: $limit, page: $offset ?? 1)->appends($appends) : $model->paginate(perPage: $limit, page: $offset ?? 1);
+        }
+        return $model->get();
+    }
+    public function getSurgePricingStatistics(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $whereBetweenCriteria = [], array $whereHasRelations = [], array $withAvgRelations = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $appends = [], $startDate = null, $endDate = null, $startTime = null, $month = null, $year = null): Collection|LengthAwarePaginator
+    {
+        $model = $this->prepareModelForRelationAndOrder(relations: $relations, orderBy: $orderBy)
+            ->when(!empty($criteria), function ($whereQuery) use ($criteria) {
+                $whereQuery->where($criteria);
+            })->when(!empty($whereInCriteria), function ($whereInQuery) use ($whereInCriteria) {
+                foreach ($whereInCriteria as $column => $values) {
+                    $whereInQuery->whereIn($column, $values);
+                }
+            })->when(!empty($whereHasRelations), function ($whereHasQuery) use ($whereHasRelations) {
+                foreach ($whereHasRelations as $relation => $conditions) {
+                    $whereHasQuery->whereHas($relation, function ($query) use ($conditions) {
+                        $query->where($conditions);
+                    });
+                }
+            })->when(!empty($searchCriteria), function ($whereQuery) use ($searchCriteria) {
+                $this->searchQuery($whereQuery, $searchCriteria);
+            })->when(($onlyTrashed || $withTrashed), function ($query) use ($onlyTrashed, $withTrashed) {
+                $this->withOrWithOutTrashDataQuery($query, $onlyTrashed, $withTrashed);
+            })
+            ->when(!empty($withCountQuery), function ($query) use ($withCountQuery) {
+                $this->withCountQuery($query, $withCountQuery);
+            })->when(!empty($withAvgRelations), function ($query) use ($withAvgRelations) {
+                foreach ($withAvgRelations as $relation) {
+                    $query->withAvg($relation);
+                }
+            });
+        if ($startDate !== null && $endDate !== null) {
+            $model->where(function ($query) use ($startDate, $endDate) {
+                $query->where(function ($q) use ($startDate, $endDate) {
+                    $q->where(function ($sub) use ($startDate, $endDate) {
+                        $sub->where('ride_request_type', 'regular')
+                            ->orWhereNull('ride_request_type');
+                    })->whereBetween('created_at', [$startDate, $endDate]);
+                })
+                    ->orWhere(function ($q) use ($startDate, $endDate) {
+                        $q->where('ride_request_type', 'scheduled')
+                            ->whereBetween('scheduled_at', [$startDate, $endDate]);
+                    });
+            });
+        }
+
+        if ($limit) {
+            return !empty($appends) ? $model->paginate($limit)->appends($appends) : $model->paginate($limit);
+        }
+        return $model->get();
+    }
+
 }

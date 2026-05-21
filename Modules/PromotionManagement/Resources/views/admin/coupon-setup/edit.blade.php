@@ -29,7 +29,7 @@
                                 <input type="text" id="coupon_title" value="{{ $coupon->name }}"
                                        name="coupon_title" maxlength="50" class="form-control"
                                        placeholder="Ex: 20% Coupon"
-                                       required>
+                                       required tabindex="1">
                             </div>
 
                             <div class="col-sm-6">
@@ -43,7 +43,7 @@
                                     <input id="short_desc" name="short_desc" class="form-control character-count-field"
                                            maxlength="800" data-max-character="800"
                                            placeholder="{{ translate('type_here') }}..."
-                                           value="{{ $coupon->description }}" required/>
+                                           value="{{ $coupon->description }}" tabindex="2" required/>
                                     <span>{{translate('0/800')}}</span>
                                 </div>
                             </div>
@@ -60,7 +60,7 @@
                                            data-bs-toggle="tooltip"
                                            title="{{ translate('when_you_choose_a_coupon_type_and_submit_it_once.') . ' ' . translate('_you_can_not_change_it_in_future') }}"></i>
                                     </label>
-                                    <select class="js-select" id="coupon_type" name="coupon_type" required>
+                                    <select class="js-select cmn_focus" id="coupon_type" name="coupon_type" required tabindex="3">
                                         <option
                                             value="default" {{ $coupon->coupon_type == 'default'?'selected':'' }}>{{ translate('default') }}</option>
                                     </select>
@@ -79,7 +79,7 @@
                                     <div class="position-relative">
                                         <input type="text" id="coupon_code" name="coupon_code" class="form-control"
                                                placeholder="Ex: New Year 23" value="{{ $coupon->coupon_code }}" disabled
-                                               required>
+                                               required tabindex="4">
                                     </div>
 
                                 </div>
@@ -94,26 +94,26 @@
                                     </label>
                                     <input type="number" id="limit_same_user" name="limit_same_user"
                                            class="form-control"
-                                           placeholder="Ex: 10" value="{{$coupon->limit}}" required>
+                                           placeholder="Ex: 10" value="{{$coupon->limit}}" required tabindex="5">
                                 </div>
                             </div>
                             <div class="col-sm-6 col-xl-4">
                                 <div class="mb-4">
                                     <label for="start_date"
                                            class="mb-2">{{ translate('start_date') }} <span class="text-danger">*</span></label>
-                                    <input type="date" value="{{date('Y-m-d',strtotime($coupon->start_date))}}"
+                                    <input type="date" value="{{ \Carbon\Carbon::createFromFormat('Y-m-d', $coupon->start_date)->format('Y-m-d') }}"
                                            id="start_date"
-                                           min="{{date('Y-m-d',strtotime(now()))}}"
-                                           name="start_date" class="form-control" required>
+                                           min="{{ \Carbon\Carbon::createFromFormat('Y-m-d', $coupon->start_date)->format('Y-m-d') }}"
+                                           name="start_date" class="form-control" required tabindex="6">
                                 </div>
                             </div>
                             <div class="col-sm-6 col-xl-4">
                                 <div class="mb-4">
                                     <label for="end_date" class="mb-2">{{ translate('end_date') }} <span class="text-danger">*</span></label>
                                     <input type="date" id="end_date"
-                                           value="{{date('Y-m-d',strtotime($coupon->end_date))}}" name="end_date"
-                                           min="{{date('Y-m-d',strtotime(now()))}}"
-                                           class="form-control" required>
+                                           value="{{ \Carbon\Carbon::createFromFormat('Y-m-d', $coupon->end_date)->format('Y-m-d') }}" name="end_date"
+                                           min="{{ now()->format('Y-m-d') }}"
+                                           class="form-control" required tabindex="7">
                                 </div>
                             </div>
                             <div class="col-sm-6 col-xl-4 min_trip_amount">
@@ -128,7 +128,7 @@
                                     <input type="number" id="minimum_trip_amount" name="minimum_trip_amount"
                                            class="form-control"
                                            placeholder="Ex: 100" step="any"
-                                           value="{{ $coupon->min_trip_amount }}" required>
+                                           value="{{ $coupon->min_trip_amount }}" required tabindex="8">
                                 </div>
                             </div>
                             <div class="col-sm-6 col-xl-4">
@@ -137,9 +137,9 @@
                                         ({{session()->get('currency_symbol') ?? '$'}})</span> <span class="text-danger">*</span></label>
                                     <div class="position-relative">
                                         <input type="number" id="coupon" value="{{$coupon->coupon}}" name="coupon"
-                                               class="form-control" placeholder="Ex: 5" step="any" required>
+                                               class="form-control" placeholder="Ex: 5" step="any" required tabindex="9">
                                         <select class="js-select currency-type-select" id="amount_type"
-                                                name="amount_type" required>
+                                                name="amount_type" required tabindex="10">
                                             <option
                                                 value="amount" {{ $coupon->amount_type == AMOUNT?'selected':'' }}>{{session()->get('currency_symbol') ?? '$'}}</option>
                                             <option
@@ -161,7 +161,7 @@
                                     </label>
                                     <input type="number" id="max_coupon" name="max_coupon_amount"
                                            class="form-control"
-                                           placeholder="Ex: 60" value="{{ $coupon->max_coupon_amount }}" step=".01">
+                                           placeholder="Ex: 60" value="{{ $coupon->max_coupon_amount }}" step=".01" tabindex="11">
                                 </div>
                             </div>
                         </div>
@@ -177,9 +177,9 @@
                                            data-bs-toggle="tooltip"
                                            title="{{ translate('customer_level_select_first_otherwise_customer_not_found_in_select_customer_dropdown') }}"></i>
                                     </label>
-                                    <select class="js-select-2" id="customerLevelCouponType"
+                                    <select class="js-select-2 cmn_focus" id="customerLevelCouponType"
                                             data-placeholder="{{translate('select_customer_level')}}"
-                                            name="customer_level_coupon_type[]" multiple="multiple" required>
+                                            name="customer_level_coupon_type[]" multiple="multiple" required tabindex="12">
                                         <option
                                             value="{{ALL}}" {{ $coupon->customer_level_coupon_type == ALL ? 'selected' : '' }}>
                                             All
@@ -199,9 +199,9 @@
                                            data-bs-toggle="tooltip"
                                            title="{{ translate('customer_show_when_you_select_customer_level') }}"></i>
                                     </label>
-                                    <select class="js-select-2" id="customerCouponType"
+                                    <select class="js-select-2 cmn_focus" id="customerCouponType"
                                             data-placeholder="{{translate('select_customer')}}"
-                                            name="customer_coupon_type[]" multiple="multiple" required>
+                                            name="customer_coupon_type[]" multiple="multiple" required tabindex="13">
                                         <option
                                             value="{{ALL}}" {{ $coupon->customer_coupon_type == ALL ? 'selected' : '' }}>
                                             All
@@ -221,9 +221,9 @@
                                            data-bs-toggle="tooltip"
                                            title="{{ translate('choose_in_which_vehicle_category_this_coupon_will_be_applicable.') }}"></i>
                                     </label>
-                                    <select id="categoryCouponType" class="js-select-2"
+                                    <select id="categoryCouponType" class="js-select-2 cmn_focus"
                                             data-placeholder="{{translate('select_category')}}"
-                                            name="category_coupon_type[]" multiple="multiple" required>
+                                            name="category_coupon_type[]" multiple="multiple" required tabindex="14">
                                         <option
                                             value="{{ALL}}" {{ in_array(ALL,$coupon->category_coupon_type) ? 'selected' : '' }}>
                                             All
@@ -246,10 +246,10 @@
                                            data-bs-toggle="tooltip"
                                            title="{{ translate('zones') }}"></i>
                                     </label>
-                                    <select class="js-select-2" id="zoneDiscountType"
+                                    <select class="js-select-2 cmn_focus" id="zoneDiscountType"
                                             name="zone_coupon_type[]"
                                             data-placeholder="{{translate('select_zone')}}"
-                                            multiple="multiple" required>
+                                            multiple="multiple" required tabindex="15">
                                         <option
                                             value="{{ALL}}" {{ $coupon->zone_coupon_type == ALL ? 'selected' : '' }}>
                                             All
@@ -263,7 +263,7 @@
                             </div>
                         </div>
                         <div class="d-flex justify-content-end gap-3">
-                            <button class="btn btn-primary" type="submit">{{ translate('update') }}</button>
+                            <button class="btn btn-primary cmn_focus" type="submit" tabindex="16">{{ translate('update') }}</button>
                         </div>
                     </div>
                 </div>
@@ -274,7 +274,7 @@
 @endsection
 
 @push('script')
-    <script src="{{asset('public/assets/admin-module/js/promotion-management/coupon-setup/create.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/promotion-management/coupon-setup/create.js')}}"></script>
 
     <script>
         "use strict";

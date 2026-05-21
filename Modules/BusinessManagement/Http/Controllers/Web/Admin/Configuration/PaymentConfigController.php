@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 use Modules\BusinessManagement\Http\Requests\PaymentConfigSetupStoreOrUpdateRequest;
-use Modules\BusinessManagement\Service\Interface\SettingServiceInterface;
+use Modules\BusinessManagement\Service\Interfaces\SettingServiceInterface;
 use Modules\Gateways\Traits\Processor;
 
 class PaymentConfigController extends BaseController

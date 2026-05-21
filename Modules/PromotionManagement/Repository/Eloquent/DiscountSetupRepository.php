@@ -22,7 +22,10 @@ class DiscountSetupRepository extends BaseRepository implements DiscountSetupRep
 
     public function getUserDiscountList(array $data, $limit = null, $offset = null)
     {
-        $model = $this->model
+        $query = $this->model
+            ->withCount(['trips as used_count' => function ($query) use ($data) {
+                $query->where('customer_id', $data['user_id']);
+            }])
             ->where(fn($query) => $query->where('customer_discount_type', ALL)
                 ->orWhereHas('customers', function ($query1) use ($data) {
                     $query1->where('id', $data['user_id']);
@@ -34,10 +37,22 @@ class DiscountSetupRepository extends BaseRepository implements DiscountSetupRep
             ->where('is_active', $data['is_active'])
             ->whereDate('start_date', '<=', $data['date'])
             ->whereDate('end_date', '>=', $data['date']);
+
         if ($limit) {
-            return $model->paginate(perPage: $limit, page: $offset);
+            $paginated = $query->paginate(perPage: $limit, page: $offset);
+
+            $filtered = $paginated->getCollection()->filter(function ($item) {
+                return $item->used_count < $item->limit_per_user;
+            })->values();
+
+            $paginated->setCollection($filtered);
+            info($paginated);
+            return $paginated;
         }
-        return $model->get();
+
+        return $query->get()->filter(function ($item) {
+            return $item->used_count < $item->limit_per_user;
+        })->values();
     }
 
     public function getUserTripApplicableDiscountList($tripType, $vehicleCategoryId, array $data, $limit = null, $offset = null)

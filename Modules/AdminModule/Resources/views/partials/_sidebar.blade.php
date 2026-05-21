@@ -4,7 +4,7 @@
         <!-- Logo -->
         <a href="{{route('admin.dashboard')}}" class="logo d-flex gap-2">
             <img width="115"
-                 src="{{$logo ? asset("storage/app/public/business/".$logo) : asset('public/assets/admin-module/img/logo.png')}}"
+                 src="{{$logo ? dynamicStorage("storage/app/public/business/".$logo) : dynamicAsset('public/assets/admin-module/img/logo.png')}}"
                  alt="" class="main-logo">
         </a>
         <!-- End Logo -->
@@ -26,8 +26,8 @@
                     <img class="fit-object dark-support rounded-circle"
                          src="{{ onErrorImage(
                         auth()->user()?->profile_image,
-                        asset('storage/app/public/employee/profile') . '/' . auth()->user()->profile_image,
-                        asset('public/assets/admin-module/img/user.png'),
+                        dynamicStorage('storage/app/public/employee/profile') . '/' . auth()->user()->profile_image,
+                        dynamicAsset('public/assets/admin-module/img/user.png'),
                         'employee/profile/',
                     ) }}" alt="">
                 </div>
@@ -71,7 +71,7 @@
                     </li>
                     <li class="{{Request::is('admin/fleet-map/*') ?'active open':''}}">
                         <a href="{{route('admin.fleet-map','all-driver')}}">
-                            <i class="bi bi-pin-map"></i>
+                            <i class="bi bi-map-fill"></i>
                             <span class="link-title">{{ translate('Fleet View') }}</span>
                         </a>
                     </li>
@@ -113,6 +113,13 @@
                                     <i class="bi bi-cloud-haze2-fill"></i>
                                     <span class="link-title">{{ translate(PENDING)}}</span>
                                     <span class="badge badge-primary float-end">{{$tripCount[PENDING]}}</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('admin/trip/list/scheduled') || (Request::is('admin/trip/details/*')  && Request::get('type') == SCHEDULED) ?'active open':'' }}">
+                                <a href="{{route('admin.trip.index', [SCHEDULED])}}">
+                                    <i class="bi bi-cloud-haze2-fill"></i>
+                                    <span class="link-title">{{ translate(SCHEDULED)}}</span>
+                                    <span class="badge badge-primary float-end">{{$tripCount[SCHEDULED]}}</span>
                                 </a>
                             </li>
                             <li class="{{ Request::is('admin/trip/list/accepted') || (Request::is('admin/trip/details/*')  && Request::get('type') == ACCEPTED) ?'active open':'' }}">
@@ -199,7 +206,7 @@
                     </li>
                     <li class="{{ Request::is('admin/safety-alert/*')?'active open':'' }}">
                         <a href="{{route('admin.safety-alert.index', CUSTOMER)}}">
-                            <i class="bi bi-flag-fill"></i>
+                            <i class="bi bi-shield-fill-check"></i>
                             <span class="link-title text-capitalize">{{ translate('Solved Alert List') }}</span>
 
                         </a>
@@ -266,6 +273,12 @@
                         <!-- End Sub Menu -->
                     </li>
                     <!-- Coupon Setup End-->
+                    <li class="{{ Request::is('admin/promotion/send-notification*')?'active open':'' }}">
+                        <a href="{{route('admin.promotion.send-notification.index')}}">
+                            <i class="bi bi-bell-fill"></i>
+                            <span class="link-title text-capitalize">{{ translate('send_notification') }}</span>
+                        </a>
+                    </li>
                     <!---------- End Promotion Management --------------->
                 @endif
 
@@ -296,7 +309,7 @@
                         <!-- End Sub Menu -->
                     </li>
                     <li class="has-sub-item {{Request::is('admin/driver') || Request::is('admin/driver/create') || Request::is('admin/driver/edit/*') || Request::is('admin/driver/show*') || Request::is('admin/driver/trash')
-                    || Request::is('admin/driver/edit/*') || Request::is('admin/driver/profile-update-request-list') || Request::is('admin/driver/log*') || Request::is('admin/driver/cash*')  ? 'active sub-menu-opened' : ''}}">
+                    || Request::is('admin/driver/edit/*') || Request::is('admin/driver/profile-update-request-list') || Request::is('admin/driver/log*') || Request::is('admin/driver/cash*') || Request::is('admin/driver/verification*')  ? 'active sub-menu-opened' : ''}}">
                         <a href="#">
                             <i class="bi bi-people-fill"></i>
                             <span class="link-title text-capitalize">{{ translate('driver_setup')}}</span>
@@ -319,6 +332,12 @@
                                 <a class="text-capitalize" href="{{route('admin.driver.profile-update-request-list')}}">
                                     <i class="bi bi-dash-lg"></i>
                                     {{translate('driver_identity_request_list')}}
+                                </a>
+                            </li>
+                            <li class="{{Request::is('admin/driver/verification/unverified-list') ? 'active open' : ''}}">
+                                <a class="text-capitalize" href="{{route('admin.driver.verification.unverified-list')}}">
+                                    <i class="bi bi-dash-lg"></i>
+                                    {{translate('unverified_list')}}
                                 </a>
                             </li>
                         </ul>
@@ -407,6 +426,13 @@
                         </a>
                     </li>
 
+                    <li class="{{Request::is('admin/wallet-bonus*')? 'active open' : ''}}">
+                        <a href="{{route('admin.wallet-bonus.index')}}">
+                            <i class="bi bi-wallet-fill"></i>
+                            <span class="link-title text-capitalize">{{translate('wallet_bonus')}}</span>
+                        </a>
+                    </li>
+
                     <li class="has-sub-item {{Request::is('admin/employee*')? 'active sub-menu-opened' : ''}}">
                         <a href="#">
                             <i class="bi bi-person-square"></i>
@@ -435,6 +461,13 @@
                         </ul>
                         <!-- End Sub Menu -->
                     </li>
+
+                    <li class="{{Request::is('admin/newsletter*')? 'active open' : ''}}">
+                        <a href="{{route('admin.newsletter.index')}}">
+                            <i class="bi bi-wallet-fill"></i>
+                            <span class="link-title text-capitalize">{{translate('Newsletter')}}</span>
+                        </a>
+                    </li>
                     <!---------- End user Management --------------->
                 @endif
 
@@ -449,20 +482,20 @@
                     <li class="has-sub-item {{Request::is('admin/parcel*')? 'active sub-menu-opened' : ''}}">
                         <a href="#">
                             <i class="bi bi-patch-plus"></i>
-                            <span class="link-title">{{ translate('parcel_attributes') }}</span>
+                            <span class="link-title">{{ translate('parcel_Attributes') }}</span>
                         </a>
                         <!-- Sub Menu -->
                         <ul class="nav flex-column sub-menu">
                             <li class="{{ Request::is('admin/parcel/attribute/category') || Request::is('admin/parcel/attribute/category/edit*')?'active open':'' }}">
                                 <a href="{{ route('admin.parcel.attribute.category.index') }}">
                                     <i class="bi bi-dash-lg"></i>
-                                    {{ translate('parcel_categories') }}
+                                    {{ translate('parcel_Categories') }}
                                 </a>
                             </li>
                             <li class="{{ Request::is('admin/parcel/attribute/weight') || Request::is('admin/parcel/attribute/weight/edit*')?'active open':'' }}">
                                 <a href={{ route('admin.parcel.attribute.weight.index') }}>
                                     <i class="bi bi-dash-lg"></i>
-                                    {{ translate('parcel_weights') }}
+                                    {{ translate('parcel_Weights') }}
                                 </a>
                             </li>
                         </ul>
@@ -518,8 +551,7 @@
 
                 @if(\Illuminate\Support\Facades\Gate::any(['fare_view', 'fare_add']))
                     <!---------- Start Fare Management --------------->
-                    <li class="nav-category"
-                        title="{{translate('fare_management')}}">{{translate('fare_management')}}</li>
+                    <li class="nav-category" title="{{translate('fare_management')}}">{{translate('fare_management')}}</li>
                     <li class="{{Request::is('admin/fare/trip*')? 'active open' : ''}}">
                         <a href="{{route('admin.fare.trip.index')}}">
                             <i class="bi bi-sign-intersection-y-fill"></i>
@@ -530,6 +562,12 @@
                         <a href="{{route('admin.fare.parcel.index')}}">
                             <i class="bi bi-box"></i>
                             <span class="link-title text-capitalize">{{translate('parcel_delivery_fare_setup')}}</span>
+                        </a>
+                    </li>
+                    <li class="{{Request::is('admin/fare/surge-pricing*')? 'active open' : ''}}">
+                        <a href="{{ route('admin.fare.surge-pricing.index') }}">
+                            <i class="bi bi-cash-stack"></i>
+                            <span class="link-title text-capitalize">{{translate('surge_price')}}</span>
                         </a>
                     </li>
                     <!---------- End Fare Management --------------->
@@ -562,6 +600,19 @@
                         <a href="{{route('admin.chatting')}}">
                             <i class="bi bi-chat-left-dots"></i>
                             <span class="link-title">{{ translate('chatting') }}</span>
+                        </a>
+                    </li>
+                    <!---------- End Help and Support Management --------------->
+                @endif
+
+                @if(\Illuminate\Support\Facades\Gate::any(['blog_view']))
+                    <!---------- Start Help and Support Management --------------->
+                    <li class="nav-category"
+                        title="{{ translate('blog_management') }}">{{ translate('blog_management') }}</li>
+                    <li class="{{ request()->routeIs('admin.blog.*') ? 'active open' : '' }}">
+                        <a href="{{ route('admin.blog.index') }}">
+                            <i class="bi bi-layout-text-window"></i>
+                            <span class="link-title">{{ translate('blog_Setup') }}</span>
                         </a>
                     </li>
                     <!---------- End Help and Support Management --------------->
@@ -624,7 +675,7 @@
                         <!-- Sub Menu -->
                         <ul class="nav sub-menu">
                             <li class="{{Request::is('admin/business/configuration/notification*') ? 'active open' : ''}}">
-                                <a href="{{route('admin.business.configuration.notification.index', ['type' => 'regular-trip'])}}">
+                                <a href="{{route('admin.business.configuration.notification.index', ['type' => 'schedule-trip'])}}">
                                     <i class="bi bi-dash-lg"></i>
                                     {{translate('Notification')}}
                                 </a>
@@ -636,13 +687,33 @@
                                     {{translate('3rd_party')}}
                                 </a>
                             </li>
-
+                            <li class="{{Request::is('admin/business/configuration/face-verification-api*') ? 'active open' : ''}}">
+                                <a href="{{route('admin.business.configuration.face-verification-api.index')}}"
+                                   class="text-capitalize">
+                                    <i class="bi bi-dash-lg"></i>
+                                    {{translate('Face_Verification_API')}}
+                                </a>
+                            </li>
+                            <li class="{{Request::is('admin/business/configuration/ai-setup*') ? 'active open' : ''}}">
+                                <a href="{{route('admin.business.configuration.ai-setup.index')}}"
+                                   class="text-capitalize">
+                                    <i class="bi bi-dash-lg"></i>
+                                    {{translate('AI_Setup')}}
+                                </a>
+                            </li>
+                            <li class="{{Request::is('admin/business/configuration/login-settings*') ? 'active open' : ''}}">
+                                <a href="{{ route('admin.business.configuration.login-settings.index') }}"
+                                   class="text-capitalize">
+                                    <i class="bi bi-dash-lg"></i>
+                                    {{translate('Login_Settings')}}
+                                </a>
+                            </li>
                         </ul>
                         <!-- End Sub Menu -->
                     </li>
                     <li class="has-sub-item
                 {{Request::is('admin/business/environment-setup*') ||Request::is('admin/business/app-version-setup*') ||
-                    Request::is('admin/business/clean-database*') || Request::is('admin/business/languages*')? 'active sub-menu-opened' : ''}}">
+                    Request::is('admin/business/clean-database*') || Request::is('admin/business/languages*') || Request::is('admin/business/deep-linking-setup*')? 'active sub-menu-opened' : ''}}">
                         <a href="#">
                             <i class="bi bi-sliders2-vertical"></i>
                             <span class="link-title text-capitalize">{{translate('system_settings')}}</span>
@@ -673,6 +744,12 @@
                                     {{translate('languages')}}
                                 </a>
                             </li>
+                            <li class="{{Request::is('admin/business/deep-linking-setup*') ? 'active open' : ''}}">
+                                <a href="{{route('admin.business.deep-linking.index')}}">
+                                    <i class="bi bi-dash-lg"></i>
+                                    {{translate('Deep Linking Setup')}}
+                                </a>
+                            </li>
                         </ul>
                         <!-- End Sub Menu -->
                     </li>
@@ -686,5 +763,5 @@
 </aside>
 
 @push('script')
-    <script src="{{asset('public/assets/admin-module/js/admin-module/sidebar.js')}}"></script>
+    <script src="{{dynamicAsset('public/assets/admin-module/js/admin-module/sidebar.js')}}"></script>
 @endpush

@@ -20,7 +20,7 @@
         <div class="d-flex justify-content-center mt-3" id="">
             <div class="d-flex justify-content-center align-items-center h-100">
                 <div class="d-flex flex-column align-items-center gap-20">
-                    <img width="38" src="{{ asset('/public/assets/admin-module/img/conversation.png') }}"
+                    <img width="38" src="{{ dynamicAsset('public/assets/admin-module/img/conversation.png') }}"
                          alt="">
                     <p class="fs-12">{{ translate('no save answers') }}</p>
                 </div>

@@ -3,21 +3,25 @@
 let lpSwitch = $('#loyalty_point_switch')
 let points = $('#equivalent_points')
 
-if (lpSwitch.prop('checked') === true) {
-    points.prop('disabled', false)
-    points.attr('required', true)
-} else {
-    points.prop('disabled', true)
-}
-lpSwitch.on('change', function () {
-
-    if ($(this).prop('checked') === false) {
-        points.prop('disabled', true)
+function updatePointsState() {
+    if (lpSwitch.prop('checked')) {
+        points.prop('disabled', false);
+        points.attr('required', true);
     } else {
-        points.prop('disabled', false)
-        points.attr('required', true)
+        points.prop('disabled', true);
+        points.removeAttr('required');
     }
-})
+}
+
+updatePointsState();
+lpSwitch.on('change', updatePointsState);
+
+$('form').on('reset', function () {
+    setTimeout(() => {
+        updatePointsState();
+    }, 10);
+});
+
 
 let lvSwitch = $('#loyal_level_switch')
 let lv_points = $('#equivalent_lv_points')

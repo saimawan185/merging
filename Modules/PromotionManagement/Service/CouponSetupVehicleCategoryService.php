@@ -5,10 +5,10 @@ namespace Modules\PromotionManagement\Service;
 use App\Repository\EloquentRepositoryInterface;
 use App\Service\BaseService;
 use Illuminate\Database\Eloquent\Model;
-use Modules\PromotionManagement\Repository\CouponSetupVehicleCategoryRepositoryInterface;
-use Modules\PromotionManagement\Service\Interface\CouponSetupVehicleCategoryServiceInterface;
+//use Modules\PromotionManagement\Repository\CouponSetupVehicleCategoryRepositoryInterface;
+use Modules\PromotionManagement\Service\Interfaces\CouponSetupVehicleCategoryServiceInterface;
 
-class CouponSetupVehicleCategoryService extends BaseService implements Interface\CouponSetupVehicleCategoryServiceInterface
+class CouponSetupVehicleCategoryService extends BaseService implements Interfaces\CouponSetupVehicleCategoryServiceInterface
 {
     public function __construct(CouponSetupVehicleCategoryRepositoryInterface $baseRepository)
     {
@@ -26,7 +26,7 @@ class CouponSetupVehicleCategoryService extends BaseService implements Interface
             'banner_group'=>$data['banner_group'] ?? null,
             'start_date'=>$data['start_date'] ?? null,
             'end_date'=>$data['end_date'] ?? null,
-            'image'=>fileUploader('promotion/banner/', 'png', $data['banner_image']),
+            'image'=>fileUploader('promotion/banner/', APPLICATION_IMAGE_FORMAT, $data['banner_image']),
         ];
         return parent::create($storeData);
     }
@@ -46,7 +46,7 @@ class CouponSetupVehicleCategoryService extends BaseService implements Interface
         ];
         if (array_key_exists('brand_logo', $data)) {
             $updateData = array_merge($updateData,[
-                'image'=>fileUploader('promotion/banner/', 'png', $data['banner_image'], $model->image),
+                'image'=>fileUploader('promotion/banner/', APPLICATION_IMAGE_FORMAT, $data['banner_image'], $model->image),
             ]);
         }
         return parent::update($id, $updateData);

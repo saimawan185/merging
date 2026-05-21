@@ -2,46 +2,40 @@
 
 namespace Modules\TripManagement\Service;
 
-use App\Events\DriverTripCancelledEvent;
-use App\Events\DriverTripCompletedEvent;
 use App\Events\RideRequestEvent;
 use App\Jobs\SendPushNotificationJob;
 use App\Service\BaseService;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
-use Carbon\Factory;
-use Doctrine\DBAL\Schema\View;
-use Facade\FlareClient\Http\Response;
 use Illuminate\Database\Eloquent\Collection;
 use MatanYadaev\EloquentSpatial\Objects\Point;
-use Illuminate\Console\Application;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Modules\BusinessManagement\Repository\SettingRepositoryInterface;
 use Modules\Gateways\Traits\SmsGateway;
-use Modules\PromotionManagement\Service\Interface\CouponSetupServiceInterface;
+use Modules\PromotionManagement\Service\Interfaces\CouponSetupServiceInterface;
 use Modules\ReviewModule\Repository\ReviewRepositoryInterface;
-use Modules\ReviewModule\Service\Interface\ReviewServiceInterface;
+use Modules\ReviewModule\Service\Interfaces\ReviewServiceInterface;
 use Modules\TransactionManagement\Traits\TransactionTrait;
 use Modules\TripManagement\Repository\TripRequestRepositoryInterface;
 use Modules\TripManagement\Repository\TripRequestTimeRepositoryInterface;
 use Modules\TripManagement\Repository\TripStatusRepositoryInterface;
-use Modules\TripManagement\Service\Interface\RejectedDriverRequestServiceInterface;
-use Modules\TripManagement\Service\Interface\TempTripNotificationServiceInterface;
-use Modules\TripManagement\Service\Interface\TripRequestFeeServiceInterface;
-use Modules\TripManagement\Service\Interface\TripRequestServiceInterface;
-use Modules\TripManagement\Service\Interface\TripRequestTimeServiceInterface;
+use Modules\TripManagement\Service\Interfaces\RejectedDriverRequestServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TempTripNotificationServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestFeeServiceInterface;
+use Modules\TripManagement\Service\Interfaces\TripRequestServiceInterface;
 use Modules\TripManagement\Transformers\TripRequestResource;
-use Modules\UserManagement\Interfaces\UserLastLocationInterface;
+use Modules\UserManagement\Entities\User;
 use Modules\UserManagement\Lib\LevelHistoryManagerTrait;
 use Modules\UserManagement\Lib\LevelUpdateCheckerTrait;
+use Modules\UserManagement\Repository\UserLastLocationRepositoryInterface;
 use Modules\UserManagement\Repository\UserRepositoryInterface;
-use Modules\UserManagement\Service\Interface\DriverDetailServiceInterface;
+use Modules\UserManagement\Service\Interfaces\DriverDetailServiceInterface;
 use Modules\ZoneManagement\Repository\ZoneRepositoryInterface;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TripRequestService extends BaseService implements TripRequestServiceInterface
 {
@@ -55,7 +49,6 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
 
     protected $tripRequestFeeService;
     protected $tempTripNotificationService;
-    protected $userLastLocation;
     protected $driverDetailService;
     protected $couponService;
     protected $reviewService;
@@ -64,6 +57,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
     protected $settingRepository;
     protected $tripRequestTimeRepository;
 
+    protected $userLastLocationRepository;
+
     public function __construct(
         TripRequestRepositoryInterface        $tripRequestRepository,
         ZoneRepositoryInterface               $zoneRepository,
@@ -71,14 +66,14 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         ReviewRepositoryInterface             $reviewRepository,
         TripRequestFeeServiceInterface        $tripRequestFeeService,
         TempTripNotificationServiceInterface  $tempTripNotificationService,
-        UserLastLocationInterface             $userLastLocation,
         DriverDetailServiceInterface          $driverDetailService,
         CouponSetupServiceInterface           $couponService,
         ReviewServiceInterface                $reviewService,
         RejectedDriverRequestServiceInterface $rejectedDriverRequestService,
         UserRepositoryInterface               $userRepository,
         SettingRepositoryInterface            $settingRepository,
-        TripRequestTimeRepositoryInterface    $tripRequestTimeRepository
+        TripRequestTimeRepositoryInterface    $tripRequestTimeRepository,
+        UserLastLocationRepositoryInterface   $userLastLocationRepository
     )
     {
         parent::__construct($tripRequestRepository);
@@ -88,7 +83,6 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         $this->reviewRepository = $reviewRepository;
         $this->tripRequestFeeService = $tripRequestFeeService;
         $this->tempTripNotificationService = $tempTripNotificationService;
-        $this->userLastLocation = $userLastLocation;
         $this->driverDetailService = $driverDetailService;
         $this->couponService = $couponService;
         $this->reviewService = $reviewService;
@@ -96,11 +90,13 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         $this->userRepository = $userRepository;
         $this->settingRepository = $settingRepository;
         $this->tripRequestTimeRepository = $tripRequestTimeRepository;
+        $this->userLastLocationRepository = $userLastLocationRepository;
     }
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $data = [];
+        $whereInCriteria = [];
         if (array_key_exists('customer_id', $criteria)) {
             $data = array_merge($data, [
                 'customer_id' => $criteria['customer_id']
@@ -117,9 +113,27 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
             ]);
         }
         if (array_key_exists('current_status', $criteria)) {
-            $data = array_merge($data, [
-                'current_status' => $criteria['current_status']
-            ]);
+            if ($criteria['current_status'] == SCHEDULED) {
+                $data = array_merge($data, [
+                    'current_status' => PENDING,
+                    'ride_request_type' => SCHEDULED
+                ]);
+            } else if ($criteria['current_status'] == PENDING) {
+                $data = array_merge($data, [
+                    'current_status' => $criteria['current_status']
+                ]);
+                $whereInCriteria = array_merge($whereInCriteria, [
+                    'ride_request_type' => ['regular', null]
+                ]);
+            } else if ($criteria['current_status'] == ACCEPTED) {
+                $whereInCriteria = array_merge($whereInCriteria, [
+                    'current_status' => [OUT_FOR_PICKUP, ACCEPTED]
+                ]);
+            } else {
+                $data = array_merge($data, [
+                    'current_status' => $criteria['current_status']
+                ]);
+            }
         }
         if (array_key_exists('payment_status', $criteria)) {
             $data = array_merge($data, [
@@ -135,11 +149,12 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
             ];
             $searchData['value'] = $criteria['search'];
         }
-        $whereInCriteria = [];
+
         $whereBetweenCriteria = [];
         if (array_key_exists('filter_date', $criteria)) {
             $whereBetweenCriteria = ['created_at' => $criteria['filter_date']];
         }
+
         return $this->tripRequestRepository->getBy(criteria: $data, searchCriteria: $searchData, whereInCriteria: $whereInCriteria, whereBetweenCriteria: $whereBetweenCriteria, whereHasRelations: $whereHasRelations, relations: $relations, orderBy: $orderBy, limit: $limit, offset: $offset, withCountQuery: $withCountQuery, appends: $appends, groupBy: $groupBy);
     }
 
@@ -260,7 +275,7 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         $today = Carbon::now()->startOfDay();
 
         if ($startDate->gt($today) || $endDate->lt($today)) {
-            return response()->json(responseFormatter(constant: DEFAULT_EXPIRED_200), 200); //coupon expire
+            return null; //coupon expire
         }
         if ($coupon->rules == 'area_wise') {
             $pickupCoordinates = json_decode($pickupCoordinates, true);
@@ -293,7 +308,7 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         return $this->tripRequestRepository->statusWiseTotalTripRecords(attributes: $attributes);
     }
 
-    public function export(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [])
+    public function export(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [])
     {
         return $this->index(criteria: $criteria, relations: $relations, orderBy: $orderBy)->map(function ($item) {
             return [
@@ -375,7 +390,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         $criteriaForCommission = array_merge($criteria, [
             'payment_status' => PAID
         ]);
-
+        $rideCriteria = array_merge(['type' => RIDE_REQUEST], $criteria);
+        $parcelCriteria = array_merge(['type' => PARCEL], $criteria);
         $totalTripRequest = [];
         $totalAdminCommission = [];
         $label = [];
@@ -402,6 +418,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
 
                 for ($i = 0; $i < 12; $i++) {
                     $totalTripRequest[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $startDate, startTime: $startTime)->count();
+                    $totalRideCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $rideCriteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $startDate, startTime: $startTime)->count();
+                    $totalParcelCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $parcelCriteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $startDate, startTime: $startTime)->count();
                     $adminCommission = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteriaForCommission, whereBetweenCriteria: $whereBetweenCriteria, relations: ['fee'], startDate: $startDate, startTime: $startTime)->sum('fee.admin_commission');
                     $totalAdminCommission[$i] = number_format($adminCommission, $points, '.', '');
                     $startTime = strtotime('+2 hours', $startTime);
@@ -427,6 +445,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
                 $startDate = Carbon::yesterday()->startOfDay();
                 for ($i = 0; $i < 12; $i++) {
                     $totalTripRequest[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $startDate, startTime: $startTime)->count();
+                    $totalRideCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $rideCriteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $startDate, startTime: $startTime)->count();
+                    $totalParcelCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $parcelCriteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $startDate, startTime: $startTime)->count();
                     $adminCommission = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteriaForCommission, whereBetweenCriteria: $whereBetweenCriteria, relations: ['fee'], startDate: $startDate, startTime: $startTime)->sum('fee.admin_commission');
                     $totalAdminCommission[$i] = number_format($adminCommission, $points, '.', '');
                     $startTime = strtotime('+2 hours', $startTime);
@@ -437,6 +457,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
                 $weekStartDate = now()->startOfWeek();
                 for ($i = 1; $i <= 7; $i++) {
                     $totalTripRequest[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $weekStartDate, endDate: $weekStartDate)->count();
+                    $totalRideCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $rideCriteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $weekStartDate, endDate: $weekStartDate)->count();
+                    $totalParcelCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $parcelCriteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $weekStartDate, endDate: $weekStartDate)->count();
                     $adminCommission = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteriaForCommission, whereBetweenCriteria: $whereBetweenCriteria, relations: ['fee'], startDate: $weekStartDate, endDate: $weekStartDate)->sum('fee.admin_commission');
                     $totalAdminCommission[$i] = number_format($adminCommission, $points, '.', '');
                     $label[] = $weekStartDate->format('"D"');
@@ -447,6 +469,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
                 $lastStartDate = now()->subDays(7)->startOfDay();
                 for ($i = 1; $i <= 7; $i++) {
                     $totalTripRequest[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $lastStartDate, endDate: $lastStartDate)->count();
+                    $totalRideCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $rideCriteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $lastStartDate, endDate: $lastStartDate)->count();
+                    $totalParcelCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $parcelCriteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $lastStartDate, endDate: $lastStartDate)->count();
                     $adminCommission = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteriaForCommission, whereBetweenCriteria: $whereBetweenCriteria, relations: ['fee'], startDate: $lastStartDate, endDate: $lastStartDate)->sum('fee.admin_commission');
                     $totalAdminCommission[$i] = number_format($adminCommission, $points, '.', '');
                     $label[] = $lastStartDate->format('"D"');
@@ -468,6 +492,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
 
                 for ($i = 1; $i <= 4; $i++) {
                     $totalTripRequest[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $start, endDate: $end)->count();
+                    $totalRideCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $rideCriteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $start, endDate: $end)->count();
+                    $totalParcelCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $parcelCriteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $start, endDate: $end)->count();
                     $adminCommission = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteriaForCommission, whereBetweenCriteria: $whereBetweenCriteria, relations: ['fee'], startDate: $start, endDate: $end)->sum('fee.admin_commission');
                     $totalAdminCommission[$i] = number_format($adminCommission, $points, '.', '');
                     $start = $start->addDays(7);
@@ -488,6 +514,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
 
                 for ($i = 1; $i <= 4; $i++) {
                     $totalTripRequest[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $start, endDate: $end)->count();
+                    $totalRideCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $rideCriteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $start, endDate: $end)->count();
+                    $totalParcelCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $parcelCriteria, whereBetweenCriteria: $whereBetweenCriteria, startDate: $start, endDate: $end)->count();
                     $adminCommission = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteriaForCommission, whereBetweenCriteria: $whereBetweenCriteria, relations: ['fee'], startDate: $start, endDate: $end)->sum('fee.admin_commission');
                     $totalAdminCommission[$i] = number_format($adminCommission, $points, '.', '');
                     $start = $start->addDays(7);
@@ -513,6 +541,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
 
                 for ($i = 1; $i <= 12; $i++) {
                     $totalTripRequest[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteria, whereBetweenCriteria: $whereBetweenCriteria, month: $i)->count();
+                    $totalRideCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $rideCriteria, whereBetweenCriteria: $whereBetweenCriteria, month: $i)->count();
+                    $totalParcelCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $parcelCriteria, whereBetweenCriteria: $whereBetweenCriteria, month: $i)->count();
                     $adminCommission = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteriaForCommission, whereBetweenCriteria: $whereBetweenCriteria, relations: ['fee'], month: $i)->sum('fee.admin_commission');
                     $totalAdminCommission[$i] = number_format($adminCommission, $points, '.', '');
                 }
@@ -524,6 +554,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
                     for ($i = $businessStartDate?->year; $i <= $today->year; $i++) {
                         $label[] = '"' . $i . '"';
                         $totalTripRequest[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteria, whereBetweenCriteria: $whereBetweenCriteria, year: $i)->count();
+                        $totalRideCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $rideCriteria, whereBetweenCriteria: $whereBetweenCriteria, year: $i)->count();
+                        $totalParcelCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $parcelCriteria, whereBetweenCriteria: $whereBetweenCriteria, year: $i)->count();
                         $adminCommission = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteriaForCommission, whereBetweenCriteria: $whereBetweenCriteria, relations: ['fee'], year: $i)->sum('fee.admin_commission');
                         $totalAdminCommission[$i] = number_format($adminCommission, $points, '.', '');
                     }
@@ -545,6 +577,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
 
                     for ($i = 1; $i <= 12; $i++) {
                         $totalTripRequest[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteria, whereBetweenCriteria: $whereBetweenCriteria, month: $i)->count();
+                        $totalRideCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $rideCriteria, whereBetweenCriteria: $whereBetweenCriteria, month: $i)->count();
+                        $totalParcelCount[$i] = $this->tripRequestRepository->getZoneWiseEarning(criteria: $parcelCriteria, whereBetweenCriteria: $whereBetweenCriteria, month: $i)->count();
                         $adminCommission = $this->tripRequestRepository->getZoneWiseEarning(criteria: $criteriaForCommission, whereBetweenCriteria: $whereBetweenCriteria, relations: ['fee'], month: $i)->sum('fee.admin_commission');
                         $totalAdminCommission[$i] = number_format($adminCommission, $points, '.', '');
                     }
@@ -553,6 +587,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         return [
             'label' => $label,
             'totalTripRequest' => $totalTripRequest,
+            'totalRideCount' => $totalRideCount,
+            'totalParcelCount' => $totalParcelCount,
             'totalAdminCommission' => $totalAdminCommission
         ];
     }
@@ -606,21 +642,12 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         $whereBetweenCriteria = [
             'created_at' => [$date['start'], $date['end']],
         ];
-        $rideType = [PARCEL, RIDE_REQUEST];
-        for ($i = 0; $i <= 1; $i++) {
-            $criteriaForStatistics = [
-                'type' => $rideType[$i],
-                'payment_status' => PAID
-            ];
-            $whereHasRelations = [];
-
-            // Add criteria for the `fee` relationship to filter by `cancelled_by` being either `null` or `CUSTOMER`
-            $whereHasRelations['fee'] = function ($query) {
-                $query->whereNull('cancelled_by')
-                    ->orWhere('cancelled_by', '=', 'CUSTOMER'); // Handle `null` or `CUSTOMER`
-            };
-            $adminCommission = $this->tripRequestRepository->getBy(criteria: $criteriaForStatistics, whereBetweenCriteria: $whereBetweenCriteria, whereHasRelations: $whereHasRelations, relations: ['fee'])->sum('fee.admin_commission');
-            $vatTax = $this->tripRequestRepository->getBy(criteria: $criteriaForStatistics, whereBetweenCriteria: $whereBetweenCriteria, whereHasRelations: $whereHasRelations, relations: ['fee'])->sum('fee.vat_tax');
+        $type = [PARCEL, RIDE_REQUEST, RIDE_REQUEST];
+        $rideType = [PARCEL, RIDE_REQUEST, SCHEDULED];
+        $rideRequestType = ['regular', 'scheduled'];
+        for ($i = 0; $i <= count($type) - 1; $i++) {
+            $adminCommission = $this->tripRequestRepository->getRidesBy(data: ['type' => $type[$i], 'ride_request_type' => $type[$i] != PARCEL ? $rideRequestType[$i - 1] : null, 'payment_status' => true, 'whereHasRelation' => true], whereBetweenCriteria: $whereBetweenCriteria)->sum('fee.admin_commission');
+            $vatTax = $this->tripRequestRepository->getRidesBy(data: ['type' => $type[$i], 'ride_request_type' => $type[$i] != PARCEL ? $rideRequestType[$i - 1] : null, 'payment_status' => true, 'whereHasRelation' => true], whereBetweenCriteria: $whereBetweenCriteria)->sum('fee.vat_tax');
             $totalAdminCommission[$rideType[$i]] = number_format($adminCommission, $points, '.', '');
         }
         return [
@@ -674,21 +701,13 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         $whereBetweenCriteria = [
             'created_at' => [$date['start'], $date['end']],
         ];
-        $rideType = [PARCEL, RIDE_REQUEST];
-        for ($i = 0; $i <= 1; $i++) {
-            $criteriaForStatistics = [
-                'type' => $rideType[$i],
-                'payment_status' => PAID
-            ];
-            $whereHasRelations = [];
+        $type = [PARCEL, RIDE_REQUEST, RIDE_REQUEST];
+        $rideType = [PARCEL, RIDE_REQUEST, SCHEDULED];
+        $rideRequestType = ['regular', 'scheduled'];
+        for ($i = 0; $i <= count($type) - 1; $i++) {
 
-            // Add criteria for the `fee` relationship to filter by `cancelled_by` being either `null` or `CUSTOMER`
-            $whereHasRelations['fee'] = function ($query) {
-                $query->whereNull('cancelled_by')
-                    ->orWhere('cancelled_by', '=', 'CUSTOMER'); // Handle `null` or `CUSTOMER`
-            };
-            $adminCouponExpense = $this->tripRequestRepository->getBy(criteria: $criteriaForStatistics, whereBetweenCriteria: $whereBetweenCriteria, whereHasRelations: $whereHasRelations)->sum('coupon_amount');
-            $adminDiscountExpense = $this->tripRequestRepository->getBy(criteria: $criteriaForStatistics, whereBetweenCriteria: $whereBetweenCriteria, whereHasRelations: $whereHasRelations)->sum('discount_amount');
+            $adminCouponExpense = $this->tripRequestRepository->getRidesBy(data: ['type' => $type[$i], 'ride_request_type' => $type[$i] != PARCEL ? $rideRequestType[$i - 1] : null, 'payment_status' => true, 'whereHasRelation' => true], whereBetweenCriteria: $whereBetweenCriteria)->sum('coupon_amount');
+            $adminDiscountExpense = $this->tripRequestRepository->getRidesBy(data: ['type' => $type[$i], 'ride_request_type' => $type[$i] != PARCEL ? $rideRequestType[$i - 1] : null, 'payment_status' => true, 'whereHasRelation' => true], whereBetweenCriteria: $whereBetweenCriteria)->sum('discount_amount');
             $totalExpense[$rideType[$i]] = number_format($adminCouponExpense + $adminDiscountExpense, $points, '.', '');
         }
         return [
@@ -827,7 +846,7 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
     }
 
 
-    public function getWithAvg(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $withAvgRelation = [], array $whereBetweenCriteria = [], array $whereNotNullCriteria = []): Collection|LengthAwarePaginator
+    public function getWithAvg(array $criteria = [], array $searchCriteria = [], array $whereInCriteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, bool $onlyTrashed = false, bool $withTrashed = false, array $withCountQuery = [], array $withAvgRelation = [], array $whereBetweenCriteria = [], array $whereNotNullCriteria = []): Collection|LengthAwarePaginator
     {
         return $this->tripRequestRepository->getWithAvg($criteria, $searchCriteria, $whereInCriteria, $relations, $orderBy, $limit, $offset, $onlyTrashed, $withTrashed, $withCountQuery, $withAvgRelation, $whereBetweenCriteria, $whereNotNullCriteria);
     }
@@ -844,7 +863,7 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
 
         $search_radius = (float)get_cache('search_radius') ?? (float)5;
         // Find drivers list based on pickup locations
-        $find_drivers = $this->findNearestDriver(
+        $find_drivers = $this->findNearestDrivers(
             latitude: $pickupCoordinates[0],
             longitude: $pickupCoordinates[1],
             zoneId: $request->header('zoneId'),
@@ -909,7 +928,7 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         if ($vehicleCategoryId) {
             $attributes['vehicle_category_id'] = $vehicleCategoryId;
         }
-        return $this->userLastLocation->getNearestDrivers($attributes);
+        return $this->userLastLocationRepository->getNearestDrivers($attributes);
     }
 
 
@@ -933,11 +952,12 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         $push = getNotification('coupon_applied');
         sendDeviceNotification(
             fcm_token: $trip->driver->fcm_token,
-            title: translate($push['title']),
-            description: translate($push['description']) . ' ' . $response['discount'],
+            title: translate(key: $push['title'], locale: $trip?->driver?->current_language_key),
+            description: textVariableDataFormat(value: $push['description'], approximateAmount: set_currency_symbol($response['discount']), locale: $trip?->driver?->current_language_key),
             status: $push['status'],
             ride_request_id: $trip->id,
             type: $trip->type,
+            notification_type: 'coupon',
             action: $push['action'],
             user_id: $trip->driver->id
         );
@@ -1054,7 +1074,7 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
 
     public function getCustomerIncompleteRide(): mixed
     {
-        $trip = $this->tripRequestRepository->findOneBy(criteria: ['customer_id' => auth()->id(), 'type' => RIDE_REQUEST], relations: [
+        $trip = $this->tripRequestRepository->findOneBy(criteria: ['customer_id' => auth('api')->id(), 'type' => RIDE_REQUEST], relations: [
             'customer', 'driver', 'vehicleCategory', 'vehicleCategory.tripFares', 'vehicle', 'coupon', 'time',
             'coordinate', 'fee', 'tripStatus', 'zone', 'vehicle.model', 'fare_biddings', 'parcel', 'parcelUserInfo'
         ]);
@@ -1208,7 +1228,7 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         $whereBetweenCriteria = [
             'created_at' => [$startDate, $endDate],
         ];
-        $trips = $this->tripRequestRepository->getBy(criteria: ['driver_id' => auth()->id()], whereBetweenCriteria: $whereBetweenCriteria);
+        $trips = $this->tripRequestRepository->getBy(criteria: ['driver_id' => auth('api')->id()], whereBetweenCriteria: $whereBetweenCriteria);
         $day = ['Mon', 'Tues', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
         $incomeStat = [];
@@ -1508,7 +1528,7 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
 
     public function allRideList(): mixed
     {
-        $criteria = ['driver_id' => auth()->id(), 'type' => RIDE_REQUEST];
+        $criteria = ['driver_id' => auth('api')->id(), 'type' => RIDE_REQUEST];
         $relations = ['fee', 'customer'];
         $orderBy = ['created_at' => 'desc'];
         return $this->tripRequestRepository->allRideList($criteria, $relations, $orderBy);
@@ -1548,12 +1568,21 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         $criteria = [
             'driver_id' => auth('api')->id(),
         ];
-
         $whereInCriteria = [];
-        if (!is_null($data['status']) && $data['status'] != ALL) {
+        if (!is_null($data['status']) && $data['status'] != ALL && $data['status'] != SCHEDULED && $data['status'] != ACCEPTED) {
             $whereInCriteria = [
                 'current_status' => [$data['status']],
             ];
+        }
+        if (!is_null($data['status']) && $data['status'] == SCHEDULED) {
+            $criteria = array_merge($criteria, ['ride_request_type' => SCHEDULED]);
+            $whereInCriteria = [
+                'current_status' => [ACCEPTED],
+            ];
+        } else if (!is_null($data['status']) && $data['status'] == ACCEPTED) {
+            $criteria = array_merge(['get_upcoming_trips' => true], $criteria);
+        } else if (!is_null($data['status']) && $data['status'] == PENDING) {
+            $criteria = array_merge($criteria, [['ride_request_type', '!=', SCHEDULED]]);
         }
 
         $relations = ['customer', 'vehicle.model', 'vehicleCategory', 'time', 'coordinate', 'fee', 'parcel.parcelCategory', 'parcelRefund'];
@@ -1561,7 +1590,6 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
             ['relation' => 'driverReceivedReviews', 'column' => 'rating'],
         ];
         $orderBy = ['created_at' => 'desc'];
-
         return $this->tripRequestRepository->getBy(criteria: $criteria, whereInCriteria: $whereInCriteria, whereBetweenCriteria: $whereBetweenCriteria, withAvgRelations: $withAvgRelations, relations: $relations, orderBy: $orderBy, limit: $data['limit'], offset: $data['offset']);
     }
 
@@ -1588,8 +1616,11 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         $criteria = [
             'zone_id' => $data['zone_id'],
             'current_status' => PENDING,
+            'is_notification_sent' => 1
         ];
-
+        if (isset($data['no_more_regular_ride'])) {
+            $criteria = array_merge($criteria, ['ride_request_type' => SCHEDULED]);
+        }
         $relations = [
             'driver.driverDetails' => [], 'customer' => [], 'ignoredRequests' => [], 'time' => [], 'fee' => [],
             'parcel' => [], 'parcelRefund' => [],
@@ -1602,8 +1633,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
             $query->distanceSphere('pickup_coordinates', $data['driver_locations'], $data['distance']);
         };
         $orderBy = ['created_at' => 'desc'];
-
-        return $this->tripRequestRepository->getPendingRide(criteria: $criteria, relations: $relations, whereHasRelations: $whereHasRelations, orderBy: $orderBy, attributes: $data);
+        $withAvgRelations = [['customerReceivedReviews', 'rating']];
+        return $this->tripRequestRepository->getPendingRide(criteria: $criteria, relations: $relations, whereHasRelations: $whereHasRelations, withAvgRelations: $withAvgRelations, orderBy: $orderBy, attributes: $data);
     }
 
     public function tripOverview(array $data = []): mixed
@@ -1694,6 +1725,7 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         $trip = $data['trip'];
         DB::beginTransaction();
         if ($data['status'] == 'completed' || $data['status'] == 'cancelled') {
+            $trip?->tripNavigation()->delete();
             if ($data['status'] == 'cancelled') {
                 $data['fee']['cancelled_by'] = 'driver';
                 if ($trip->customer->referralCustomerDetails && $trip->customer->referralCustomerDetails->is_used == 0) {
@@ -1705,10 +1737,11 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
                         $this->customerReferralEarningTransaction($shareReferralUser, $trip->customer?->referralCustomerDetails?->ref_by_earning_amount);
                         $push = getNotification('referral_reward_received');
                         sendDeviceNotification(fcm_token: $shareReferralUser?->fcm_token,
-                            title: translate($push['title']),
-                            description: translate(textVariableDataFormat(value: $push['description'], referralRewardAmount: getCurrencyFormat($trip->customer?->referralCustomerDetails?->ref_by_earning_amount))),
+                            title: translate(key: $push['title'], locale: $shareReferralUser?->current_language_key),
+                            description: textVariableDataFormat(value: $push['description'], referralRewardAmount: getCurrencyFormat($trip->customer?->referralCustomerDetails?->ref_by_earning_amount), locale: $shareReferralUser?->current_language_key),
                             status: $push['status'],
                             ride_request_id: $shareReferralUser?->id,
+                            notification_type: 'referral_code',
                             action: $push['action'],
                             user_id: $shareReferralUser?->id
                         );
@@ -1716,31 +1749,50 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
                 }
             }
             $data['coordinate']['drop_coordinates'] = new Point($trip->driver->lastLocations->latitude, $trip->driver->lastLocations->longitude);
+            $drivingMode = $trip?->vehicleCategory?->type === 'motor_bike' ? 'TWO_WHEELER' : 'DRIVE';
+            $intermediate_coordinate = [];
+            if ($trip->coordinate->is_reached_1) {
+                if ($trip->coordinate->is_reached_2) {
+                    $intermediate_coordinate[1] = [
+                        $trip->coordiante->int_coordinate_2->latitude,
+                        $trip->coordiante->int_coordinate_2->longitude
+                    ];
+                }
+                $intermediate_coordinate[0] = [
+                    $trip->coordiante->int_coordinate_1->latitude,
+                    $trip->coordiante->int_coordinate_1->longitude
+                ];
+            }
+            $getRoutes = getRoutes([
+                $trip->coordinate->pickup_coordinates->latitude,
+                $trip->coordinate->pickup_coordinates->longitude
+            ], [$trip->driver->lastLocations->latitude, $trip->driver->lastLocations->longitude], $intermediate_coordinate, [$drivingMode]);
+            if (array_key_exists('error', $getRoutes)) {
+                DB::rollBack();
+                return false;
+            }
             $driverDetails = $this->driverDetailService->findOneBy(criteria: ['user_id' => auth('api')->id()]);
-            if ($trip->type == RIDE_REQUEST) {
-                $driverDetails->ride_count = --$driverDetails->ride_count;
-            } else if ($data['status'] == 'completed' || ($trip->driver_id && $data['status'] == 'cancelled' && $trip->current_status == ACCEPTED)) {
-                --$driverDetails->parcel_count;
+            if ($trip->type == RIDE_REQUEST && $trip->ride_request_type != SCHEDULED) {
+                $driverDetails->ride_count = max(0, $driverDetails->ride_count - 1);
+            } else if ($trip->type == PARCEL && ($data['status'] == 'completed' || ($trip->driver_id && $data['status'] == 'cancelled' && $trip->current_status == ACCEPTED))) {
+                $driverDetails->parcel_count = max(0, $driverDetails->parcel_count - 1);
             }
             $driverDetails->save();
         }
 
         if ($data['status'] ?? null) {
-            $trip->current_status = $data['status'];
-            $trip->save();
+            $this->tripRequestRepository->update(id: $trip->id, data: ['current_status' => $data['status']]);
             $trip->tripStatus()->update([
                 $data['status'] => now()
             ]);
         }
 
         if ($data['cancel_reason'] ?? null) {
-            $trip->trip_cancellation_reason = $data['cancel_reason'];
-            $trip->save();
+            $this->tripRequestRepository->update(id: $trip->id, data: ['trip_cancellation_reason' => $data['cancel_reason']]);
         }
 
         if ($data['driver_id'] ?? null) {
-            $trip->driver_id = null;
-            $trip->save();
+            $this->tripRequestRepository->update(id: $trip->id, data: ['driver_id' => null]);
         }
 
         if ($data['coordinate'] ?? null) {
@@ -1749,39 +1801,45 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
                 $coordinate->update([
                     'drop_coordinates' => $data['coordinate']['drop_coordinates'],
                 ]);
-                $coordinate->save();
             }
         }
 
         if ($data['fee'] ?? null) {
             $trip->fee()->update($data['fee']);
         }
-
-        $tripStatus = $trip->tripStatus;
-
         if ($data['status'] == 'cancelled') {
             $this->customerLevelUpdateChecker($trip->customer);
-            $this->driverLevelUpdateChecker(auth()->user());
+            $this->driverLevelUpdateChecker(auth('api')->user());
         } elseif ($data['status'] == 'completed') {
             $this->customerLevelUpdateChecker($trip->customer);
-            $this->driverLevelUpdateChecker(auth()->user());
+            $this->driverLevelUpdateChecker(auth('api')->user());
         }
-
-        DB::commit();
         if ($trip->driver_id && $data['status'] == 'cancelled' && $trip->current_status == ONGOING && $trip->type == PARCEL) {
             $env = env('APP_MODE');
             $otp = $env != "live" ? '0000' : rand(1000, 9999);
             $trip->otp = $otp;
-            $trip->return_fee = 0;
+            if ((businessConfig('do_not_charge_customer_return_fee')?->value ?? 0) == 0 && businessConfig('parcel_return_time_fee_status', PARCEL_SETTINGS)?->value ?? false) {
+                $trip->paid_fare = ($trip->paid_fare + $trip->return_fee);
+                $trip->due_amount = $trip->return_fee;
+            } else {
+                $trip->return_fee = 0;
+            }
+
             $trip->current_status = RETURNING;
-            $trip->return_time = Carbon::parse($data['return_time']);
+            $trip->return_time = Carbon::parse($data['return_time'])->second(0);
             $trip->save();
             $trip->tripStatus()->update([
                 RETURNING => now()
             ]);
-            if ($trip->cancellation_fee > 0) {
-                $this->driverParcelCancellationTransaction($trip);
+//            if ($trip->cancellation_fee > 0) {
+//                $this->driverParcelCancellationTransaction($trip);
+//            }
+            if (businessConfig('parcel_return_time_fee_status', PARCEL_SETTINGS)?->value ?? false) {
+                $trip->lateReturnPenaltyNotification()->create([
+                    'sending_notification_at' => $trip->return_time
+                ]);
             }
+
             if ($trip?->parcel?->payer === 'sender' && $trip->payment_status == PAID) {
                 if ($trip->payment_method === 'cash') {
                     $this->senderCashPaymentDriverParcelCancelReverseTransaction($trip);
@@ -1790,10 +1848,16 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
                 } else {
                     $this->senderDigitalPaymentDriverParcelCancelReverseTransaction($trip);
                 }
+                if ((businessConfig('do_not_charge_customer_return_fee')?->value ?? 0) == 0 && businessConfig('parcel_return_time_fee_status', PARCEL_SETTINGS)?->value ?? false) {
+                    $trip->update(['payment_status' => PARTIAL_PAID]);
+                    $trip->refresh();
+                }
             }
         }
 
-        return $tripStatus;
+        DB::commit();
+
+        return $trip;
     }
 
     public function getLockedTrip(array $data = []): mixed
@@ -1803,6 +1867,11 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
 
     public function updateTripRequestAction(array $attributes, Model $trip): Model
     {
+        if ($trip->ride_request_type === 'regular' && $trip->current_status === PENDING) {
+            $data = ['out_for_pickup' => now(), 'accepted' => now()];
+        } else {
+            $data = [$attributes['current_status'] => now()];
+        }
         $trip_request_keys = ['customer_id', 'driver_id', 'vehicle_category_id', 'vehicle_id', 'zone_id', 'estimated_fare',
             'actual_fare', 'extra_fare_amount', 'estimated_distance', 'paid_fare', 'actual_distance', 'accepted_by', 'payment_method',
             'payment_status', 'coupon_id', 'coupon_amount', 'vat_tax', 'additional_charge', 'trx_id', 'note', 'otp', 'rise_request_count',
@@ -1810,7 +1879,11 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
 
         $result = [];
         foreach ($trip_request_keys as $key) {
-            $result[$key] = $attributes[$key] ?? $trip->$key ?? null;
+            if ($key === 'current_status' && ($attributes[$key] ?? null) === ACCEPTED && $trip->ride_request_type === 'regular') {
+                $result[$key] = 'out_for_pickup';
+            } else {
+                $result[$key] = $attributes[$key] ?? $trip->$key ?? null;
+            }
         }
 
         if ($attributes['rise_request_count'] ?? null) {
@@ -1819,8 +1892,8 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
 
         $trip->update($result);
 
-        if ($attributes['tripStatus'] ?? null) {
-            $trip->tripStatus()->update([$attributes['current_status'] => now()]);
+        if ($attributes['trip_status'] ?? null) {
+            $trip->tripStatus()->update($data);
         }
 
         if ($attributes['driver_arrival_time'] ?? null) {
@@ -1834,7 +1907,7 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         return $trip->refresh();
     }
 
-    public function findNearestDrivers(string $latitude, string $longitude, string $zoneId, int|string $radius, string $vehicleCategoryId = null, string $requestType = null, int|string $parcelWeight = null): mixed
+    public function findNearestDrivers(string $latitude, string $longitude, string $zoneId, int|string $radius, ?string $vehicleCategoryId = null, ?string $requestType = null, ?string $rideRequestType = null, int|string|null $parcelWeight = null): mixed
     {
         $attributes = [
             'latitude' => $latitude,
@@ -1856,70 +1929,74 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
         $maxParcelRequestAcceptLimit = businessConfig(key: 'maximum_parcel_request_accept_limit', settingsType: DRIVER_SETTINGS);
         $maxParcelRequestAcceptLimitStatus = (bool)($maxParcelRequestAcceptLimit?->value['status'] ?? false);
         $maxParcelRequestAcceptLimitCount = (int)($maxParcelRequestAcceptLimit?->value['limit'] ?? 0);
-        if ($maxParcelRequestAcceptLimitStatus) {
-            $attributes['parcel_accept_limit'] = $maxParcelRequestAcceptLimitCount;
-        }
-        if ($requestType) {
-            $driverList = $this->userLastLocation->getNearestDrivers($attributes);
-            return $driverList->filter(function ($driver) use ($requestType, $maxParcelRequestAcceptLimitStatus, $maxParcelRequestAcceptLimitCount) {
-                $rideCount = $driver->driverDetails->ride_count ?? 0;
-                $parcelCount = $driver->driverDetails->parcel_count ?? 0;
-                if ($requestType === RIDE_REQUEST && ($rideCount >= 2 || $driver->user->getDriverAcceptedTrip())) {
+        $driverList = $this->userLastLocationRepository->getNearestDrivers($attributes);
+        $isRegularRide = $requestType === RIDE_REQUEST && $rideRequestType === 'regular';
+        $isParcel = $requestType === PARCEL && $maxParcelRequestAcceptLimitStatus;
+
+        return $driverList->filter(function ($driver) use ($isRegularRide, $isParcel, $maxParcelRequestAcceptLimitCount) {
+            $details = $driver->driverDetails;
+            $user = $driver->user;
+            if ($isRegularRide) {
+                if (($details->ride_count ?? 0) >= 2 || $user->getDriverAcceptedRegularTrip()) {
                     return false;
                 }
-                $destinationCoordinates = json_decode($driver->user->getDriverOngoingTrip()?->coordinate, true);
-
-
-                if ($requestType === RIDE_REQUEST && $destinationCoordinates && isset($destinationCoordinates['destination_coordinates']['coordinates'])) {
-                    $driverLastLongitude = (float)$driver->longitude;
-                    $driverLastLatitude = (float)$driver->latitude;
-                    $destinationLongitude = (float)$destinationCoordinates['destination_coordinates']['coordinates'][0];
-                    $destinationLatitude = (float)$destinationCoordinates['destination_coordinates']['coordinates'][1];
-                    $latDifference = deg2rad($destinationLatitude - $driverLastLatitude);
-                    $lonDifference = deg2rad($destinationLongitude - $driverLastLongitude);
-                    $earthRadius = 6371;
-
-                    $a = sin($latDifference / 2) * sin($latDifference / 2) +
-                        cos(deg2rad($driverLastLatitude)) * cos(deg2rad($destinationLatitude)) *
-                        sin($lonDifference / 2) * sin($lonDifference / 2);
-
-                    $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
-                    $distance = $earthRadius * $c;
-                    if ($distance > 1) {
+                $destination = json_decode($user->getDriverOngoingTrip()?->coordinate, true);
+                if ($destination && isset($destination['destination_coordinates']['coordinates'])) {
+                    $data = [
+                        'from_longitude' => (float)$driver->longitude,
+                        'from_latitude' => (float)$driver->latitude,
+                        'to_longitude' => (float)$destination['destination_coordinates']['coordinates'][0],
+                        'to_latitude' => (float)$destination['destination_coordinates']['coordinates'][1],
+                    ];
+                    if ((distanceCalculator(data: $data) * 1.5) > 1) {
                         return false;
                     }
                 }
+            }
+            if ($isParcel) {
+                return ($details->parcel_count ?? 0) < $maxParcelRequestAcceptLimitCount;
+            }
 
-                if ($requestType === PARCEL && $maxParcelRequestAcceptLimitStatus) {
-                    return $parcelCount < $maxParcelRequestAcceptLimitCount;
-                }
-
-                return true;
-            })->values();
-        }
-
-        return $this->userLastLocation->getNearestDrivers($attributes);
+            return true;
+        })->values();
     }
 
-    public function getIncompleteRide(): mixed
+    public function getIncompleteRide(array $criteria = []): mixed
     {
-        $criteria = ['type' => RIDE_REQUEST , 'customer_id' => auth('api')->id()];
-        $tripRequest = $this->tripRequestRepository->getIncompleteRide(criteria: $criteria);
+        $data = ['type' => RIDE_REQUEST, 'customer_id' => auth('api')->id()];
+
+        if (!empty($criteria)) {
+            $data = array_merge($data, $criteria);
+        }
+        $tripRequest = $this->tripRequestRepository->getIncompleteRide(criteria: $data);
         if (!$tripRequest) {
             return null;
         }
         return $this->tripRequestRepository->findOneWithAvg(
             criteria: ['id' => $tripRequest->id],
             relations: ['customer', 'driver', 'vehicleCategory', 'vehicleCategory.tripFares', 'vehicle', 'coupon', 'time',
-            'coordinate', 'fee', 'tripStatus', 'zone', 'vehicle.model', 'fare_biddings', 'parcel', 'parcelUserInfo', 'customerReceivedReviews', 'driverReceivedReviews'],
+                'coordinate', 'fee', 'tripStatus', 'zone', 'vehicle.model', 'fare_biddings', 'parcel', 'parcelUserInfo', 'customerReceivedReviews', 'driverReceivedReviews'],
             withAvgRelation: ['driverReceivedReviews', 'rating']
         );
     }
 
     public function createRideRequest(array $attributes = []): mixed
     {
+        if ($attributes['ride_request_type'] == SCHEDULED) {
+            $driverRequestNotifyTime = businessConfig(key: 'driver_request_notify_time', settingsType: SCHEDULE_TRIP_SETTINGS)->value ?? 0;
+            $driverRequestNotifyTimeType = businessConfig(key: 'driver_request_notify_time_type', settingsType: SCHEDULE_TRIP_SETTINGS)->value ?? 'minute';
+            $scheduled_at = Carbon::parse($attributes['scheduled_at'])->format('Y-m-d H:i:s');
+            $scheduled_at = Carbon::createFromFormat('Y-m-d H:i:s', $scheduled_at);
+            $sending_notification_at = match ($driverRequestNotifyTimeType) {
+                'hour' => $scheduled_at->copy()->subHours($driverRequestNotifyTime),
+                'minute' => $scheduled_at->copy()->subMinutes($driverRequestNotifyTime),
+                'day' => $scheduled_at->copy()->subDays($driverRequestNotifyTime),
+                default => $scheduled_at,
+            };
+            $sending_notification_at = $sending_notification_at->format('Y-m-d H:i:s');
+        }
+
         try {
-            DB::beginTransaction();
             $trip = $this->tripRequestRepository->create([
                 'customer_id' => $attributes['customer_id'] ?? null,
                 'vehicle_category_id' => $attributes['vehicle_category_id'] ?? null,
@@ -1931,16 +2008,20 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
                 'cancellation_fee' => $attributes['cancellation_fee'] ?? 0,
                 'extra_fare_fee' => $attributes['extra_fare_fee'] ?? 0,
                 'extra_fare_amount' => $attributes['extra_fare_amount'] ?? 0,
+                'surge_percentage' => $attributes['surge_multiplier'],
                 'rise_request_count' => $attributes['rise_request_count'] ?? 0,
                 'estimated_distance' => str_replace(',', '', $attributes['estimated_distance']) ?? null,
                 'payment_method' => $attributes['payment_method'] ?? null,
                 'note' => $attributes['note'] ?? null,
+                'pickup_note' => $attributes['pickup_note'] ?? null,
                 'type' => $attributes['type'],
+                'ride_request_type' => $attributes['ride_request_type'] ?? null,
+                'scheduled_at' => $attributes['scheduled_at'] ?? null,
+                'is_notification_sent' => $attributes['ride_request_type'] == SCHEDULED ? 0 : 1,
+                'sending_notification_at' => $attributes['ride_request_type'] == SCHEDULED ? $sending_notification_at ?? null : null,
                 'entrance' => $attributes['entrance'] ?? null,
                 'encoded_polyline' => $attributes['encoded_polyline'] ?? null,
             ]);
-
-
             $trip->tripStatus()->create([
                 'customer_id' => $attributes['customer_id'],
                 'pending' => now()
@@ -1996,15 +2077,271 @@ class TripRequestService extends BaseService implements TripRequestServiceInterf
                 $trip->parcelUserInfo()->createMany([$sender, $receiver]);
 
             }
-
-            DB::commit();
         } catch (\Exception $e) {
-            //throw $th;
-            DB::rollback();
-            abort(403, message: $e->getMessage());
+            throw $e;
         }
 
         return $trip;
     }
 
+    public function storeScreenShot(array $attributes): mixed
+    {
+        $trip = $this->tripRequestRepository->findOneBy(criteria: ['id' => $attributes['trip_request_id']]);
+
+        if ($attributes['file'] && $trip) {
+            $data = [
+                'map_screenshot' => fileUploader('trip/screenshots/', APPLICATION_IMAGE_FORMAT, $attributes['file'], $trip->map_screenshot),
+            ];
+
+            $this->tripRequestRepository->update(id: $trip->id, data: $data);
+        }
+
+        return true;
+    }
+
+    public function getRidesBy(array $criteria = [], array $whereBetweenCriteria = []): mixed
+    {
+        return $this->tripRequestRepository->getRidesBy(data: $criteria);
+    }
+
+    public function getCustomerPendingRideList(array $criteria, array $relations, ?int $limit = null, ?int $offset = null): mixed
+    {
+        return $this->tripRequestRepository->getCustomerPendingRideList(data: $criteria, relations: $relations, limit: $limit, offset: $offset);
+    }
+
+    public function canDriverReachInTime(array $segments, float $avgKmPerMinute, int|string $scheduledAt, Carbon $timeAddedWith, float $addTripEstimatedDistance = 0, int $minimumScheduleBookTime = 0): bool
+    {
+        $totalDistance = 0;
+        foreach ($segments as $segment) {
+            $totalDistance += distanceCalculator([
+                'from_longitude' => $segment['from']['longitude'],
+                'from_latitude' => $segment['from']['latitude'],
+                'to_longitude' => $segment['to']['longitude'],
+                'to_latitude' => $segment['to']['latitude'],
+            ]);
+        }
+
+        if ($avgKmPerMinute > 0) {
+            $estimatedTripTime = (($totalDistance + $addTripEstimatedDistance) / $avgKmPerMinute) * 60;
+        } else {
+            $estimatedTripTime = 0;
+        }
+        $toBeCompletedAt = $timeAddedWith->addSeconds($estimatedTripTime);
+
+        return $toBeCompletedAt <= $scheduledAt;
+    }
+
+    private function buildSegment($from, $to): array
+    {
+        return [
+            'from' => ['longitude' => (float)$from->longitude, 'latitude' => (float)$from->latitude],
+            'to' => ['longitude' => (float)$to->longitude, 'latitude' => (float)$to->latitude],
+        ];
+    }
+
+    public function canDriverAcceptRegularTrip(User $user, Model $trip, float $estimatedDistance, float $avgKmPerMinute): bool
+    {
+        $getDriverScheduledTrip = $user->getDriverAcceptedScheduledTrip();
+        $getDriverOngoingTrip = $user->getDriverOngoingTrip();
+
+        if ($trip->ride_request_type == 'regular') {
+            if ($getDriverScheduledTrip) {
+                $scheduledAt = Carbon::parse($getDriverScheduledTrip->scheduled_at);
+                if (is_null($getDriverOngoingTrip)) {
+                    $segments = [
+                        $this->buildSegment(from: $user->lastLocations, to: $trip->coordinate['pickup_coordinates']),
+                        $this->buildSegment(from: $trip->coordinate['destination_coordinates'], to: $getDriverScheduledTrip->coordinate['pickup_coordinates']),
+                    ];
+                    return $this->canDriverReachInTime(segments: $segments, avgKmPerMinute: $avgKmPerMinute, scheduledAt: $scheduledAt, timeAddedWith: now(), addTripEstimatedDistance: $estimatedDistance);
+                }
+                if ($getDriverOngoingTrip) {
+                    $segments = [
+                        $this->buildSegment(from: $user->lastLocations, to: $getDriverOngoingTrip->coordinate['destination_coordinates']),
+                        $this->buildSegment(from: $getDriverOngoingTrip->coordinate['destination_coordinates'], to: $trip->coordinate['pickup_coordinates']),
+                        $this->buildSegment(from: $trip->coordinate['destination_coordinates'], to: $getDriverScheduledTrip->coordinate['pickup_coordinates']),
+                    ];
+                    return $this->canDriverReachInTime(segments: $segments, avgKmPerMinute: $avgKmPerMinute, scheduledAt: $scheduledAt, timeAddedWith: now(), addTripEstimatedDistance: $estimatedDistance);
+                }
+            }
+        }
+        return true;
+    }
+
+    public function canDriverAcceptScheduledTrip(User $user, Model $trip, float $estimatedDistance, float $avgKmPerMinute): bool
+    {
+        $scheduledTrips = $user->getDriverAcceptedScheduledTrips();
+        $ongoingTrip = $user->getDriverOngoingTrip();
+        $regularTrip = $user->getDriverAcceptedRegularTrip();
+
+        if ($trip->ride_request_type !== SCHEDULED) {
+            return true;
+        }
+
+        $scheduledAt = Carbon::parse($trip->scheduled_at);
+
+        if ($scheduledTrips) {
+            $closest = $this->getClosestTrips($scheduledTrips, $scheduledAt);
+
+            if ($closest === false) {
+                return false;
+            }
+
+            if ($closest->count() === 1) {
+                $closestTrip = $closest->values()->first();
+                $segments = $this->buildSegmentsForOneClosestTrip($user, $trip, $closestTrip, $scheduledAt);
+
+                $tripScheduledAt = $scheduledAt->lt(Carbon::parse($closestTrip->scheduled_at))
+                    ? Carbon::parse($closestTrip->scheduled_at)
+                    : $scheduledAt;
+
+                $timeAddedWith = $scheduledAt->lt(Carbon::parse($closestTrip->scheduled_at))
+                    ? $scheduledAt
+                    : Carbon::parse($closestTrip->scheduled_at);
+
+                return $this->canDriverReachInTime(
+                    segments: $segments,
+                    avgKmPerMinute: $avgKmPerMinute,
+                    scheduledAt: $tripScheduledAt,
+                    timeAddedWith: $timeAddedWith
+                );
+            }
+
+            if ($closest->count() === 2) {
+                [$firstTrip, $secondTrip] = [$closest->values()->first(), $closest->values()->last()];
+                $firstTime = Carbon::parse($firstTrip->scheduled_at);
+                $secondTime = Carbon::parse($secondTrip->scheduled_at);
+
+                if ($scheduledAt->lt($firstTime)) {
+                    $segments = [
+                        $this->buildSegment($trip->coordinate['pickup_coordinates'], $trip->coordinate['destination_coordinates']),
+                        $this->buildSegment($trip->coordinate['destination_coordinates'], $firstTrip->coordinate['pickup_coordinates']),
+                    ];
+                    return $this->canDriverReachInTime($segments, $avgKmPerMinute, $firstTime, $scheduledAt);
+                }
+
+                if ($scheduledAt->gt($secondTime)) {
+                    $segments = [
+                        $this->buildSegment($secondTrip->coordinate['pickup_coordinates'], $secondTrip->coordinate['destination_coordinates']),
+                        $this->buildSegment($secondTrip->coordinate['destination_coordinates'], $trip->coordinate['pickup_coordinates']),
+                    ];
+                    return $this->canDriverReachInTime($segments, $avgKmPerMinute, $scheduledAt, $secondTime);
+                }
+
+                $segments = [
+                    $this->buildSegment($firstTrip->coordinate['pickup_coordinates'], $firstTrip->coordinate['destination_coordinates']),
+                    $this->buildSegment($firstTrip->coordinate['destination_coordinates'], $trip->coordinate['pickup_coordinates']),
+                    $this->buildSegment($trip->coordinate['pickup_coordinates'], $trip->coordinate['destination_coordinates']),
+                    $this->buildSegment($trip->coordinate['destination_coordinates'], $secondTrip->coordinate['pickup_coordinates']),
+                ];
+                return $this->canDriverReachInTime($segments, $avgKmPerMinute, $secondTime, $firstTime);
+            }
+        }
+
+        $segments = [];
+        $scheduledAt = Carbon::parse($trip->scheduled_at);
+        $timeAddedWith = now();
+
+        if ($ongoingTrip && $regularTrip) {
+            $segments = [
+                $this->buildSegment($user->lastLocations, $ongoingTrip->coordinate['destination_coordinates']),
+                $this->buildSegment($ongoingTrip->coordinate['destination_coordinates'], $regularTrip->coordinate['pickup_coordinates']),
+                $this->buildSegment($regularTrip->coordinate['pickup_coordinates'], $regularTrip->coordinate['destination_coordinates']),
+                $this->buildSegment($regularTrip->coordinate['destination_coordinates'], $trip->coordinate['pickup_coordinates']),
+            ];
+        } elseif ($regularTrip) {
+            $segments = [
+                $this->buildSegment($user->lastLocations, $regularTrip->coordinate['pickup_coordinates']),
+                $this->buildSegment($regularTrip->coordinate['pickup_coordinates'], $regularTrip->coordinate['destination_coordinates']),
+                $this->buildSegment($regularTrip->coordinate['destination_coordinates'], $trip->coordinate['pickup_coordinates']),
+            ];
+        } elseif ($ongoingTrip) {
+            $segments = [
+                $this->buildSegment($user->lastLocations, $ongoingTrip->coordinate['destination_coordinates']),
+                $this->buildSegment($ongoingTrip->coordinate['destination_coordinates'], $trip->coordinate['pickup_coordinates']),
+            ];
+        } else {
+            return true;
+        }
+
+        return $this->canDriverReachInTime($segments, $avgKmPerMinute, $scheduledAt, $timeAddedWith);
+    }
+
+    private function getClosestTrips(Collection $scheduledTrips, Carbon $upcomingTripScheduledAt): \Illuminate\Support\Collection|bool
+    {
+        $closestBefore = null;
+        $closestAfter = null;
+
+        foreach ($scheduledTrips as $trip) {
+            $tripTime = Carbon::parse($trip->scheduled_at);
+            if ($tripTime->eq($upcomingTripScheduledAt)) {
+                return false;
+            }
+
+            if ($tripTime->lt($upcomingTripScheduledAt)) {
+                $closestBefore = $trip;
+            } elseif ($tripTime->gt($upcomingTripScheduledAt)) {
+                $closestAfter = $trip;
+                break;
+            }
+        }
+
+        return collect(array_filter([$closestBefore, $closestAfter]));
+    }
+
+    private function buildSegmentsForOneClosestTrip($user, $trip, $closestTrip, Carbon $upcomingTripScheduledAt): array
+    {
+        if ($upcomingTripScheduledAt->lt(Carbon::parse($closestTrip->scheduled_at))) {
+            $ongoingTrip = $user->getDriverOngoingTrip();
+            $regularTrip = $user->getDriverAcceptedRegularTrip();
+            if ($ongoingTrip && $regularTrip) {
+                return [
+                    $this->buildSegment($user->lastLocations, $ongoingTrip->coordinate['destination_coordinates']),
+                    $this->buildSegment($ongoingTrip->coordinate['destination_coordinates'], $regularTrip->coordinate['pickup_coordinates']),
+                    $this->buildSegment($regularTrip->coordinate['pickup_coordinates'], $regularTrip->coordinate['destination_coordinates']),
+                    $this->buildSegment($regularTrip->coordinate['destination_coordinates'], $trip->coordinate['pickup_coordinates']),
+                    $this->buildSegment($trip->coordinate['pickup_coordinates'], $trip->coordinate['destination_coordinates']),
+                    $this->buildSegment($trip->coordinate['destination_coordinates'], $closestTrip->coordinate['pickup_coordinates'])
+                ];
+            } elseif ($regularTrip) {
+                return [
+                    $this->buildSegment($user->lastLocations, $regularTrip->coordinate['pickup_coordinates']),
+                    $this->buildSegment($regularTrip->coordinate['pickup_coordinates'], $regularTrip->coordinate['destination_coordinates']),
+                    $this->buildSegment($regularTrip->coordinate['destination_coordinates'], $trip->coordinate['pickup_coordinates']),
+                    $this->buildSegment($trip->coordinate['pickup_coordinates'], $trip->coordinate['destination_coordinates']),
+                    $this->buildSegment($trip->coordinate['destination_coordinates'], $closestTrip->coordinate['pickup_coordinates'])
+                ];
+            } elseif ($ongoingTrip) {
+                return [
+                    $this->buildSegment($user->lastLocations, $ongoingTrip->coordinate['destination_coordinates']),
+                    $this->buildSegment($ongoingTrip->coordinate['destination_coordinates'], $trip->coordinate['pickup_coordinates']),
+                    $this->buildSegment($trip->coordinate['pickup_coordinates'], $trip->coordinate['destination_coordinates']),
+                    $this->buildSegment($trip->coordinate['destination_coordinates'], $closestTrip->coordinate['pickup_coordinates'])
+                ];
+            } else {
+                return [
+                    $this->buildSegment(from: $trip->coordinate['pickup_coordinates'], to: $trip->coordinate['destination_coordinates']),
+                    $this->buildSegment(from: $trip->coordinate['destination_coordinates'], to: $closestTrip->coordinate['pickup_coordinates']),
+                ];
+            }
+
+        } else {
+            return [
+                $this->buildSegment(from: $closestTrip->coordinate['pickup_coordinates'], to: $closestTrip->coordinate['destination_coordinates']),
+                $this->buildSegment(from: $closestTrip->coordinate['destination_coordinates'], to: $trip->coordinate['pickup_coordinates']),
+            ];
+        }
+    }
+
+    public function pendingRideResponse(array $data, $request): JsonResponse
+    {
+        $trips = $this->getPendingRide(data: $data);
+        $transformed = TripRequestResource::collection($trips);
+
+        return response()->json(responseFormatter(
+            constant: DEFAULT_200,
+            content: $transformed,
+            limit: $request['limit'],
+            offset: $request['offset'],
+        ));
+    }
 }

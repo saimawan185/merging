@@ -3,7 +3,7 @@
 @section('title', translate('Add_Customer_Level'))
 
 @push('css_or_js')
-    <link rel="stylesheet" href="{{ asset('public/assets/admin-module/plugins/swiper@11/swiper-bundle.min.css') }}"/>
+    <link rel="stylesheet" href="{{ dynamicAsset('public/assets/admin-module/plugins/swiper@11/swiper-bundle.min.css') }}"/>
 
 @endpush
 @section('content')
@@ -13,7 +13,7 @@
         <div class="container-fluid">
             <div class="d-flex justify-content-between gap-3 align-items-center mb-4">
                 <h2 class="fs-22 text-capitalize">{{ translate('add_customer_level') }}</h2>
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                <button type="button" class="btn btn-primary cmn_focus" data-bs-toggle="modal"
                         data-bs-target="#getInformationModal">
                     How it works
                     <div class="ripple-animation" data-toggle="modal" data-target="#getInformationModal">
@@ -27,7 +27,7 @@
             </div>
             <div class="alert alert--primary d-flex align-items-center alert-dismissible gap-1 justify-content-center"
                  role="alert" id="driverLevelHint">
-                <img src="{{asset('public/assets/admin-module/img/hint.png')}}" alt="hint" width="18" height="18">
+                <img src="{{dynamicAsset('public/assets/admin-module/img/hint.png')}}" alt="hint" width="18" height="18">
                 <div class="w-50px flex-grow-1">
                     {{translate('At present, there is only one level available, which is the default level. When a customer logs in to the app for the first time, they will automatically be assigned the default level.')}}
                 </div>
@@ -35,6 +35,9 @@
             </div>
             <form action="{{ route('admin.customer.level.store') }}" method="post" enctype="multipart/form-data">
                 @csrf
+                @php
+                    $maxSize = readableUploadMaxFileSize('image');
+                @endphp
                 <div class="card">
                     <div class="card-header">
                         <h5 class="text-capitalize mb-2">{{translate('Current Level info')}}</h5>
@@ -49,9 +52,9 @@
                                             <div class="col-sm-6 col-xl-5">
                                                 <div class="mb-4">
                                                     <label for="select_level_number"
-                                                           class="mb-2">{{translate('select_level_sequence')}}</label>
-                                                    <select class="js-select" name="sequence" id="select_level_number"
-                                                            required>
+                                                           class="mb-2">{{translate('select_level_sequence')}}<span class="text-danger">*</span></label>
+                                                    <select class="js-select cmn_focus" name="sequence" id="select_level_number"
+                                                            required tabindex="1">
                                                         @foreach($sequences as $key=>$sequence)
                                                             @if($key == 0)
                                                                 <option
@@ -67,38 +70,25 @@
                                                     </select>
                                                 </div>
                                                 <div class="mb-4">
-                                                    <label for="l_name" class="mb-2">{{translate('level_name')}}</label>
+                                                    <label for="l_name" class="mb-2">{{translate('level_name')}}<span class="text-danger">*</span></label>
                                                     <input type="text" name="name" value="{{old('name')}}" id="l_name"
                                                            class="form-control"
                                                            placeholder="{{ translate('ex') }}: {{ translate('Platinum') }}"
-                                                           required>
+                                                           required tabindex="2">
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
                                                 <div class="d-flex flex-column justify-content-around gap-3">
-                                                    <h5 class="text-center text-capitalize">{{translate('level_icon')}}</h5>
-
-                                                    {{-- <div class="d-flex justify-content-center">
-                                                        <div class="upload-file">
-                                                            <input type="file" name="image" class="upload-file__input"
-                                                                   accept="image/png" required>
-                                                            <div class="upload-file__img w-auto h-auto">
-                                                                <img width="150"
-                                                                     src="{{asset('public/assets/admin-module/img/media/upload-file.png')}}"
-                                                                     alt="">
-                                                            </div>
-                                                        </div>
-                                                    </div> --}}
-
+                                                    <h5 class="text-center text-capitalize">{{translate('level_icon')}}<span class="text-danger">*</span></h5>
                                                     <div class="d-flex justify-content-center">
-                                                        <div class="upload-file auto profile-image-upload-file">
+                                                        <div class="upload-file cmn_focus auto profile-image-upload-file">
                                                             <input type="file" name="image" class="upload-file__input"
-                                                                   accept="image/png" required>
+                                                                   accept=".png" required tabindex="3" data-max-upload-size="{{ $maxSize }}">
                                                             <div
-                                                                class="upload-file__img border-gray d-flex justify-content-center align-items-center w-150 h-150 aspect-1 p-0">
+                                                                class="upload-file__img border-light-mode border-gray d-flex justify-content-center align-items-center w-150 h-150 aspect-1 p-0">
                                                                 <div class="upload-file__textbox text-center">
                                                                     <img width="34" height="34"
-                                                                         src="{{ asset('public/assets/admin-module/img/document-upload.png') }}"
+                                                                         src="{{ dynamicAsset('public/assets/admin-module/img/document-upload.png') }}"
                                                                          alt="" class="svg">
                                                                     <h6 class="mt-2 fw-semibold fs-12">
                                                                         <span class="text-info">{{ translate('Click to upload') }}</span>
@@ -115,8 +105,9 @@
                                                         </div>
                                                     </div>
 
-                                                    <p class="opacity-75 mx-auto max-w220 text-center">{{translate('File Format - png
-                                                        Image Size - Maximum Size 5 MB.')}}</p>
+                                                    <p class="opacity-75 mx-auto max-w220 text-center">
+                                                        {{ translate(key: 'File Format - {format}, Image Size - Maximum {imageSize}', replace: ['format' => '.png', 'imageSize' => $maxSize]) }}
+                                                    </p>
                                                 </div>
                                             </div>
                                         </div>
@@ -146,9 +137,9 @@
                                                 <div class="row align-items-end g-4">
                                                     <div class="col-sm-6">
                                                         <label for="rewardType"
-                                                               class="mb-2">{{translate('reward_type')}}</label>
-                                                        <select class="js-select" name="reward_type" id="rewardType"
-                                                                required>
+                                                               class="mb-2">{{translate('reward_type')}}<span class="text-danger">*</span></label>
+                                                        <select class="js-select cmn_focus" name="reward_type" id="rewardType"
+                                                                required tabindex="4">
                                                             <option value="" selected
                                                                     disabled>{{translate('select_reward_type')}}</option>
                                                             <option
@@ -165,7 +156,7 @@
                                                         <input type="number" step=".01" name="reward_amount"
                                                                value="{{old('reward_amount')}}" max="999999999"
                                                                id="rewardAmount" class="form-control"
-                                                               placeholder="{{ translate('ex') }}: 500">
+                                                               placeholder="{{ translate('ex') }}: 500" tabindex="5">
                                                     </div>
                                                 </div>
                                             </div>
@@ -174,7 +165,7 @@
                                 </div>
                                 <div class="card">
                                     <div class="card-header pt-4 border-0 text-center">
-                                        <h5 class="text-capitalize mb-2 pt-2">{{translate('Set Target to Promote from This Level')}}</h5>
+                                        <h5 class="text-capitalize mb-2 pt-2">{{translate('Set Target to Promote from This Level')}}<span class="text-danger">*</span></h5>
                                         <p>{{translate('Here are some targets for reaching the next level')}}</p>
                                     </div>
                                     <div class="card-body">
@@ -199,7 +190,7 @@
                                                                                    id="min_ride_complete" min="1"
                                                                                    step="1" max="999999999"
                                                                                    class="form-control"
-                                                                                   placeholder="{{ translate('Minimum Ride Number') }}">
+                                                                                   placeholder="{{ translate('Minimum Ride Number') }}" tabindex="6">
                                                                         </div>
                                                                     </div>
                                                                     <div class="col-sm-6">
@@ -209,7 +200,7 @@
                                                                                    step="1" max="999999999"
                                                                                    value="{{old('targeted_ride_point')}}"
                                                                                    id="points" class="form-control"
-                                                                                   placeholder="{{ translate('Points') }}">
+                                                                                   placeholder="{{ translate('Points') }}" tabindex="7">
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -233,7 +224,7 @@
                                                                                name="targeted_amount" max="999999999"
                                                                                value="{{old('targeted_amount')}}"
                                                                                id="min_earn_amount" class="form-control"
-                                                                               placeholder="{{ translate('minimum_spend_amount') }}">
+                                                                               placeholder="{{ translate('minimum_spend_amount') }}" tabindex="8">
                                                                     </div>
                                                                     <div class="col-sm-6">
                                                                         <input type="number"
@@ -241,7 +232,7 @@
                                                                                step="1" max="999999999"
                                                                                value="{{old('targeted_amount_point')}}"
                                                                                id="points2" class="form-control"
-                                                                               placeholder="{{ translate('Points') }}">
+                                                                               placeholder="{{ translate('Points') }}" tabindex="9">
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -266,7 +257,7 @@
                                                                                id="max_cancellation_rate" min="1"
                                                                                max="100" step="1"
                                                                                class="form-control"
-                                                                               placeholder="{{ translate('maximum_cancellation_rate') }}">
+                                                                               placeholder="{{ translate('maximum_cancellation_rate') }}" tabindex="10">
                                                                     </div>
                                                                     <div class="col-sm-6">
                                                                         <input type="number"
@@ -274,7 +265,7 @@
                                                                                value="{{old('targeted_cancel_point')}}"
                                                                                id="points3" class="form-control" min="1"
                                                                                step="1"
-                                                                               placeholder="{{ translate('Points') }}">
+                                                                               placeholder="{{ translate('Points') }}" tabindex="11">
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -298,7 +289,7 @@
                                                                                name="targeted_review" max="999999999"
                                                                                value="{{old('targeted_review')}}"
                                                                                id="min_give_review" class="form-control"
-                                                                               placeholder="{{ translate('minimum_review_receive') }}">
+                                                                               placeholder="{{ translate('minimum_review_receive') }}" tabindex="12">
                                                                     </div>
                                                                     <div class="col-sm-6">
                                                                         <input type="number"
@@ -306,7 +297,7 @@
                                                                                step="1" max="999999999"
                                                                                value="{{old('targeted_review_point')}}"
                                                                                id="points4" class="form-control"
-                                                                               placeholder="{{translate('Points')}}">
+                                                                               placeholder="{{translate('Points')}}" tabindex="13">
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -323,7 +314,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-3 mt-3">
-                    <button class="btn btn-primary" type="submit">{{ translate('save') }}</button>
+                    <button class="btn btn-primary cmn_focus" type="submit" tabindex="14">{{ translate('save') }}</button>
                 </div>
             </form>
         </div>
@@ -337,9 +328,9 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/admin-module/plugins/swiper@11/swiper-bundle.min.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/level/level.js') }}"></script>
-    <script src="{{ asset('public/assets/admin-module/js/single-image-upload.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/plugins/swiper@11/swiper-bundle.min.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/level/level.js') }}"></script>
+    <script src="{{ dynamicAsset('public/assets/admin-module/js/single-image-upload.js') }}"></script>
     <script>
         "use strict";
 
@@ -364,6 +355,7 @@
                     $('#rewardAmount').attr('step', '1');
                     $('#rewardAmount').attr('min', '1');
                 }
+                $('#rewardAmountLabel').append('<span class="text-danger">*</span>');
                 $('#rewardAmountDiv').removeClass('d-none')
                 $('#rewardAmount').attr('required', 'required');
 

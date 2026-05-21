@@ -55,8 +55,8 @@ class CouponSetupStoreUpdateRequest extends FormRequest
             ],
             'minimum_trip_amount' => 'required|gt:0',
             'max_coupon_amount' => $this->amount_type === PERCENTAGE ? 'required|numeric|gt:0' : '',
-            'start_date' => 'required|after_or_equal:today,' . $id,
-            'end_date' => 'required|after_or_equal:start_date,' . $id,
+            'start_date' => 'required',
+            'end_date' => 'required|after_or_equal:today',
             'categories' => 'required_if:coupon_rules,vehicle_category_wise'
         ];
     }

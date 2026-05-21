@@ -9,7 +9,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Modules\PromotionManagement\Repository\DiscountSetupRepositoryInterface;
 
-class DiscountSetupService extends BaseService implements Interface\DiscountSetupServiceInterface
+class DiscountSetupService extends BaseService implements Interfaces\DiscountSetupServiceInterface
 {
     protected $discountSetupRepository;
 
@@ -20,7 +20,7 @@ class DiscountSetupService extends BaseService implements Interface\DiscountSetu
 
     }
 
-    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
+    public function index(array $criteria = [], array $relations = [], array $whereHasRelations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = [], array $appends = [], array $groupBy = []): Collection|LengthAwarePaginator
     {
         $data = [];
         if (array_key_exists('status', $criteria) && $criteria['status'] !== 'all') {
@@ -50,7 +50,7 @@ class DiscountSetupService extends BaseService implements Interface\DiscountSetu
             'limit_per_user' => $data['limit_per_user'],
             'start_date' => $data['start_date'],
             'end_date' => $data['end_date'],
-            'image' => fileUploader('promotion/discount/', 'png', $data['image']),
+            'image' => fileUploader('promotion/discount/', APPLICATION_IMAGE_FORMAT, $data['image']),
         ];
         if (in_array(ALL, $data['zone_discount_type'], true)) {
             $storeData = array_merge($storeData, ['zone_discount_type' => ALL]);
@@ -115,7 +115,7 @@ class DiscountSetupService extends BaseService implements Interface\DiscountSetu
         ];
         if (array_key_exists('image', $data)) {
             $updateData = array_merge($updateData, [
-                'image' => fileUploader('promotion/discount/', 'png', $data['image'], $model->image),
+                'image' => fileUploader('promotion/discount/', APPLICATION_IMAGE_FORMAT, $data['image'], $model->image),
             ]);
         }
         if (in_array(ALL, $data['zone_discount_type'], true)) {
@@ -174,7 +174,7 @@ class DiscountSetupService extends BaseService implements Interface\DiscountSetu
         return $discount;
     }
 
-    public function trashedData(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator
+    public function trashedData(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator
     {
         $searchData = [];
         if (array_key_exists('search', $criteria) && $criteria['search'] != '') {

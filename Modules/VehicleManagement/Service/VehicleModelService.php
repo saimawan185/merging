@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\VehicleManagement\Repository\VehicleModelRepositoryInterface;
-use Modules\VehicleManagement\Service\Interface\VehicleModelServiceInterface;
+use Modules\VehicleManagement\Service\Interfaces\VehicleModelServiceInterface;
 
 class VehicleModelService extends BaseService implements VehicleModelServiceInterface
 {
@@ -28,7 +28,7 @@ class VehicleModelService extends BaseService implements VehicleModelServiceInte
             'hatch_bag_capacity' => $data['hatch_bag_capacity'],
             'engine' => $data['engine'],
             'description' => $data['short_desc'],
-            'image' => fileUploader('vehicle/model/', 'png', $data['model_image']),
+            'image' => fileUploader('vehicle/model/', APPLICATION_IMAGE_FORMAT, $data['model_image']),
         ];
         return $this->vehicleModelRepository->create($storeData);
     }
@@ -48,13 +48,13 @@ class VehicleModelService extends BaseService implements VehicleModelServiceInte
 
         if (array_key_exists('model_image', $data)) {
             $updateData = array_merge($updateData, [
-                'image' => fileUploader('vehicle/model/', 'png', $data['model_image'], $model?->image)
+                'image' => fileUploader('vehicle/model/', APPLICATION_IMAGE_FORMAT, $data['model_image'], $model?->image)
             ]);
         }
         return $this->vehicleModelRepository->update($id, $updateData);
     }
 
-    public function export(array $criteria = [], array $relations = [], array $orderBy = [], int $limit = null, int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
+    public function export(array $criteria = [], array $relations = [], array $orderBy = [], ?int $limit = null, ?int $offset = null, array $withCountQuery = []): Collection|LengthAwarePaginator|\Illuminate\Support\Collection
     {
         return $this->index(criteria: $criteria, relations: $relations, orderBy: $orderBy)->map(function ($item) {
             return [

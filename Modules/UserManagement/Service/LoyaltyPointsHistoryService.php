@@ -5,7 +5,7 @@ namespace Modules\UserManagement\Service;
 
 use App\Service\BaseService;
 use Modules\UserManagement\Repository\LoyaltyPointsHistoryRepositoryInterface;
-use Modules\UserManagement\Service\Interface\LoyaltyPointsHistoryServiceInterface;
+use Modules\UserManagement\Service\Interfaces\LoyaltyPointsHistoryServiceInterface;
 
 class LoyaltyPointsHistoryService extends BaseService implements LoyaltyPointsHistoryServiceInterface
 {
